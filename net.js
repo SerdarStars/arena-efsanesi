@@ -20,6 +20,8 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
       signIn: (e, p) => A.signInWithEmailAndPassword(auth, e, p),
       signUp: (e, p) => A.createUserWithEmailAndPassword(auth, e, p),
       reset: e => A.sendPasswordResetEmail(auth, e),
+      signInAnon: () => A.signInAnonymously(auth),
+      linkEmail: (e, p) => A.linkWithCredential(auth.currentUser, A.EmailAuthProvider.credential(e, p)),
       signOut: () => A.signOut(auth),
       loadSave: async uid => { const s = await F.getDoc(F.doc(db, 'users', uid)); return s.exists() ? s.data() : null; },
       saveUser: (uid, d) => F.setDoc(F.doc(db, 'users', uid), d),

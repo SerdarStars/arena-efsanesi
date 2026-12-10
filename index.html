@@ -107,6 +107,19 @@ nav button.on{color:var(--gold);background:linear-gradient(#2a160f,#140a07)}
 .lock{opacity:.5}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin:0 -14px 8px;padding-inline:14px;scrollbar-width:none}
 .tabs .chip{flex:none}
+.intro{max-width:460px;margin:0 auto;padding-top:env(safe-area-inset-top)}
+.intro .arena{flex:none;height:min(56vh,430px);min-height:300px;border-radius:18px;border:1px solid var(--ln)}
+.intro .ic{left:27%;width:46%;max-width:none}
+.intro h1{text-align:center;font-size:36px;margin:18px 0 14px}
+.fightbtn{display:flex;margin:0 auto;width:min(82%,320px);min-height:66px;font-size:23px;font-family:Cinzel,serif;letter-spacing:.1em;animation:pulseb 1.4s ease-in-out infinite}
+.fightbtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+@keyframes pulseb{50%{transform:scale(1.05);box-shadow:0 0 26px #e0533b99,inset 0 -3px 0 #5e140a}}
+.act.pulse{animation:pulseb 1.2s ease-in-out infinite;border-color:var(--gold)}
+.arr{position:absolute;top:6px;right:6px;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 6px;background:#000b}
+.arr.up{color:#7fe36b}.arr.dn{color:#ff7a62}
+.accb{border-color:var(--gem);box-shadow:0 0 16px #3fd0c033}
+details.more{margin:6px 0}details.more summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px;display:flex;align-items:center}
+.unl{background:#1f3a2a;border:1px solid #3f8f5a;border-radius:12px;padding:10px;text-align:center;font-weight:700;margin:0 0 12px}
 .tavhero{position:relative;border-radius:16px;overflow:hidden;margin-bottom:12px;height:130px;border:1px solid var(--ln)}
 .tavhero svg{position:absolute;inset:0;width:100%;height:100%}
 .tavhero>div{position:absolute;top:18px;left:0;right:0;text-align:center;text-shadow:0 2px 6px #000}
@@ -482,8 +495,9 @@ function randBot(lvl,seed){const r=rng(seed),pick=a=>a[Math.floor(r()*a.length)]
 
 /* ---------- durum & kayıt ---------- */
 const KEY='arena-efsanesi-v1';
+let INTRO=false,ISANON=false,adoptMode=false,MOREOPEN=false;
 let S=null,DB=null,ME=null,authMode='in',TAB='char',SHOPT='weapon';
-function fresh(name,look){return{v:1,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,friends:[],af:{},tav:{day:'',expN:0,wheel:false,diceN:0,offers:null,exp:null},q:{day:'',w:0,a:0,c:0,s:0,got:[]},updated:Date.now()}}
+function fresh(name,look){return{v:1,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,tut:null,friends:[],af:{},tav:{day:'',expN:0,wheel:false,diceN:0,offers:null,exp:null},q:{day:'',w:0,a:0,c:0,s:0,got:[]},updated:Date.now()}}
 function cleanLook(l){l=l&&typeof l==='object'?l:{};const inA=(v,a,d)=>a.some(x=>x[0]===v)?v:d,ix=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
   return{g:l.g==='k'?'k':'e',skin:ix(l.skin,6),hc:ix(l.hc,7),hs:inA(l.hs,HAIRS,'kisa'),beard:inA(l.beard,BEARDS,'yok'),paint:inA(l.paint,PAINTS,'yok'),top:inA(l.top,TOPS,'tunik'),topc:ix(l.topc,6),bot:inA(l.bot,BOTS,'pantolon'),botc:ix(l.botc,6)}}
 function cleanEq(e){const o={};if(e&&typeof e==='object')for(const s of SLOTS){const id=e[s];if(typeof id==='string'&&IT[id]&&IT[id].slot===s)o[s]=id}return o}
@@ -494,6 +508,7 @@ function migrate(d){if(!d||typeof d!=='object'||!d.name)return null;const f=fres
   const ni=v=>Number.isFinite(+v)?clamp(Math.floor(+v),0,999):0;if(d.pot&&typeof d.pot==='object')f.pot={hp:ni(d.pot.hp),rage:ni(d.pot.rage)};f.snd=d.snd!==false;f.maxLg=clamp(Math.floor(+d.maxLg)||lgIdx(f.lp),0,6);f.af={};if(d.af&&typeof d.af==='object'){const t=Date.now()-864e5;for(const k of Object.keys(d.af).slice(0,200)){const a=Array.isArray(d.af[k])?d.af[k].filter(x=>+x>t).map(Number).slice(-10):[];if(a.length)f.af[k]=a}}if(d.tav&&typeof d.tav==='object'){const t=d.tav,ni=v=>Number.isFinite(+v)?Math.max(0,Math.floor(+v)):0,okO=o=>o&&Number.isInteger(o.n)&&o.n>=0&&o.n<EXPN.length&&EXPD.includes(o.m);
     f.tav={day:String(t.day||''),expN:ni(t.expN),wheel:!!t.wheel,diceN:ni(t.diceN),offers:Array.isArray(t.offers)&&t.offers.length===3&&t.offers.every(okO)?t.offers.map(o=>({n:o.n,m:o.m})):null,exp:null};
     const e=t.exp;if(e&&okO(e)&&+e.end>0&&+e.start>0&&+e.end-+e.start<=3.7e6){const rw=e.rw||{};f.tav.exp={n:e.n,m:e.m,start:+e.start,end:+e.end,rw:{gold:ni(rw.gold),xp:ni(rw.xp),gems:Math.min(ni(rw.gems),5),item:typeof rw.item==='string'&&IT[rw.item]?rw.item:null}}}}
+  f.tut=d.tut&&typeof d.tut==='object'?{named:d.tut.named?1:0}:null;
   f.friends=Array.isArray(d.friends)?d.friends.filter(x=>typeof x==='string'&&x.length<80).slice(0,50):[];
   if(d.q&&typeof d.q==='object')f.q={day:String(d.q.day||''),w:ni(d.q.w),a:ni(d.q.a),c:ni(d.q.c),s:ni(d.q.s),got:Array.isArray(d.q.got)?d.q.got.filter(k=>QUESTS.some(q=>q[0]===k)):[]};
   for(const s in f.eq)if(!f.owned.includes(f.eq[s]))delete f.eq[s];return f}
@@ -502,7 +517,7 @@ const lkey=()=>KEY+(ME?':'+ME:'');
 function save(){S.updated=Date.now();try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}cloudSave()}
 let cT;function cloudSave(){if(!DB||!ME)return;clearTimeout(cT);cT=setTimeout(async()=>{
   if(!S||!DB)return;try{await DB.saveUser(ME,{s:JSON.stringify(S),updated:S.updated})}catch(e){console.warn(e)}
-  try{await DB.saveArena(ME,{name:S.name,look:S.look,eq:S.eq,attr:S.attr,lvl:Math.floor(S.lvl),lp:Math.floor(S.lp),wins:Math.floor(S.wins),code:myCode(),seen:Date.now(),updated:Date.now()})}catch(e){console.warn(e)}
+  if(S.tut&&!S.tut.named)return;try{await DB.saveArena(ME,{name:S.name,look:S.look,eq:S.eq,attr:S.attr,lvl:Math.floor(S.lvl),lp:Math.floor(S.lp),wins:Math.floor(S.wins),code:myCode(),seen:Date.now(),updated:Date.now()})}catch(e){console.warn(e)}
 },1200)}
 function weekCheck(){S.week=weekKey()}
 function gain(gold,xp,gems=0){S.gold+=gold;S.xp+=xp;S.gems+=gems;const ups=[];while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;S.pts+=4;S.gems+=3;ups.push(S.lvl)}return ups}
@@ -511,28 +526,36 @@ function gain(gold,xp,gems=0){S.gold+=gold;S.xp+=xp;S.gems+=gems;const ups=[];wh
 const ICON={tavern:'<path d="M5 6h11v13a2 2 0 01-2 2H7a2 2 0 01-2-2zM16 9h2a2.5 2.5 0 010 5h-2M5 6c0-2 2-3 3.5-2.5C9.5 2 12 2 13 3.5 15 3 16.5 4.5 16 6"/>',friends:'<path d="M9 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM2.5 20c.7-4 3.2-6 6.5-6s5.8 2 6.5 6M16 4.5a3.2 3.2 0 010 6.3M17.5 14c2.4.6 3.6 2.6 4 6"/>',char:'<path d="M12 3a4 4 0 110 8 4 4 0 010-8zM4 21c1-5 4-7 8-7s7 2 8 7"/>',shop:'<path d="M4 8h16l-1.5 12h-13zM8 8V6a4 4 0 018 0v2"/>',tour:'<path d="M7 4h10v4a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 13v4M8 21h8l-1-4H9z"/>',arena:'<path d="M5 19L19 5M15 5h4v4M19 19L5 5M9 5H5v4M4 16l4 4M20 16l-4 4"/>'};
 function header(){const t=$('#top');t.hidden=false;const p=Math.round(S.xp/need(S.lvl)*100);
   t.innerHTML=`<div class="who"><div class="nm">${esc(S.name)}</div><div class="lv">Seviye ${S.lvl} · Güç ${power(stats(S.attr,S.eq,S.lvl))}</div><div class="xp"><i style="width:${p}%"></i></div></div><div class="cur"><span>${money(S.gold,'g')}</span><span>${money(S.gems,'e')}</span></div><button class="snd" data-go="snd" aria-label="${S.snd?'Sesi kapat':'Sesi aç'}"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/>${S.snd?'<path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg></button>`}
-function nav(){const n=$('#nav');n.hidden=false;n.innerHTML=[['char','Karakter'],['shop','Mağaza'],['tour','Turnuva'],['arena','Arena'],['tavern','Taverna'],['friends','Dostlar']].map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}${k==='tavern'&&S&&S.tav&&S.tav.exp&&Date.now()>=S.tav.exp.end?'<i class="dot"></i>':''}</button>`).join('')}
-function render(){if(!S){create();return}weekCheck();qCheck();header();nav();({char:charView,shop:shopView,tour:tourView,arena:arenaView,friends:friendsView,tavern:tavernView})[TAB]();}
+const TAB_W={char:1,tour:1,shop:2,tavern:3,arena:4,friends:4},TABN={char:'Karakter',tour:'Turnuva',shop:'Mağaza',tavern:'Taverna',arena:'Arena',friends:'Dostlar'};
+const MOVE_W={quick:0,heavy:0,block:1,dodge:1,jump:2,duck:2,combo:2,cripple:2,special:3,hpot:3,rpot:3,crowd:3,counter:3,bash:3};
+const MOVEN={block:'Blok',dodge:'Sıyrıl',jump:'Zıpla',duck:'Eğil',combo:'Üçlü Kombo',cripple:'Sakatlayıcı Darbe',special:'Özel yetenek',hpot:'İksirler',counter:'Karşı Saldırı',bash:'Kalkan Darbesi',crowd:'Seyirciyi Coştur'};
+const prog=()=>!S||!S.tut?99:S.wins,tabOn=k=>prog()>=(TAB_W[k]||0),moveOn=a=>prog()>=(MOVE_W[a]||0);
+function unlockNote(p0,p1){if(p0>=p1)return'';const t=Object.keys(TAB_W).filter(k=>TAB_W[k]>p0&&TAB_W[k]<=p1).map(k=>TABN[k]),m=Object.keys(MOVE_W).filter(k=>MOVE_W[k]>p0&&MOVE_W[k]<=p1&&MOVEN[k]).map(k=>MOVEN[k]);
+  return[t.length?`Yeni bölüm açıldı: ${t.join(', ')}`:'',m.length?`Yeni hamleler: ${m.join(', ')}`:''].filter(Boolean).join(' · ')}
+function accBanner(){if(!S||!window.NET||!(ISANON||!ME)||S.wins<2)return'';return`<div class="panel accb"><b style="font-size:16px">İlerlemeni kaybetme</b><div class="muted" style="margin-top:4px">Misafir olarak oynuyorsun. Hesabını kaydedersen gladyatörün her cihazda seninle olur ve arkadaşlarınla oynayabilirsin.</div><button class="btn full" data-go="savacc" style="margin-top:10px">Hesabını kaydet</button></div>`}
+function nav(){const n=$('#nav');n.hidden=false;n.innerHTML=[['char','Karakter'],['shop','Mağaza'],['tour','Turnuva'],['arena','Arena'],['tavern','Taverna'],['friends','Dostlar']].filter(([k])=>tabOn(k)).map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}${k==='tavern'&&S&&S.tav&&S.tav.exp&&Date.now()>=S.tav.exp.end?'<i class="dot"></i>':''}</button>`).join('');n.style.gridTemplateColumns=`repeat(${n.children.length},minmax(0,1fr))`}
+function render(){if(!S){startIntro();return}if(S.tut&&!S.tut.named){S.wins>0?create('adopt'):startIntro();return}if(!tabOn(TAB))TAB='tour';weekCheck();qCheck();header();nav();({char:charView,shop:shopView,tour:tourView,arena:arenaView,friends:friendsView,tavern:tavernView})[TAB]();}
 
 /* ---------- karakter yaratma ---------- */
 let draft=null,editMode=false;
-function create(edit){editMode=!!edit;draft=edit?{...S.look,name:S.name}:{g:'e',skin:1,hc:1,hs:'kisa',beard:'kirli',paint:'yok',top:'tunik',topc:0,bot:'pantolon',botc:4,name:''};
+function create(edit){if(edit==='adopt'){adoptMode=true;editMode=false;draft={...S.look,name:''};shell(false);drawCreate();return}adoptMode=false;editMode=!!edit;draft=edit?{...S.look,name:S.name}:{g:'e',skin:1,hc:1,hs:'kisa',beard:'kirli',paint:'yok',top:'tunik',topc:0,bot:'pantolon',botc:4,name:''};
   $('#top').hidden=!edit;$('#nav').hidden=!edit;drawCreate()}
-function drawCreate(){const d=draft,eq=editMode?S.eq:{weapon:'tahta'};
+function drawCreate(){const d=draft,eq=editMode||adoptMode?S.eq:{weapon:'tahta'};
   const chips=(k,arr)=>`<div class="chips">${arr.map(([v,l])=>`<button class="chip ${d[k]===v?'on':''}" data-set="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   const sws=(k,arr)=>`<div class="chips">${arr.map((c,i)=>`<button class="sw ${d[k]===i?'on':''}" style="background:${c}" data-set="${k}" data-v="${i}" data-n="1" aria-label="Renk ${i+1}"></button>`).join('')}</div>`;
-  $('#main').innerHTML=`${editMode?'':`<h1 style="font-size:30px;text-align:center;margin:6px 0 2px">Arena Efsanesi</h1><p class="muted" style="text-align:center;margin:0 0 12px">Gladyatörünü yarat. Kum seni bekliyor.</p>`}
+  $('#main').innerHTML=`${adoptMode?`<h1 style="font-size:28px;text-align:center;margin:8px 0 4px">Bu gladyatör artık senin!</h1><p class="muted" style="text-align:center;margin:0 0 12px">Adını koy, istersen görünüşünü değiştir.</p>`:editMode?'':`<h1 style="font-size:30px;text-align:center;margin:6px 0 2px">Arena Efsanesi</h1><p class="muted" style="text-align:center;margin:0 0 12px">Gladyatörünü yarat. Kum seni bekliyor.</p>`}
   <div class="stage" style="width:min(62vw,240px);aspect-ratio:160/215;margin:0 auto">${doll(d,eq)}</div>
   <div class="opt"><h3>İsim</h3><input class="inp" id="nm" maxlength="16" placeholder="Gladyatör adı" value="${esc(d.name)}"></div>
   <div class="opt"><h3>Cinsiyet</h3>${chips('g',[['e','Erkek'],['k','Kadın']])}</div>
   <div class="opt"><h3>Ten rengi</h3>${sws('skin',SKIN)}</div>
   <div class="opt"><h3>Saç stili</h3>${chips('hs',HAIRS)}</div>
   <div class="opt"><h3>Saç rengi</h3>${sws('hc',HAIRC)}</div>
+  ${editMode?'':`<details class="more" ${MOREOPEN?'open':''}><summary>Daha fazla seçenek</summary>`}
   ${d.g==='e'?`<div class="opt"><h3>Sakal</h3>${chips('beard',BEARDS)}</div>`:''}
   <div class="opt"><h3>Savaş boyası</h3>${chips('paint',PAINTS)}</div>
   <div class="opt"><h3>Üst giysi</h3>${chips('top',TOPS)}${sws('topc',CLOTH).replace('<div class="chips">','<div class="chips" style="margin-top:8px">')}</div>
-  <div class="opt"><h3>Alt giysi</h3>${chips('bot',BOTS)}${sws('botc',CLOTH).replace('<div class="chips">','<div class="chips" style="margin-top:8px">')}</div>
-  <div class="row" style="margin-top:16px">${editMode?'<button class="btn dim" data-go="cancel">Vazgeç</button>':''}<button class="btn full" data-go="done">${editMode?'Kaydet':'Arenaya çık'}</button></div>
+  <div class="opt"><h3>Alt giysi</h3>${chips('bot',BOTS)}${sws('botc',CLOTH).replace('<div class="chips">','<div class="chips" style="margin-top:8px">')}</div>${editMode?'':'</details>'}
+  <div class="row" style="margin-top:16px">${editMode?'<button class="btn dim" data-go="cancel">Vazgeç</button>':''}<button class="btn full" data-go="done">${editMode?'Kaydet':adoptMode?'Arenaya dön':'Arenaya çık'}</button></div>
   <p class="muted" style="text-align:center;font-size:13px">Görünüm ücretsiz; istediğin zaman karakter ekranından değiştirebilirsin.</p>`}
 
 /* ---------- karakter ekranı ---------- */
@@ -542,19 +565,20 @@ function charView(){const st=stats(S.attr,S.eq,S.lvl),sp=SP[spOf(S.eq)],daily=S.
   $('#main').innerHTML=`<div class="hero"><div class="stage">${doll(S.look,S.eq)}</div>
    <div class="stl">${Object.keys(STN).map(k=>`<div class="st"><span>${STN[k]}</span>${st[k]}${k==='crit'?'%':''}</div>`).join('')}
     <div class="sp">Özel yetenek: <b>${sp[0]}</b><br><span class="muted">${sp[1]}</span>${[...new Set(SLOTS.map(s=>S.eq[s]&&IT[S.eq[s]].pv).filter(Boolean))].map(k=>`<br>Pasif: <b>${PVN[k][0]}</b>`).join('')}</div></div></div>
-   ${daily?`<button class="btn full" data-go="daily" style="margin:12px 0">Günlük sandığı aç</button>`:''}
-   <div class="panel" style="margin-top:12px"><div class="row" style="justify-content:space-between;margin-bottom:4px"><h2 style="font-size:17px">Günlük görevler</h2><span class="muted">Gece yarısı yenilenir</span></div>
-    ${QUESTS.map(([k,t,n,c,v])=>{const x=Math.min(S.q[k],n),got=S.q.got.includes(k);return`<div class="qst"><div><b style="font-size:15px">${t}</b> <span class="muted">${x}/${n}</span><div class="qbar"><i style="width:${x/n*100}%"></i></div></div>${got?'<span class="muted">Alındı</span>':x>=n?`<button class="btn qbtn" data-quest="${k}">${money(v,c)}</button>`:`<span class="muted">${money(v,c)}</span>`}</div>`}).join('')}</div>
+   ${daily&&!S.tut?`<button class="btn full" data-go="daily" style="margin:12px 0">Günlük sandığı aç</button>`:''}
+   <div style="margin-top:12px">${accBanner()}</div>${S.tut?'':`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:4px"><h2 style="font-size:17px">Günlük görevler</h2><span class="muted">Gece yarısı yenilenir</span></div>
+    ${QUESTS.map(([k,t,n,c,v])=>{const x=Math.min(S.q[k],n),got=S.q.got.includes(k);return`<div class="qst"><div><b style="font-size:15px">${t}</b> <span class="muted">${x}/${n}</span><div class="qbar"><i style="width:${x/n*100}%"></i></div></div>${got?'<span class="muted">Alındı</span>':x>=n?`<button class="btn qbtn" data-quest="${k}">${money(v,c)}</button>`:`<span class="muted">${money(v,c)}</span>`}</div>`}).join('')}</div>`}
    <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Nitelikler</h2><span class="muted">${S.pts} puan</span></div>
     <div class="attr">${A.map(([k,n,d])=>`<div class="at"><div><b>${n} ${S.attr[k]}</b><small>${d}</small></div><button class="plus" data-attr="${k}" ${S.pts?'':'disabled'} aria-label="${n} artır">+</button></div>`).join('')}</div></div>
    <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Çanta</h2><span class="muted">Dokun: kuşan / çıkar</span></div>
     <div class="grid">${owned.map(it=>card(it,'inv')).join('')}</div></div>
-   <div class="row"><button class="btn dim full" data-go="edit">Görünümü düzenle</button>${ME?'<button class="btn dim" data-go="logout">Çıkış</button>':''}</div>
+   <div class="row"><button class="btn dim full" data-go="edit">Görünümü düzenle</button>${ME&&!ISANON?'<button class="btn dim" data-go="logout">Çıkış</button>':''}</div>
    <p class="muted" style="text-align:center;margin-top:14px">Galibiyet ${S.wins} · Mağlubiyet ${S.losses} · ${league(S.lp)[0]} Ligi, ${S.lp} puan</p>`}
-function card(it,mode){const on=S.eq[it.slot]===it.id,has=S.owned.includes(it.id),lock=S.lvl<it.lv;
+function pDelta(it){return power(stats(S.attr,{...S.eq,[it.slot]:it.id},S.lvl))-power(stats(S.attr,S.eq,S.lvl))}
+function card(it,mode){const on=S.eq[it.slot]===it.id,has=S.owned.includes(it.id),lock=S.lvl<it.lv,pd=on?0:pDelta(it);
   const eq={...S.eq,[it.slot]:it.id};const vb=it.slot==='shield'?'15 66 70 80':it.slot==='head'?'40 0 80 80':it.slot==='weapon'?'50 0 110 150':it.slot==='neck'?'45 30 80 100':'0 -8 160 215';
   const pr=mode==='inv'?(on?'<span style="color:var(--gold)">Kuşanıldı</span>':`<span class="muted">${SLOTN[it.slot]}</span>`):has?(on?'<span style="color:var(--gold)">Kuşanıldı</span>':'<span class="muted">Sende</span>'):lock?`<span class="muted">Sv ${it.lv} gerekir</span>`:money(it.p,it.cur);
-  return `<button class="card ${on?'eq':''} ${lock&&!has?'lock':''}" data-item="${it.id}" data-mode="${mode}" style="border-color:${RC[it.r]}"><span class="tag" style="color:${RC[it.r]}">${RN[it.r]}</span><div class="th">${doll(S.look,eq,{still:1,vb})}</div><b>${it.n}</b><div class="pr">${pr}</div></button>`}
+  return `<button class="card ${on?'eq':''} ${lock&&!has?'lock':''}" data-item="${it.id}" data-mode="${mode}" style="border-color:${RC[it.r]}"><span class="tag" style="color:${RC[it.r]}">${RN[it.r]}</span>${pd>0?`<span class="arr up">▲ ${pd}</span>`:pd<0?`<span class="arr dn">▼ ${-pd}</span>`:''}<div class="th">${doll(S.look,eq,{still:1,vb})}</div><b>${it.n}</b><div class="pr">${pr}</div></button>`}
 
 /* ---------- mağaza ---------- */
 function shopView(){if(SHOPT==='pot')return potView();const list=Object.values(IT).filter(i=>i.slot===SHOPT&&i.p>0).sort((a,b)=>(a.cur<b.cur)-(a.cur>b.cur)||a.lv-b.lv);
@@ -574,11 +598,12 @@ function itemModal(id){const it=IT[id],has=S.owned.includes(id),on=S.eq[it.slot]
    <div><span class="badge" style="color:${RC[it.r]};margin:0">${RN[it.r]} ${SLOTN[it.slot]}</span><h2 style="font-size:21px;margin:8px 0 6px">${it.n}</h2>
    <div class="muted">${Object.entries(it.s).map(([k,v])=>`+${v} ${STN[k]}`).join(' · ')}</div>
    ${it.sp?`<p style="color:#e3b6ff;margin:8px 0 0;font-size:14.5px"><b>${SP[it.sp][0]}:</b> ${SP[it.sp][1]}</p>`:''}${it.pv?`<p style="color:#ffb36b;margin:8px 0 0;font-size:14.5px"><b>Pasif · ${PVN[it.pv][0]}:</b> ${PVN[it.pv][1]}</p>`:''}</div></div>
-   <div class="cmp">${Object.keys(STN).map(k=>{const d=b[k]-a[k];return`<div><span class="muted">${STN[k]}</span><span>${b[k]} ${d?`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</span></div>`}).join('')}</div>
+   <div style="text-align:center;margin:12px 0 2px"><span class="muted">Güç</span> <b class="cz" style="font-size:22px">${power(a)} → ${power(b)}</b> ${power(b)-power(a)?`<b class="${power(b)>power(a)?'up':'dn'}">${power(b)>power(a)?'▲':'▼'} ${Math.abs(power(b)-power(a))}</b>`:''}</div>
+   <details><summary class="muted" style="cursor:pointer;min-height:36px;display:flex;align-items:center">Ayrıntılı değerler</summary><div class="cmp">${Object.keys(STN).map(k=>{const d=b[k]-a[k];return`<div><span class="muted">${STN[k]}</span><span>${b[k]} ${d?`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</span></div>`}).join('')}</div></details>
    ${act}<button class="btn dim full" data-go="close" style="margin-top:8px">Kapat</button>`)}
 
 /* ---------- turnuva ---------- */
-function tourView(){$('#main').innerHTML=`<h2 style="font-size:22px">Büyük Turnuva</h2><p class="muted" style="margin:4px 0 12px">On beş şampiyonu sırayla yen. İlk galibiyet elmas kazandırır; yendiklerinle istediğin kadar yeniden dövüşebilirsin.</p>
+function tourView(){$('#main').innerHTML=`${accBanner()}<h2 style="font-size:22px">Büyük Turnuva</h2><p class="muted" style="margin:4px 0 12px">On beş şampiyonu sırayla yen. İlk galibiyet elmas kazandırır; yendiklerinle istediğin kadar yeniden dövüşebilirsin.</p>
   <div class="ladder">${TOUR.map((t,i)=>{const b=tourBot(i),done=i<S.tour,nx=i===S.tour,lk=i>S.tour;
    return`<div class="rung ${done?'done':''} ${nx?'next':''} ${lk?'lockd':''}"><div class="pt">${doll(b.look,b.eq,{still:1,vb:'30 -4 100 110'})}</div>
     <div><h3>${i+1}. ${t[0]}<span class="badge">Sv ${t[2]}</span></h3><div class="muted">${t[1]} · Güç ${power(stats(b.attr,b.eq,b.lvl))}</div></div>
@@ -835,24 +860,16 @@ function sfx(n){if(!Object.prototype.hasOwnProperty.call(SFX,n))return;if(FAST)r
 /* ---------- savaş ---------- */
 let B=null;
 const PVS=eq=>{const p=new Set();for(const s of SLOTS){const it=eq[s]&&IT[eq[s]];if(it&&it.pv)p.add(it.pv)}return p};
-function mkF(src){const st=stats(src.attr,src.eq,src.lvl);return{name:src.name,look:src.look,eq:src.eq,lvl:src.lvl,st,hp:st.hp,en:30,block:0,dodge:0,counter:0,poison:0,buff:0,stun:0,crip:0,revived:0,crowd:0,jump:0,duck:0,air:0,sp:spOf(src.eq),pv:PVS(src.eq),shield:!!src.eq.shield}}
+function mkF(src){const F=mkF0(src);if(src.mod){F.dm=src.mod;F.tk=2-src.mod}return F}
+function mkF0(src){const st=stats(src.attr,src.eq,src.lvl);return{name:src.name,look:src.look,eq:src.eq,lvl:src.lvl,st,hp:st.hp,en:30,block:0,dodge:0,counter:0,poison:0,buff:0,stun:0,crip:0,revived:0,crowd:0,jump:0,duck:0,air:0,sp:spOf(src.eq),pv:PVS(src.eq),shield:!!src.eq.shield}}
 function startBattle(enemy,mode,meta){
   B={p:mkF(mode==='l'&&meta&&meta.self?meta.self:{name:S.name,look:S.look,eq:S.eq,attr:S.attr,lvl:S.lvl}),e:mkF(enemy),mode,meta,enemy,over:false,busy:true,tab:'atk',hist:[]};
-  $('#bw').innerHTML=`<div class="arena"><svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">
-   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1510"/><stop offset="1" stop-color="#6b3a20"/></linearGradient><linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a868"/><stop offset="1" stop-color="#9a6a38"/></linearGradient></defs>
-   <rect width="400" height="300" fill="url(#sky)"/>
-   <path d="M0 40 Q200 20 400 40 L400 175 L0 175Z" fill="#7a4a2e"/>
-   ${Array.from({length:9},(_,i)=>`<path d="M${i*46-6} 175 L${i*46-6} 120 Q${i*46+12} 96 ${i*46+30} 120 L${i*46+30} 175Z" fill="#2a140c"/>`).join('')}
-   ${Array.from({length:70},(_,i)=>`<circle cx="${(i*37)%400+4}" cy="${48+(i*13)%52}" r="3.2" fill="${['#c98d62','#8c2a1e','#e9dcc0','#3b5a7a','#6b4a2e'][i%5]}" opacity=".75"/>`).join('')}
-   <rect y="100" width="400" height="6" fill="#4d2a18"/>
-   <path d="M0 175 L400 175 L400 300 L0 300Z" fill="url(#sand)"/><ellipse cx="200" cy="248" rx="190" ry="34" fill="#000" opacity=".08"/>
-   ${[22,378].map(x=>`<rect x="${x-3}" y="128" width="6" height="48" fill="#3a2214"/><ellipse cx="${x}" cy="124" rx="7" ry="11" fill="#ffb347" opacity=".9"/><ellipse cx="${x}" cy="126" rx="3.5" ry="6" fill="#fff1c2"/>`).join('')}
-  </svg>
+  $('#bw').innerHTML=`<div class="arena">${bgSVG()}
   <div class="hud"><div class="hb" id="hbp"></div><div class="vs">VS</div><div class="hb r" id="hbe"></div></div>
   <div class="ftr p" id="fp"><div class="flip">${doll(B.p.look,B.p.eq)}</div></div>
   <div class="ftr e" id="fe"><div class="flip">${doll(B.e.look,B.e.eq)}</div></div>
-  <button class="flee" data-go="flee">Teslim ol</button>${mode==='l'?'<button class="flee" id="claim" data-go="claim" hidden style="bottom:54px;color:var(--gold)">Rakip yanıt vermiyor · Zaferi al</button>':''}</div>
-  <div class="log" id="log">${esc(B.e.name)} arenaya çıktı! Kalabalık kükrüyor.</div>
+  ${mode==='i'?'':'<button class="flee" data-go="flee">Teslim ol</button>'}${mode==='l'?'<button class="flee" id="claim" data-go="claim" hidden style="bottom:54px;color:var(--gold)">Rakip yanıt vermiyor · Zaferi al</button>':''}</div>
+  <div class="log" id="log">${mode==='i'?'Saldırmak için aşağıdaki düğmeye dokun!':`${esc(B.e.name)} arenaya çıktı! Kalabalık kükrüyor.`}</div>
   <div class="btabs" id="btabs"></div><div class="acts" id="acts"></div>`;
   $('#battle').classList.add('on');sfx('crowd');hud();acts();if(mode==='l')say('Canlı düello başladı! Bağlantı kuruluyor…');else setTimeout(()=>turn('p'),700)}
 function hud(){if(FAST)return rec({t:'h',p:ser(B.p),e:ser(B.e)});hudR(B.p,B.e)}
@@ -866,17 +883,19 @@ const COST={combo:20,cripple:15,counter:10,bash:25,special:50};
 function canDo(a){const p=B.p;if(COST[a]&&p.en<COST[a])return false;if(a==='bash'&&!p.shield)return false;
   if(a==='hpot')return S.pot.hp>0&&p.hp<p.st.hp;if(a==='rpot')return S.pot.rage>0&&p.en<100;if(a==='crowd')return p.crowd<3;return true}
 function acts(){if(!B)return;const p=B.p,e=B.e,lock=B.busy||B.over,sp=SP[p.sp],pc=b=>Math.round(hitC(b,p,e)*100);
-  const L={atk:[['quick','q','Hızlı Saldırı',`%${pc(.92)} · gövdeye · +12 enerji`],['heavy','h','Ağır Vuruş',`%${pc(.6)} · 1.8× · yukarıdan`],['combo','q','Üçlü Kombo','Üst, gövde, alt · 20 enerji'],['cripple','h','Sakatlayıcı Darbe','Alttan · rakip yavaşlar · 15 enerji']],
+  const ALL={atk:[['quick','q','Hızlı Saldırı',`%${pc(.92)} · gövdeye · +12 enerji`],['heavy','h','Ağır Vuruş',`%${pc(.6)} · 1.8× · yukarıdan`],['combo','q','Üçlü Kombo','Üst, gövde, alt · 20 enerji'],['cripple','h','Sakatlayıcı Darbe','Alttan · rakip yavaşlar · 15 enerji']],
     def:[['block','b','Blok','Hasar −%65 · +28 enerji'],['dodge','b','Sıyrıl','Kaçış şansı · +18 enerji'],['jump','q','Zıpla','Alttan kaçar · gövdeye %50 · +10 enerji'],['duck','q','Eğil','Üstten kaçar · gövdeye %50 · +10 enerji'],['counter','b','Karşı Saldırı','Yarı hasar + karşılık · 10 enerji'],['bash','h','Kalkan Darbesi',p.shield?'%40 sersemletme · 25 enerji':'Kalkan gerekir']],
-    sp:[['special','s',sp[0],p.en<50?`Enerji ${p.en}/50`:sp[1]],['hpot','b','Can İksiri',`×${S.pot.hp} · %40 can`],['rpot','q','Öfke İksiri',`×${S.pot.rage} · +50 enerji`],['crowd','s','Seyirciyi Coştur',`+15 enerji · +%10 altın (${p.crowd}/3)`]]}[B.tab];
-  $('#btabs').innerHTML=[['atk','Saldırı'],['def','Savunma'],['sp','Özel']].map(([k,l])=>`<button data-btab="${k}" class="${B.tab===k?'on':''}">${l}${k==='sp'&&p.en>=50?' ✦':''}</button>`).join('');
-  $('#acts').innerHTML=L.map(([a,c,t,d])=>`<button class="act ${c}" data-act="${a}" ${lock||!canDo(a)?'disabled':''}><b>${t}</b><small>${d}</small></button>`).join('')}
+    sp:[['special','s',sp[0],p.en<50?`Enerji ${p.en}/50`:sp[1]],['hpot','b','Can İksiri',`×${S.pot.hp} · %40 can`],['rpot','q','Öfke İksiri',`×${S.pot.rage} · +50 enerji`],['crowd','s','Seyirciyi Coştur',`+15 enerji · +%10 altın (${p.crowd}/3)`]]};
+  const tabs=[['atk','Saldırı'],['def','Savunma'],['sp','Özel']].filter(([k])=>ALL[k].some(x=>moveOn(x[0])));if(!tabs.some(t=>t[0]===B.tab))B.tab='atk';
+  const L=ALL[B.tab].filter(x=>moveOn(x[0])),bt=$('#btabs');bt.hidden=tabs.length<2;const first=prog()===0&&!lock;
+  bt.innerHTML=tabs.map(([k,l])=>`<button data-btab="${k}" class="${B.tab===k?'on':''}">${l}${k==='sp'&&p.en>=50?' ✦':''}</button>`).join('');
+  $('#acts').innerHTML=L.map(([a,c,t,d],i)=>`<button class="act ${c} ${first&&i===0?'pulse':''}" data-act="${a}" ${lock||!canDo(a)?'disabled':''}><b>${t}</b><small>${d}</small></button>`).join('')}
 function float(side,txt,col){if(FAST)return rec({t:'f',s:side,x:String(txt),c:col});const el=document.createElement('div');el.className='flt';el.textContent=txt;el.style.color=col;$('#f'+side).appendChild(el);setTimeout(()=>el.remove(),1150)}
 function anim(side,cls){if(FAST)return rec({t:'a',s:side,k:cls==='hurt'?'h':cls==='leap'?'j':'l'});const el=$('#f'+side);el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),600)}
 function say(t){if(FAST)return rec({t:'y',x:String(t)});$('#log').textContent=t}
 const LUNGE=s=>s==='p'?'lungeR':'lungeL';
 const pwF=F=>F._pw||(F._pw=Math.max(1,power(F.st)));
-function strike(A,D,ds,mult,o={}){let d=D.st.hp*.13*mult*clamp(Math.pow(pwF(A)/pwF(D),.35),.5,1.9)*(.85+Math.random()*.3)*(A.buff?1.4:1)*(o.vuln||1);if(A.air&&!o.ctr){d*=1.5;A.air=0}const crit=Math.random()*100<A.st.crit;if(crit)d*=1.6;
+function strike(A,D,ds,mult,o={}){let d=D.st.hp*.13*mult*clamp(Math.pow(pwF(A)/pwF(D),.35),.5,1.9)*(.85+Math.random()*.3)*(A.buff?1.4:1)*(o.vuln||1)*(A.dm||1)*(D.tk||1);if(A.air&&!o.ctr){d*=1.5;A.air=0}const crit=Math.random()*100<A.st.crit;if(crit)d*=1.6;
   if(D.block&&!o.pierce)d*=.35;if(D.counter)d*=.5;d=Math.max(1,Math.round(d));D.hp-=d;anim(ds,'hurt');float(ds,(crit?'KRİTİK ':'')+'-'+d,crit?'#ffd24a':'#ff6a4f');
   if(!o.silent)sfx(crit?'crit':mult>=1.4?'heavy':'hit');
   if(crit&&o.as==='p')S.q.c++;
@@ -922,7 +941,7 @@ async function doAct(a,side){const A=B[side],os=side==='p'?'e':'p',D=B[os],n=A.n
   else if(sp==='freeze'){sfx('ice');const r=await swing(side,1,1.4,{sure:1});D.en=0;const s=Math.random()<.5;if(s)D.stun=1;t=`${n} Buz Kırıcı! ${r.d} hasar, ${D.name} enerjisini yitirdi${s?' ve dondu':''}.${ctr(r)}`}
   else if(sp==='thunder'){sfx('thunder');let tot=0;for(let i=0;i<3&&D.hp>0;i++){const r=await swing(side,1,.7,{sure:1,silent:i>0});tot+=r.d;hud();await wait(260)}t=`${n} Şimşek Yağmuru! Toplam ${tot} hasar.`}
   return quiet(t,800)}
-function ai(){const e=B.e,p=B.p,r=Math.random(),low=e.hp<e.st.hp*.35;
+function ai(){if(B.mode==='i'||B.enemy.mod)return Math.random()<.8?'quick':'heavy';const e=B.e,p=B.p,r=Math.random(),low=e.hp<e.st.hp*.35;
   if(e.en>=50&&(r<.6||low))return'special';
   if(low&&r<.3)return Math.random()<.5?'block':'dodge';
   if(p.buff&&e.en>=10&&r<.35)return'counter';
@@ -938,7 +957,9 @@ function revive(k){const F=B[k];if(F.hp<=0&&F.pv.has('rebirth')&&!F.revived){F.r
 function check(){revive('p');revive('e');if(B.e.hp<=0){finish(true);return true}if(B.p.hp<=0){finish(false);return true}return false}
 async function playerAct(a){if(!B||B.busy||B.over||!canDo(a))return;if(B.live)return liveAct(a);B.busy=true;acts();await doAct(a,'p');if(check())return;await wait(250);turn('e')}
 function finish(win){B.over=true;B.busy=true;acts();hud();if(B.live){const L=B.live;if(!B.remoteEnd)liveSend(true).then(()=>liveStop(L));else liveStop(L)}const lvl=B.enemy.lvl;let gold=0,xp=0,gems=0,lpd=0,note='';
-  if(B.mode==='t'){const i=B.meta;gold=win?40+lvl*28:8+lvl*4;xp=win?30+lvl*18:10+lvl*5;if(win&&i===S.tour){gems=5+i*2;S.tour++;note=i+1<TOUR.length?`Yeni rakip açıldı: ${TOUR[i+1][0]}`:'Turnuvanın tüm şampiyonlarını yendin!'}else if(win)gold=Math.round(gold*.5)}
+  const p0=prog();
+  if(B.mode==='i'){gold=win?60:5;xp=win?40:10}
+  else if(B.mode==='t'){const i=B.meta;gold=win?40+lvl*28:8+lvl*4;xp=win?30+lvl*18:10+lvl*5;if(win&&i===S.tour){gems=5+i*2;S.tour++;note=i+1<TOUR.length?`Yeni rakip açıldı: ${TOUR[i+1][0]}`:'Turnuvanın tüm şampiyonlarını yendin!'}else if(win)gold=Math.round(gold*.5)}
   else if(B.mode!=='a'){const l=B.mode==='l';gold=win?(l?50:25)+lvl*(l?12:10):5+lvl*3;xp=win?(l?40:20)+lvl*9:8+lvl*3;note=l?'Canlı düello: lig puanı değişmez.':'Dostluk maçı: lig puanı değişmez.'}
   else{gold=win?30+lvl*12:5+lvl*3;xp=win?20+lvl*9:8+lvl*3;const dl=lpDelta(B.enemy),before=lgIdx(S.lp);lpd=win?dl.w:-Math.min(dl.l,S.lp);if(win&&B.enemy.id&&!B.enemy.bot){S.af=S.af||{};(S.af[B.enemy.id]=S.af[B.enemy.id]||[]).push(Date.now())}if(win&&dl.f<1)note=dl.f?'Bu rakibi bugün tekrar yendiğin için yarım puan aldın.':'Bu rakibi bugün yeterince yendin; puan verilmedi.';S.lp+=lpd;const after=lgIdx(S.lp);
     if(after>before){note=`${LG[after][0]} Ligi’ne yükseldin!`;if(after>S.maxLg){gems+=LG_RW[after];note+=` İlk kez ulaştığın için +${LG_RW[after]} elmas.`;S.maxLg=after}}
@@ -946,6 +967,7 @@ function finish(win){B.over=true;B.busy=true;acts();hud();if(B.live){const L=B.l
     const me=BOARD.find(r=>r.me);if(me)me.lp=S.lp;BOARD.sort((a,b)=>b.lp-a.lp);arenaState='idle'}
   const cb=B.p.crowd;if(cb)gold=Math.round(gold*(1+.1*cb));
   qCheck();if(win){S.wins++;S.q.w++;if(B.mode==='a')S.q.a++}else S.losses++;
+  const unl=S.tut?unlockNote(p0,prog()):'';if(S.tut&&S.tut.named&&S.wins>=4)S.tut=null;
   const ups=gain(gold,xp,gems);save();sfx(win?'win':'lose');if(ups.length||note.includes('yükseldin'))setTimeout(()=>sfx('lvl'),1100);
   setTimeout(()=>modal(`<div class="big" style="color:${win?'var(--gold)':'#ff7a62'}">${win?'Zafer!':'Yenilgi'}</div>
    <p style="text-align:center;margin:0 0 12px" class="muted">${win?`${esc(B.e.name)} kumlara serildi. Kalabalık adını haykırıyor.`:`${esc(B.e.name)} bu sefer üstün geldi. Ekipmanını güçlendir ve geri dön.`}</p>
@@ -953,8 +975,19 @@ function finish(win){B.over=true;B.busy=true;acts();hud();if(B.live){const L=B.l
    ${cb?`<p style="text-align:center;margin:0 0 8px" class="muted">Seyirci bonusu: +%${cb*10} altın</p>`:''}
    ${ups.length?`<p style="text-align:center;color:var(--gold);font-weight:800">Seviye ${S.lvl}! +${ups.length*4} nitelik puanı, +${ups.length*3} elmas</p>`:''}
    ${note?`<p style="text-align:center;font-weight:700">${esc(note)}</p>`:''}
-   <button class="btn full" data-go="leave">Devam</button>`),900)}
+   ${unl?`<div class="unl">${esc(unl)}</div>`:''}
+   <button class="btn full" data-go="leave">${B.mode==='i'&&win?'Gladyatörünü sahiplen':B.mode==='i'?'Tekrar dene':'Devam'}</button>`),900)}
 
+function bgSVG(){return `<svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">
+   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1510"/><stop offset="1" stop-color="#6b3a20"/></linearGradient><linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a868"/><stop offset="1" stop-color="#9a6a38"/></linearGradient></defs>
+   <rect width="400" height="300" fill="url(#sky)"/>
+   <path d="M0 40 Q200 20 400 40 L400 175 L0 175Z" fill="#7a4a2e"/>
+   ${Array.from({length:9},(_,i)=>`<path d="M${i*46-6} 175 L${i*46-6} 120 Q${i*46+12} 96 ${i*46+30} 120 L${i*46+30} 175Z" fill="#2a140c"/>`).join('')}
+   ${Array.from({length:70},(_,i)=>`<circle cx="${(i*37)%400+4}" cy="${48+(i*13)%52}" r="3.2" fill="${['#c98d62','#8c2a1e','#e9dcc0','#3b5a7a','#6b4a2e'][i%5]}" opacity=".75"/>`).join('')}
+   <rect y="100" width="400" height="6" fill="#4d2a18"/>
+   <path d="M0 175 L400 175 L400 300 L0 300Z" fill="url(#sand)"/><ellipse cx="200" cy="248" rx="190" ry="34" fill="#000" opacity=".08"/>
+   ${[22,378].map(x=>`<rect x="${x-3}" y="128" width="6" height="48" fill="#3a2214"/><ellipse cx="${x}" cy="124" rx="7" ry="11" fill="#ffb347" opacity=".9"/><ellipse cx="${x}" cy="126" rx="3.5" ry="6" fill="#fff1c2"/>`).join('')}
+  </svg>`}
 /* ---------- modal ---------- */
 function modal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
@@ -971,13 +1004,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(d.btab){if(B){B.tab=d.btab;sfx('click');acts()}return}
   if(d.quest){const q=QUESTS.find(x=>x[0]===d.quest);if(q&&S.q[q[0]]>=q[2]&&!S.q.got.includes(q[0])){S.q.got.push(q[0]);if(q[3]==='e')S.gems+=q[4];else S.gold+=q[4];sfx('buy');save();render();toast('Görev ödülü alındı!')}return}
   if(d.pot){const pt=POTS.find(x=>x[0]===d.pot);if(pt&&S.gold>=pt[3]){S.gold-=pt[3];S.pot[pt[0]]++;sfx('potion');save();render()}return}
-  if(d.fight){const k=d.fight[0],i=+d.fight.slice(1);if(k==='t')startBattle(tourBot(i),'t',i);else if(k==='f'){if(FR[i])startBattle(FR[i],'f',i)}else if(OPP[i])startBattle(OPP[i],'a',i);return}
+  if(d.fight){const k=d.fight[0],i=+d.fight.slice(1);if(k==='t'){const t=tourBot(i);if(S.tut&&i<2)t.mod=i?.5:.42;startBattle(t,'t',i)}else if(k==='f'){if(FR[i])startBattle(FR[i],'f',i)}else if(OPP[i])startBattle(OPP[i],'a',i);return}
   if(d.duel){invite(+d.duel);return}
   if(d.dice){rollDice(+d.dice);return}
   if(d.unfriend){const f=FR[+d.unfriend];if(f){S.friends=(S.friends||[]).filter(x=>x!==f.id);FR=FR.filter(x=>x!==f);save();drawFriends();toast(f.name+' arkadaş listenden çıkarıldı.')}return}
   const go=d.go;if(!go)return;const id=d.id;
   if(go==='done'){const nm=$('#nm').value.trim().replace(/\s+/g,' ');if(nm.length<2){toast('Gladyatörüne en az 2 harfli bir isim ver.');$('#nm').focus();return}
-    const look=cleanLook(draft);if(editMode){S.name=nm;S.look=look;save();toast('Görünüm kaydedildi')}else{S=fresh(nm,look);save();toast('Hoş geldin, '+nm+'! İlk rakibin Turnuva’da.')}TAB='char';render();$('#main').scrollTop=0}
+    const look=cleanLook(draft);if(adoptMode){S.name=nm;S.look=look;S.tut.named=1;adoptMode=false;INTRO=false;save();TAB='tour';render();$('#main').scrollTop=0;toast(`Hoş geldin, ${nm}! Sıradaki rakibin seni bekliyor.`);return}if(editMode){S.name=nm;S.look=look;save();toast('Görünüm kaydedildi')}else{S=fresh(nm,look);save();toast('Hoş geldin, '+nm+'! İlk rakibin Turnuva’da.')}TAB='char';render();$('#main').scrollTop=0}
   if(go==='cancel'){render()}
   if(go==='edit'){create(true)}
   if(go==='daily'){if(S.daily===today())return;S.daily=today();const g=100+S.lvl*20;S.gold+=g;S.gems+=5;sfx('lvl');save();render();modal(`<div class="big" style="color:var(--gold)">Günlük Sandık</div><div class="cmp"><div><span class="muted">Altın</span><b>${money('+'+g,'g')}</b></div><div><span class="muted">Elmas</span><b>${money('+5','e')}</b></div></div><p class="muted" style="text-align:center">Yarın yine gel, sandık yenilenir.</p><button class="btn full" data-go="close">Harika</button>`)}
@@ -993,6 +1026,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='offline'){offline();return}
   if(go==='retry'){location.reload();return}
   if(go==='flee'){if(B&&!B.over){B.p.hp=0;finish(false)}}
+  if(go==='introfight'){startBattle({name:'Antrenman Kuklası',title:'',lvl:1,eq:{weapon:'tahta'},look:{g:'e',skin:3,hc:2,hs:'kel',beard:'yok',paint:'yok',top:'yelek',topc:4,bot:'pantolon',botc:4},attr:{guc:0,day:0,cev:0,sans:0},bot:true,mod:.35},'i',null);return}
+  if(go==='haveacc'){authMode='in';authView();return}
+  if(go==='savacc'){authMode='link';authView();return}
+  if(go==='authback'){if(!S)startIntro();else render();return}
   if(go==='expgo'){expGo(+id);return}
   if(go==='expskip'){expSkip();return}
   if(go==='expclaim'){expClaim();return}
@@ -1004,38 +1041,52 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='dred'){NET.updateDuel(id,{status:'declined'}).catch(()=>{});closeModal();return}
   if(go==='dcancel'){cancelInvite();return}
   if(go==='claim'){if(B&&B.live&&!B.over){B.e.hp=0;finish(true)}return}
-  if(go==='leave'){if(B&&B.live)liveStop(B.live);closeModal();$('#battle').classList.remove('on');B=null;render();$('#main').scrollTop=0}
+  if(go==='leave'){const wi=B&&B.mode==='i';if(B&&B.live)liveStop(B.live);closeModal();$('#battle').classList.remove('on');B=null;if(wi){S.wins>0?create('adopt'):startIntro();return}render();$('#main').scrollTop=0}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='af'){e.preventDefault();doAuth()}if(e.target.id==='ff'){e.preventDefault();addFriend()}});
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('more'))MOREOPEN=e.target.open},true);
 document.addEventListener('input',e=>{if(e.target.id==='nm'&&draft)draft.name=e.target.value});
 
 /* ---------- başlat: giriş & sunucu ---------- */
 function shell(on){$('#top').hidden=!on;$('#nav').hidden=!on}
 function splash(msg,btns=''){shell(false);$('#main').innerHTML=`<div class="auth" style="text-align:center"><h1 style="font-size:32px;margin-bottom:10px">Arena Efsanesi</h1><p class="muted">${msg}</p>${btns}</div>`}
-function authView(err=''){shell(false);const up=authMode==='up';
+function authView(err=''){shell(false);const up=authMode==='up'||authMode==='link',lk=authMode==='link';
   $('#main').innerHTML=`<div class="auth"><div class="stage" style="width:min(44vw,165px);aspect-ratio:160/215;margin:0 auto 14px">${doll({g:'e',skin:2,hc:0,hs:'kisa',beard:'gur',top:'tunik',topc:1,bot:'pantolon',botc:4,paint:'kizil'},{weapon:'gladius',head:'galea',shield:'scutum',cape:'kizilpel'})}</div>
-  <h1 style="font-size:32px;text-align:center">Arena Efsanesi</h1><p class="muted" style="text-align:center;margin:6px 0 16px">${up?'Yeni gladyatör hesabı oluştur.':'Gladyatörüne geri dön.'}</p>
+  <h1 style="font-size:32px;text-align:center">Arena Efsanesi</h1><p class="muted" style="text-align:center;margin:6px 0 16px">${lk?'E-posta ve şifre belirle; gladyatörün ve ilerlemen korunur.':up?'Yeni gladyatör hesabı oluştur.':'Gladyatörüne geri dön.'}</p>
   <form id="af" novalidate><input class="inp" id="em" type="email" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="E-posta">
   <input class="inp" id="pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="Şifre${up?' (en az 6 karakter)':''}">
   <div class="err" id="aerr">${esc(err)}</div>
-  <button class="btn full" id="asub" type="submit">${up?'Hesap oluştur':'Giriş yap'}</button></form>
-  <div class="row" style="justify-content:space-between;margin-top:10px;flex-wrap:wrap"><button class="lnk" data-go="authsw">${up?'Hesabım var, giriş yap':'Hesabın yok mu? Kayıt ol'}</button>${up?'':'<button class="lnk" data-go="reset">Şifremi unuttum</button>'}</div></div>`}
-const AERR={'auth/invalid-email':'E-posta adresi geçersiz.','auth/missing-password':'Şifreni yaz.','auth/missing-email':'E-posta adresini yaz.','auth/weak-password':'Şifre en az 6 karakter olmalı.','auth/email-already-in-use':'Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.','auth/invalid-credential':'E-posta ya da şifre yanlış.','auth/invalid-login-credentials':'E-posta ya da şifre yanlış.','auth/wrong-password':'E-posta ya da şifre yanlış.','auth/user-not-found':'Bu e-postayla bir hesap yok.','auth/too-many-requests':'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.','auth/network-request-failed':'İnternet bağlantını kontrol et.','auth/operation-not-allowed':'E-posta ile giriş Firebase’de henüz açılmamış.'};
+  <button class="btn full" id="asub" type="submit">${lk?'Hesabımı kaydet':up?'Hesap oluştur':'Giriş yap'}</button></form>
+  <div class="row" style="justify-content:space-between;margin-top:10px;flex-wrap:wrap">${lk?'':`<button class="lnk" data-go="authsw">${up?'Hesabım var, giriş yap':'Hesabın yok mu? Kayıt ol'}</button>`}${up?'':'<button class="lnk" data-go="reset">Şifremi unuttum</button>'}</div>
+  ${S?`<button class="lnk" data-go="authback" style="display:block;margin:6px auto 0;color:var(--mut)">← Oyuna geri dön</button>`:''}${authMode==='in'&&S&&S.tut?'<p class="muted" style="text-align:center;font-size:13px">Giriş yaparsan misafir olarak oynadığın gladyatör yerine hesabındaki gladyatör açılır.</p>':''}</div>`}
+const AERR={'auth/invalid-email':'E-posta adresi geçersiz.','auth/missing-password':'Şifreni yaz.','auth/missing-email':'E-posta adresini yaz.','auth/weak-password':'Şifre en az 6 karakter olmalı.','auth/email-already-in-use':'Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.','auth/invalid-credential':'E-posta ya da şifre yanlış.','auth/invalid-login-credentials':'E-posta ya da şifre yanlış.','auth/wrong-password':'E-posta ya da şifre yanlış.','auth/user-not-found':'Bu e-postayla bir hesap yok.','auth/too-many-requests':'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.','auth/network-request-failed':'İnternet bağlantını kontrol et.','auth/operation-not-allowed':'E-posta ile giriş Firebase’de henüz açılmamış.','auth/credential-already-in-use':'Bu e-posta başka bir hesapta kullanılıyor.','auth/provider-already-linked':'Hesabın zaten kayıtlı.'};
 async function doAuth(){const em=$('#em').value.trim(),pw=$('#pw').value,btn=$('#asub');btn.disabled=true;$('#aerr').textContent='';
-  try{if(authMode==='up')await NET.signUp(em,pw);else await NET.signIn(em,pw)}catch(e){$('#aerr').textContent=AERR[e.code]||'Bir sorun oldu, tekrar dene.';btn.disabled=false}}
+  try{if(authMode==='link'&&ISANON){await NET.linkEmail(em,pw);ISANON=false;save();toast('Hesabın kaydedildi! Artık bu e-postayla her cihazdan girebilirsin.');sfx('lvl');render();return}
+    if(authMode==='up'||authMode==='link')await NET.signUp(em,pw);else await NET.signIn(em,pw)}catch(e){$('#aerr').textContent=AERR[e.code]||'Bir sorun oldu, tekrar dene.';btn.disabled=false}}
 async function doReset(){const em=$('#em').value.trim();if(!em){$('#aerr').textContent='Önce e-posta adresini yaz.';return}
   try{await NET.reset(em);$('#aerr').textContent='';toast('Şifre sıfırlama bağlantısı e-postana gönderildi.')}catch(e){$('#aerr').textContent=AERR[e.code]||'Gönderilemedi, adresi kontrol et.'}}
 function readLocal(){try{return migrate(JSON.parse(localStorage.getItem(lkey())))}catch(e){return null}}
-async function onUser(u){clearTimeout(cT);if(B){$('#battle').classList.remove('on');B=null}closeModal();OPP=[];BOARD=[];arenaState='idle';
+function readKey(k){try{return migrate(JSON.parse(localStorage.getItem(k)))}catch(e){return null}}
+const INTRO_LOOKS=[{g:'e',skin:2,hc:0,hs:'kisa',beard:'kirli',paint:'kizil',top:'tunik',topc:1,bot:'pantolon',botc:4},{g:'k',skin:1,hc:4,hs:'uzun',beard:'yok',paint:'yok',top:'tunik',topc:1,bot:'etek',botc:4}];
+function newGuest(){const s=fresh('Gladyatör',cleanLook(INTRO_LOOKS[Math.random()<.5?0:1]));s.owned=['tahta','gladius'];s.eq={weapon:'gladius'};s.tut={named:0};return s}
+function startIntro(){INTRO=true;if(!S||!S.tut)S=newGuest();shell(false);
+  $('#main').innerHTML=`<div class="intro"><div class="arena">${bgSVG()}<div class="ftr p ic"><div class="flip">${doll(S.look,S.eq)}</div></div></div>
+  <h1>Arena Efsanesi</h1><button class="btn red fightbtn" data-go="introfight"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M15 5h4v4M19 19L5 5M9 5H5v4M4 16l4 4M20 16l-4 4"/></svg>SAVAŞ</button>
+  ${window.NET?'<button class="lnk" data-go="haveacc" style="display:block;margin:16px auto 0">Hesabım var · Giriş yap</button>':''}</div>`}
+async function onUser(u){
+  if(u&&u.isAnonymous&&INTRO){ME=u.uid;ISANON=true;DB=NET;try{localStorage.removeItem(KEY)}catch(e){}if(S)save();startPresence();return}
+  clearTimeout(cT);if(B){$('#battle').classList.remove('on');B=null}closeModal();OPP=[];BOARD=[];arenaState='idle';
   stopPresence();FR=[];frState='idle';
-  if(!u){ME=null;DB=null;S=null;authMode='in';authView();return}
-  ME=u.uid;DB=null;splash('Gladyatörün getiriliyor…');
-  const loc=readLocal();let cl=null,ok=false;
+  if(!u){ME=null;DB=null;ISANON=false;S=readKey(KEY);if(S){INTRO=false;render()}else{S=null;startIntro()}if(NET.signInAnon)NET.signInAnon().catch(()=>{});return}
+  ME=u.uid;ISANON=!!u.isAnonymous;INTRO=false;adoptMode=false;DB=null;splash('Gladyatörün getiriliyor…');
+  const loc=readLocal(),guest=readKey(KEY);let cl=null,ok=false;
   try{const d=await Promise.race([NET.loadSave(ME),wait(12000).then(()=>{throw new Error('zaman aşımı')})]);ok=true;if(d&&d.s)cl=migrate(JSON.parse(d.s))}catch(e){console.warn(e)}
-  S=cl&&(!loc||cl.updated>=loc.updated)?cl:loc;
+  S=cl&&(!loc||cl.updated>=loc.updated)?cl:loc;let adopted=false;if(!S&&guest){S=guest;adopted=true}
+  if(adopted){try{localStorage.removeItem(KEY)}catch(e){}save()}
   if(ok){DB=NET;if(S)cloudSave();startPresence()}else toast('Sunucuya ulaşılamadı; ilerlemen şimdilik bu cihazda saklanıyor.');
-  TAB='char';render();$('#main').scrollTop=0}
-function offline(){ME=null;DB=null;S=readLocal();TAB='char';render()}
+  if(adopted&&!ISANON)toast('Hesabın kaydedildi! Gladyatörün artık hesabında.');
+  TAB=S&&S.tut?'tour':'char';render();$('#main').scrollTop=0}
+function offline(){ME=null;DB=null;ISANON=false;S=readLocal();TAB=S&&S.tut?'tour':'char';render()}
 let started=false;
 function boot(){if(started)return;started=true;NET.onUser(onUser)}
 splash('Arena kapıları açılıyor…');
