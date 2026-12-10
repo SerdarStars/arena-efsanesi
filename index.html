@@ -325,7 +325,9 @@ const BOTNAMES=['Gezgin Taurus','Kara Brutus','Demir Livia','Sessiz Kassius','K�
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let FAST=false,VT=0;
+const wait=ms=>FAST?(VT+=ms,Promise.resolve()):new Promise(r=>setTimeout(r,ms));
+const later=(fn,ms)=>{if(FAST){const v=VT;VT+=ms;fn();VT=v}else setTimeout(fn,ms)};
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+'-H'+(1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7))};
@@ -683,22 +685,37 @@ function startLive(id,d,role){const o=role==='a'?'b':'a';
 function liveStop(L){if(!L)return;clearInterval(L.iv);try{L.unsub()}catch(e){}}
 const ser=F=>({hp:F.hp,en:F.en,block:F.block,dodge:F.dodge,counter:F.counter,poison:F.poison,buff:F.buff,stun:F.stun,crip:F.crip,revived:F.revived,crowd:F.crowd});
 function desF(F,x){if(!x)return;for(const k of['hp','en','block','dodge','counter','poison','buff','stun','crip','revived','crowd'])if(Number.isFinite(+x[k]))F[k]=+x[k]}
-async function liveSend(over){const L=B.live,o=L.role==='a'?'b':'a';
-  const st={f:{[L.role]:ser(B.p),[o]:ser(B.e)},turn:over?null:o,seq:L.seq+1,last:{by:L.role,ev:(REC||[]).slice(-60)},over:!!over};
+function liveSend(over){const L=B.live,o=L.role==='a'?'b':'a';
+  const st={f:{[L.role]:ser(B.p),[o]:ser(B.e)},turn:over?null:o,seq:L.seq+1,last:{by:L.role,ev:(REC||[]).slice(-150)},over:!!over};
   L.seq=st.seq;REC=null;L.lastAt=Date.now();
-  try{await NET.updateDuel(L.id,{state:st,status:over?'done':'active',updated:Date.now()})}catch(e){toast('Bağlantı sorunu: hamlen gönderilemedi.')}}
+  return NET.updateDuel(L.id,{state:st,status:over?'done':'active',updated:Date.now()}).catch(()=>toast('Bağlantı sorunu: hamlen gönderilemedi.'))}
+function doEv(e,mp){if(e.t==='f')float(mp(e.s),String(e.x).slice(0,40),String(e.c||'#fff'));else if(e.t==='a')anim(mp(e.s),e.k==='h'?'hurt':LUNGE(mp(e.s)));else if(e.t==='s')sfx(String(e.n));else if(e.t==='y')say(String(e.x).slice(0,200));
+  else if(e.t==='h'){const P={...B.p},E={...B.e},sw=mp('p')==='e';desF(P,sw?e.e:e.p);desF(E,sw?e.p:e.e);hudR(P,E)}}
+function playEv(ev,base,mp){const L=B&&B.live;return new Promise(res=>{let end=0;for(const e of ev){const at=clamp((+e.at||0)-base,0,9000);end=Math.max(end,at);setTimeout(()=>{if(B&&B.live===L)doEv(e,mp)},at)}setTimeout(res,end+300)})}
+const ID=s=>s,SW=s=>s==='p'?'e':'p';
+async function liveCompute(fn){FAST=true;try{await fn();revive('p');revive('e')}finally{FAST=false}}
+async function liveMyTurn(){const L=B.live,A=B.p;REC=[];VT=0;let skip=false;
+  await liveCompute(async()=>{A.block=0;A.dodge=0;A.counter=0;if(A.buff)A.buff--;if(A.crip)A.crip--;
+    if(A.poison){const d=Math.max(1,Math.round(A.st.hp*.06));A.hp-=d;A.poison--;float('p','-'+d,'#9be36b');sfx('poison');say(`${A.name} zehirden ${d} hasar aldı.`);hud();await wait(650)}
+    if(A.hp>0&&A.stun){A.stun=0;say(`${A.name} sersemlemiş, turunu kaçırdı!`);hud();await wait(900);skip=true}});
+  L.base=VT;const ev=REC.slice();if(ev.length)await playEv(ev,0,ID);if(!B||B.live!==L)return;hud();
+  if(A.hp<=0){liveSend(true);B.remoteEnd=true;finish(false);return}
+  if(skip){liveSend(false);B.busy=true;acts();say(`${B.e.name} hamlesini düşünüyor…`);return}
+  B.busy=false;acts()}
+async function liveAct(a){const L=B.live;B.busy=true;acts();if(!REC){REC=[];L.base=0}VT=L.base||0;const n=REC.length;
+  await liveCompute(()=>doAct(a,'p'));const over=B.e.hp<=0||B.p.hp<=0,mine=REC.slice(n);
+  liveSend(over);await playEv(mine,L.base||0,ID);if(!B||B.live!==L)return;hud();
+  if(over){B.remoteEnd=true;finish(B.p.hp>0);return}
+  say(`${B.e.name} hamlesini düşünüyor…`)}
 async function applyState(st,L){if(!B||B.live!==L)return;const o=L.role==='a'?'b':'a',ev=st.last&&st.last.by!==L.role&&Array.isArray(st.last.ev)?st.last.ev:[];
-  if(ev.length){const mp=s=>s==='p'?'e':'p';let end=0;
-    for(const e of ev){const at=clamp(+e.at||0,0,8000);end=Math.max(end,at);setTimeout(()=>{if(!B||B.live!==L)return;
-      if(e.t==='f')float(mp(e.s),String(e.x).slice(0,40),String(e.c||'#fff'));else if(e.t==='a')anim(mp(e.s),e.k==='h'?'hurt':LUNGE(mp(e.s)));else if(e.t==='s')sfx(String(e.n));else if(e.t==='y')say(String(e.x).slice(0,200))},at)}
-    await wait(end+400)}
+  if(ev.length)await playEv(ev,0,SW);
   if(!B||B.live!==L)return;desF(B.p,st.f&&st.f[L.role]);desF(B.e,st.f&&st.f[o]);L.lastAt=Date.now();hud();
   if(st.over||B.p.hp<=0||B.e.hp<=0){if(!B.over){B.remoteEnd=true;finish(B.p.hp>0)}return}
-  if(st.turn===L.role)turn('p');else{B.busy=true;acts();say(`${B.e.name} hamlesini düşünüyor…`)}}
+  if(st.turn===L.role)liveMyTurn();else{B.busy=true;acts();say(`${B.e.name} hamlesini düşünüyor…`)}}
 
 /* ---------- ses ---------- */
 let AC=null,NB=null,REC=null,RECT=0;
-const rec=o=>{if(REC&&REC.length<80){o.at=Date.now()-RECT;REC.push(o)}};
+const rec=o=>{if(REC&&REC.length<160){o.at=VT;REC.push(o)}};
 function audio(){if(!S||S.snd===false)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return null}return AC}
 function tone(f,d,type='sine',v=.2,f2,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
 function noise(d,v=.3,ft='lowpass',f=1000,f2,delay=0,at=.015){const a=audio();if(!a)return;if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
@@ -725,7 +742,7 @@ const SFX={
   crowd:()=>noise(1.7,.22,'bandpass',900,650,0,.5),
   potion:()=>[0,1,2].forEach(i=>tone(400+i*200,.13,'sine',.1,900+i*200,i*.06))
 };
-function sfx(n){if(!Object.prototype.hasOwnProperty.call(SFX,n))return;rec({t:'s',n});try{SFX[n]()}catch(e){}}
+function sfx(n){if(!Object.prototype.hasOwnProperty.call(SFX,n))return;if(FAST)return rec({t:'s',n});try{SFX[n]()}catch(e){}}
 
 /* ---------- savaş ---------- */
 let B=null;
@@ -750,7 +767,8 @@ function startBattle(enemy,mode,meta){
   <div class="log" id="log">${esc(B.e.name)} arenaya çıktı! Kalabalık kükrüyor.</div>
   <div class="btabs" id="btabs"></div><div class="acts" id="acts"></div>`;
   $('#battle').classList.add('on');sfx('crowd');hud();acts();if(mode==='l')say('Canlı düello başladı! Bağlantı kuruluyor…');else setTimeout(()=>turn('p'),700)}
-function hud(){for(const k of['p','e']){const f=B[k];$('#hb'+k).innerHTML=`<div class="n">${esc(f.name)} <span style="font-family:inherit;font-size:11px;color:var(--mut)">Sv ${f.lvl}</span></div>
+function hud(){if(FAST)return rec({t:'h',p:ser(B.p),e:ser(B.e)});hudR(B.p,B.e)}
+function hudR(P,E){for(const k of['p','e']){const f=k==='p'?P:E;$('#hb'+k).innerHTML=`<div class="n">${esc(f.name)} <span style="font-family:inherit;font-size:11px;color:var(--mut)">Sv ${f.lvl}</span></div>
   <div class="bar hp"><i style="width:${Math.max(0,f.hp/f.st.hp*100)}%"></i><b>${Math.max(0,f.hp)} / ${f.st.hp}</b></div><div class="bar en"><i style="width:${f.en}%"></i></div>
   <div class="fx">${[f.block?'Blokta':'',f.dodge?'Sıyrılmada':'',f.counter?'Karşı duruşta':'',f.poison?'Zehirli':'',f.buff?'Öfkeli':'',f.crip?'Yavaş':'',f.stun?'Sersem':''].filter(Boolean).join(' · ')}</div>`;
   const el=$('#f'+k);let gd=el.querySelector('.guard');const g=f.block||f.counter;if(g&&!gd){gd=document.createElement('div');gd.className='guard';el.appendChild(gd)}if(!g&&gd)gd.remove()}}
@@ -765,15 +783,15 @@ function acts(){if(!B)return;const p=B.p,e=B.e,lock=B.busy||B.over,sp=SP[p.sp],p
     sp:[['special','s',sp[0],p.en<50?`Enerji ${p.en}/50`:sp[1]],['hpot','b','Can İksiri',`×${S.pot.hp} · %40 can`],['rpot','q','Öfke İksiri',`×${S.pot.rage} · +50 enerji`],['crowd','s','Seyirciyi Coştur',`+15 enerji · +%10 altın (${p.crowd}/3)`]]}[B.tab];
   $('#btabs').innerHTML=[['atk','Saldırı'],['def','Savunma'],['sp','Özel']].map(([k,l])=>`<button data-btab="${k}" class="${B.tab===k?'on':''}">${l}${k==='sp'&&p.en>=50?' ✦':''}</button>`).join('');
   $('#acts').innerHTML=L.map(([a,c,t,d])=>`<button class="act ${c}" data-act="${a}" ${lock||!canDo(a)?'disabled':''}><b>${t}</b><small>${d}</small></button>`).join('')}
-function float(side,txt,col){rec({t:'f',s:side,x:String(txt),c:col});const el=document.createElement('div');el.className='flt';el.textContent=txt;el.style.color=col;$('#f'+side).appendChild(el);setTimeout(()=>el.remove(),1150)}
-function anim(side,cls){rec({t:'a',s:side,k:cls==='hurt'?'h':'l'});const el=$('#f'+side);el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),600)}
-function say(t){rec({t:'y',x:String(t)});$('#log').textContent=t}
+function float(side,txt,col){if(FAST)return rec({t:'f',s:side,x:String(txt),c:col});const el=document.createElement('div');el.className='flt';el.textContent=txt;el.style.color=col;$('#f'+side).appendChild(el);setTimeout(()=>el.remove(),1150)}
+function anim(side,cls){if(FAST)return rec({t:'a',s:side,k:cls==='hurt'?'h':'l'});const el=$('#f'+side);el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),600)}
+function say(t){if(FAST)return rec({t:'y',x:String(t)});$('#log').textContent=t}
 const LUNGE=s=>s==='p'?'lungeR':'lungeL';
 function strike(A,D,ds,mult,o={}){let d=A.st.atk*mult*(.85+Math.random()*.3)*(A.buff?1.4:1);const crit=Math.random()*100<A.st.crit;if(crit)d*=1.6;
   d*=100/(100+D.st.def*4);if(D.block&&!o.pierce)d*=.35;if(D.counter)d*=.5;d=Math.max(1,Math.round(d));D.hp-=d;anim(ds,'hurt');float(ds,(crit?'KRİTİK ':'')+'-'+d,crit?'#ffd24a':'#ff6a4f');
   if(!o.silent)sfx(crit?'crit':mult>=1.4?'heavy':'hit');
   if(crit&&o.as==='p')S.q.c++;
-  if(D.block&&D.pv.has('thorns')&&o.as){const r=Math.max(1,Math.round(d*.4));A.hp-=r;setTimeout(()=>float(o.as,'Diken -'+r,'#c9f27a'),220)}
+  if(D.block&&D.pv.has('thorns')&&o.as){const r=Math.max(1,Math.round(d*.4));A.hp-=r;later(()=>float(o.as,'Diken -'+r,'#c9f27a'),220)}
   return{d,crit}}
 async function swing(side,base,mult,o={}){const A=B[side],os=side==='p'?'e':'p',D=B[os];let ch=o.sure?1:hitC(base,A,D);const dg=D.dodge&&!o.sure;if(dg)ch*=.35;D.dodge=0;
   if(Math.random()>=ch){float(os,dg?'SIYRILDI':'ISKA','#e8c68a');sfx('miss');return null}
@@ -801,7 +819,7 @@ async function doAct(a,side){const A=B[side],os=side==='p'?'e':'p',D=B[os],n=A.n
   if(sp==='shout'){A.buff=3;float(side,'ÖFKE!','#ff9a3d');sfx('shout');return quiet(`${n} Savaş Narası attı! Saldırısı güçlendi.`,800)}
   anim(side,LUNGE(side));await wait(230);let t='';
   if(sp==='fire'){sfx('fire');const r=strike(A,D,os,2,{pierce:1,as:side,silent:1});t=`${n} Alev Patlaması! ${r.d} yakıcı hasar.`}
-  else if(sp==='leech'){const r=await swing(side,1,1.3,{sure:1});const h=Math.round(r.d*.6);A.hp=Math.min(A.st.hp,A.hp+h);setTimeout(()=>float(side,'+'+h,'#7fcf6a'),250);t=`${n} can çaldı: ${r.d} hasar, ${h} can.${ctr(r)}`}
+  else if(sp==='leech'){const r=await swing(side,1,1.3,{sure:1});const h=Math.round(r.d*.6);A.hp=Math.min(A.st.hp,A.hp+h);later(()=>float(side,'+'+h,'#7fcf6a'),250);t=`${n} can çaldı: ${r.d} hasar, ${h} can.${ctr(r)}`}
   else if(sp==='poison'){const r=await swing(side,.9,1);if(r){D.poison=3;sfx('poison');t=`${n} zehirli bıçağı sapladı: ${r.d} hasar ve zehir!${ctr(r)}`}else t='Zehirli darbe boşa gitti!'}
   else if(sp==='stun'){const r=await swing(side,.85,1.2);if(r){D.stun=1;t=`${n} sersemletti: ${r.d} hasar, ${D.name} bir tur bekleyecek!${ctr(r)}`}else t='Sersemletme ıskaladı!'}
   else if(sp==='net'){const r=await swing(side,.95,1);if(r){D.stun=1;D.crip=3;t=`${n} ağını fırlattı: ${r.d} hasar, ${D.name} ağa takıldı!${ctr(r)}`}else t='Ağ boşa düştü!'}
@@ -814,14 +832,14 @@ function ai(){const e=B.e,p=B.p,r=Math.random(),low=e.hp<e.st.hp*.35;
   if(p.buff&&e.en>=10&&r<.35)return'counter';
   const o=[['quick',30],['heavy',25],['block',10],['dodge',8]];if(e.en>=20)o.push(['combo',14]);if(e.en>=15)o.push(['cripple',8]);if(e.en>=10)o.push(['counter',7]);if(e.shield&&e.en>=25)o.push(['bash',10]);
   let x=Math.random()*o.reduce((s,a)=>s+a[1],0);for(const[a,w]of o){if((x-=w)<0)return a}return'quick'}
-async function turn(side){if(!B||B.over)return;if(B.live&&side==='e'){B.busy=true;acts();say(`${B.e.name} hamlesini düşünüyor…`);return}if(B.live){REC=[];RECT=Date.now()}const A=B[side],other=side==='p'?'e':'p';A.block=0;A.dodge=0;A.counter=0;if(A.buff)A.buff--;if(A.crip)A.crip--;
+async function turn(side){if(!B||B.over)return;if(B.live&&side==='e'){B.busy=true;acts();say(`${B.e.name} hamlesini düşünüyor…`);return}if(B.live)return liveMyTurn();const A=B[side],other=side==='p'?'e':'p';A.block=0;A.dodge=0;A.counter=0;if(A.buff)A.buff--;if(A.crip)A.crip--;
   if(A.poison){const d=Math.max(1,Math.round(A.st.hp*.06));A.hp-=d;A.poison--;float(side,'-'+d,'#9be36b');sfx('poison');say(`${A.name} zehirden ${d} hasar aldı.`);hud();await wait(650);if(check())return}
-  if(A.stun){A.stun=0;say(`${A.name} sersemlemiş, turunu kaçırdı!`);hud();await wait(900);if(B.live){await liveSend();return turn('e')}return turn(other)}
+  if(A.stun){A.stun=0;say(`${A.name} sersemlemiş, turunu kaçırdı!`);hud();await wait(900);return turn(other)}
   hud();if(side==='p'){B.busy=false;acts();return}
   B.busy=true;acts();await wait(450);await doAct(ai(),'e');if(check())return;turn('p')}
 function revive(k){const F=B[k];if(F.hp<=0&&F.pv.has('rebirth')&&!F.revived){F.revived=1;F.hp=Math.round(F.st.hp*.35);float(k,'KÜLLERİNDEN DOĞDU','#ff9a3d');sfx('heal');say(`${F.name} Anka Tüyü ile küllerinden doğdu!`);hud()}}
 function check(){revive('p');revive('e');if(B.e.hp<=0){finish(true);return true}if(B.p.hp<=0){finish(false);return true}return false}
-async function playerAct(a){if(!B||B.busy||B.over||!canDo(a))return;B.busy=true;acts();await doAct(a,'p');if(check())return;if(B.live){await liveSend();return turn('e')}await wait(250);turn('e')}
+async function playerAct(a){if(!B||B.busy||B.over||!canDo(a))return;if(B.live)return liveAct(a);B.busy=true;acts();await doAct(a,'p');if(check())return;await wait(250);turn('e')}
 function finish(win){B.over=true;B.busy=true;acts();hud();if(B.live){const L=B.live;if(!B.remoteEnd)liveSend(true).then(()=>liveStop(L));else liveStop(L)}const lvl=B.enemy.lvl;let gold=0,xp=0,gems=0,lpd=0,note='';
   if(B.mode==='t'){const i=B.meta;gold=win?40+lvl*28:8+lvl*4;xp=win?30+lvl*18:10+lvl*5;if(win&&i===S.tour){gems=5+i*2;S.tour++;note=i+1<TOUR.length?`Yeni rakip açıldı: ${TOUR[i+1][0]}`:'Turnuvanın tüm şampiyonlarını yendin!'}else if(win)gold=Math.round(gold*.5)}
   else if(B.mode!=='a'){const l=B.mode==='l';gold=win?(l?50:25)+lvl*(l?12:10):5+lvl*3;xp=win?(l?40:20)+lvl*9:8+lvl*3;note=l?'Canlı düello: lig puanı değişmez.':'Dostluk maçı: lig puanı değişmez.'}
