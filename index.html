@@ -784,8 +784,8 @@ const COST={combo:20,cripple:15,counter:10,bash:25,special:50};
 function canDo(a){const p=B.p;if(COST[a]&&p.en<COST[a])return false;if(a==='bash'&&!p.shield)return false;
   if(a==='hpot')return S.pot.hp>0&&p.hp<p.st.hp;if(a==='rpot')return S.pot.rage>0&&p.en<100;if(a==='crowd')return p.crowd<3;return true}
 function acts(){if(!B)return;const p=B.p,e=B.e,lock=B.busy||B.over,sp=SP[p.sp],pc=b=>Math.round(hitC(b,p,e)*100);
-  const L={atk:[['quick','q','Hızlı Saldırı',`%${pc(.92)} isabet · +12 enerji`],['heavy','h','Ağır Vuruş',`%${pc(.6)} · 1.8× · yukarıdan`],['combo','q','Üçlü Kombo','3 × 0.45 vuruş · 20 enerji'],['cripple','h','Sakatlayıcı Darbe','Alttan · rakip yavaşlar · 15 enerji']],
-    def:[['block','b','Blok','Hasar −%65 · +28 enerji'],['dodge','b','Sıyrıl','Kaçış şansı · +18 enerji'],['jump','q','Zıpla','Alttan gelene karşı · +10 enerji'],['duck','q','Eğil','Yukarıdan gelene karşı · +10 enerji'],['counter','b','Karşı Saldırı','Yarı hasar + karşılık · 10 enerji'],['bash','h','Kalkan Darbesi',p.shield?'%40 sersemletme · 25 enerji':'Kalkan gerekir']],
+  const L={atk:[['quick','q','Hızlı Saldırı',`%${pc(.92)} · gövdeye · +12 enerji`],['heavy','h','Ağır Vuruş',`%${pc(.6)} · 1.8× · yukarıdan`],['combo','q','Üçlü Kombo','Üst, gövde, alt · 20 enerji'],['cripple','h','Sakatlayıcı Darbe','Alttan · rakip yavaşlar · 15 enerji']],
+    def:[['block','b','Blok','Hasar −%65 · +28 enerji'],['dodge','b','Sıyrıl','Kaçış şansı · +18 enerji'],['jump','q','Zıpla','Alttan kaçar · gövdeye %50 · +10 enerji'],['duck','q','Eğil','Üstten kaçar · gövdeye %50 · +10 enerji'],['counter','b','Karşı Saldırı','Yarı hasar + karşılık · 10 enerji'],['bash','h','Kalkan Darbesi',p.shield?'%40 sersemletme · 25 enerji':'Kalkan gerekir']],
     sp:[['special','s',sp[0],p.en<50?`Enerji ${p.en}/50`:sp[1]],['hpot','b','Can İksiri',`×${S.pot.hp} · %40 can`],['rpot','q','Öfke İksiri',`×${S.pot.rage} · +50 enerji`],['crowd','s','Seyirciyi Coştur',`+15 enerji · +%10 altın (${p.crowd}/3)`]]}[B.tab];
   $('#btabs').innerHTML=[['atk','Saldırı'],['def','Savunma'],['sp','Özel']].map(([k,l])=>`<button data-btab="${k}" class="${B.tab===k?'on':''}">${l}${k==='sp'&&p.en>=50?' ✦':''}</button>`).join('');
   $('#acts').innerHTML=L.map(([a,c,t,d])=>`<button class="act ${c}" data-act="${a}" ${lock||!canDo(a)?'disabled':''}><b>${t}</b><small>${d}</small></button>`).join('')}
@@ -800,6 +800,7 @@ function strike(A,D,ds,mult,o={}){let d=A.st.atk*mult*(.85+Math.random()*.3)*(A.
   if(D.block&&D.pv.has('thorns')&&o.as){const r=Math.max(1,Math.round(d*.4));A.hp-=r;later(()=>float(o.as,'Diken -'+r,'#c9f27a'),220)}
   return{d,crit}}
 async function swing(side,base,mult,o={}){const A=B[side],os=side==='p'?'e':'p',D=B[os],ht=o.h||'mid';o={...o};
+  if(!o.sure&&(D.jump||D.duck)&&ht==='mid'){const j=D.jump;D.jump=0;D.duck=0;if(Math.random()<.5){if(j)anim(os,'leap');float(os,j?'ZIPLAYIP KAÇTI':'EĞİLİP KAÇTI','#8fe9df');sfx('miss');B.ev=`${D.name} ${j?'zıplayarak':'eğilerek'} darbeden kurtuldu!`;hud();return null}}
   if(!o.sure&&D.jump){D.jump=0;if(ht==='low'){anim(os,'leap');float(os,'ZIPLADI!','#8fe9df');sfx('miss');D.air=1;B.ev=`${D.name} süpürmenin üstünden zıpladı!`;hud();return null}if(ht==='high'){o.vuln=1.4;float(os,'HAVADA YAKALANDI','#ff9a3d')}}
   if(!o.sure&&D.duck){D.duck=0;if(ht==='high'){float(os,'EĞİLDİ!','#8fe9df');sfx('miss');hud();await wait(300);anim(os,LUNGE(os));await wait(200);strike(D,A,side,.8,{as:os,ctr:1});float(os,'KARŞILIK!','#ffd27a');B.ev=`${D.name} darbenin altından eğildi ve karşılık verdi!`;hud();return null}if(ht==='low')o.trip=1}
   let ch=o.sure?1:hitC(base,A,D);const dg=D.dodge&&!o.sure;if(dg)ch*=.35;D.dodge=0;
@@ -821,7 +822,7 @@ async function doAct(a,side){const A=B[side],os=side==='p'?'e':'p',D=B[os],n=A.n
   if(a==='crowd'){A.crowd++;en(15);float(side,'SEYİRCİ!','#f2b33d');sfx('crowd');return quiet(`${n} kollarını açtı, tribünler ayağa kalktı!`,800)}
   if(a==='quick'||a==='heavy'){const[b,m,g]=a==='quick'?[.92,.8,12]:[.6,1.8,5];en(g);anim(side,LUNGE(side));await wait(230);const r=await swing(side,b,m,{h:a==='heavy'?'high':'mid'});
     return quiet(r?`${n} ${a==='quick'?'hızlı bir darbe':'ağır bir vuruş'} indirdi: ${r.d} hasar${r.crit?' (kritik!)':''}.${ctr(r)}`:`${D.name} ${a==='quick'?'darbeden':'ağır vuruştan'} sıyrıldı!`,750)}
-  if(a==='combo'){let t=0;for(let i=0;i<3&&D.hp>0&&A.hp>0;i++){anim(side,LUNGE(side));await wait(200);const r=await swing(side,.82,.45);if(r)t+=r.d;hud();await wait(330)}return quiet(`${n} üçlü kombo yaptı: toplam ${t} hasar.`,350)}
+  if(a==='combo'){let t=0;for(let i=0;i<3&&D.hp>0&&A.hp>0;i++){anim(side,LUNGE(side));await wait(200);const r=await swing(side,.82,.45,{h:['high','mid','low'][i]});if(r)t+=r.d;hud();await wait(330)}return quiet(`${n} üçlü kombo yaptı: toplam ${t} hasar.`,350)}
   if(a==='cripple'||a==='bash'){anim(side,LUNGE(side));await wait(230);const r=await swing(side,.85,a==='bash'?.8:.6,{h:a==='cripple'?'low':'mid'});let t=`${D.name} darbeyi savuşturdu!`;
     if(r){if(a==='cripple'){D.crip=3;t=`${n} bacağına vurdu: ${r.d} hasar, ${D.name} 3 tur yavaşladı.`}else if(Math.random()<.4){D.stun=1;t=`${n} kalkanıyla çarptı: ${r.d} hasar, ${D.name} sersemledi!`}else t=`${n} kalkanıyla çarptı: ${r.d} hasar.`;t+=ctr(r)}
     return quiet(t,750)}
