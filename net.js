@@ -29,6 +29,23 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
         const s = await F.getDocs(q);
         return s.docs.map(d => ({ id: d.id, data: d.data() }));
       },
+      // arkadaşlar
+      findByCode: async code => {
+        const s = await F.getDocs(F.query(F.collection(db, 'arena'), F.where('code', '==', code), F.limit(1)));
+        return s.empty ? null : { id: s.docs[0].id, data: s.docs[0].data() };
+      },
+      getArena: async ids => {
+        const r = await Promise.all(ids.map(id => F.getDoc(F.doc(db, 'arena', id)).catch(() => null)));
+        return r.filter(s => s && s.exists()).map(s => ({ id: s.id, data: s.data() }));
+      },
+      touch: uid => F.updateDoc(F.doc(db, 'arena', uid), { seen: Date.now() }),
+      // canlı düello
+      createDuel: async d => (await F.addDoc(F.collection(db, 'duels'), d)).id,
+      updateDuel: (id, d) => F.updateDoc(F.doc(db, 'duels', id), d),
+      watchDuel: (id, cb) => F.onSnapshot(F.doc(db, 'duels', id), s => cb(s.exists() ? s.data() : null), e => console.warn(e)),
+      watchInvites: (uid, cb) => F.onSnapshot(
+        F.query(F.collection(db, 'duels'), F.where('b', '==', uid), F.where('status', '==', 'invite')),
+        s => cb(s.docs.map(d => ({ id: d.id, data: d.data() }))), e => console.warn(e)),
     };
     window.dispatchEvent(new Event('net-ready'));
   } catch (e) { console.error(e); fail('load'); }

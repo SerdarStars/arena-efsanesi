@@ -17,5 +17,13 @@ service cloud.firestore {
         && request.resource.data.lp is int && request.resource.data.lp >= 0 && request.resource.data.lp < 100000
         && request.resource.data.lvl is int && request.resource.data.lvl >= 1 && request.resource.data.lvl <= 200;
     }
+    // Canlı düellolar: yalnızca iki oyuncu görür ve günceller.
+    match /duels/{id} {
+      allow read: if request.auth != null && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.a == request.auth.uid
+        && request.resource.data.b is string && request.resource.data.status == 'invite';
+      allow update: if request.auth != null && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid)
+        && request.resource.data.a == resource.data.a && request.resource.data.b == resource.data.b;
+    }
   }
 }
