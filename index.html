@@ -779,7 +779,7 @@ function hudR(P,E){for(const k of['p','e']){const f=k==='p'?P:E,me=k==='p';$('#h
   <div class="fx">${[me&&f.jump?'Zıplamaya hazır':'',me&&f.duck?'Eğilmiş':'',f.air?'Havadan vuracak':'',f.block?'Blokta':'',f.dodge?'Sıyrılmada':'',f.counter?'Karşı duruşta':'',f.poison?'Zehirli':'',f.buff?'Öfkeli':'',f.crip?'Yavaş':'',f.stun?'Sersem':''].filter(Boolean).join(' · ')}</div>`;
   const el=$('#f'+k);el.classList.toggle('stJ',!!(me&&f.jump));el.classList.toggle('stD',!!(me&&f.duck));let gd=el.querySelector('.guard');const g=f.block||f.counter;if(g&&!gd){gd=document.createElement('div');gd.className='guard';el.appendChild(gd)}if(!g&&gd)gd.remove()}}
 const ag=F=>F.st.agi-(F.crip?8:0);
-function hitC(base,A,D){return clamp(base+(ag(A)-ag(D))*.012,.15,.97)}
+function hitC(base,A,D){return clamp(base+clamp((ag(A)-ag(D))*.01,-.15,.15),.15,.97)}
 const COST={combo:20,cripple:15,counter:10,bash:25,special:50};
 function canDo(a){const p=B.p;if(COST[a]&&p.en<COST[a])return false;if(a==='bash'&&!p.shield)return false;
   if(a==='hpot')return S.pot.hp>0&&p.hp<p.st.hp;if(a==='rpot')return S.pot.rage>0&&p.en<100;if(a==='crowd')return p.crowd<3;return true}
@@ -793,16 +793,17 @@ function float(side,txt,col){if(FAST)return rec({t:'f',s:side,x:String(txt),c:co
 function anim(side,cls){if(FAST)return rec({t:'a',s:side,k:cls==='hurt'?'h':cls==='leap'?'j':'l'});const el=$('#f'+side);el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),600)}
 function say(t){if(FAST)return rec({t:'y',x:String(t)});$('#log').textContent=t}
 const LUNGE=s=>s==='p'?'lungeR':'lungeL';
-function strike(A,D,ds,mult,o={}){let d=A.st.atk*mult*(.85+Math.random()*.3)*(A.buff?1.4:1)*(o.vuln||1);if(A.air&&!o.ctr){d*=1.5;A.air=0}const crit=Math.random()*100<A.st.crit;if(crit)d*=1.6;
-  d*=100/(100+D.st.def*4);if(D.block&&!o.pierce)d*=.35;if(D.counter)d*=.5;d=Math.max(1,Math.round(d));D.hp-=d;anim(ds,'hurt');float(ds,(crit?'KRİTİK ':'')+'-'+d,crit?'#ffd24a':'#ff6a4f');
+const pwF=F=>F._pw||(F._pw=Math.max(1,power(F.st)));
+function strike(A,D,ds,mult,o={}){let d=D.st.hp*.13*mult*clamp(Math.pow(pwF(A)/pwF(D),.35),.5,1.9)*(.85+Math.random()*.3)*(A.buff?1.4:1)*(o.vuln||1);if(A.air&&!o.ctr){d*=1.5;A.air=0}const crit=Math.random()*100<A.st.crit;if(crit)d*=1.6;
+  if(D.block&&!o.pierce)d*=.35;if(D.counter)d*=.5;d=Math.max(1,Math.round(d));D.hp-=d;anim(ds,'hurt');float(ds,(crit?'KRİTİK ':'')+'-'+d,crit?'#ffd24a':'#ff6a4f');
   if(!o.silent)sfx(crit?'crit':mult>=1.4?'heavy':'hit');
   if(crit&&o.as==='p')S.q.c++;
   if(D.block&&D.pv.has('thorns')&&o.as){const r=Math.max(1,Math.round(d*.4));A.hp-=r;later(()=>float(o.as,'Diken -'+r,'#c9f27a'),220)}
   return{d,crit}}
 async function swing(side,base,mult,o={}){const A=B[side],os=side==='p'?'e':'p',D=B[os],ht=o.h||'mid';o={...o};
-  if(!o.sure&&(D.jump||D.duck)&&ht==='mid'){const j=D.jump;D.jump=0;D.duck=0;if(Math.random()<.5){if(j)anim(os,'leap');float(os,j?'ZIPLAYIP KAÇTI':'EĞİLİP KAÇTI','#8fe9df');sfx('miss');B.ev=`${D.name} ${j?'zıplayarak':'eğilerek'} darbeden kurtuldu!`;hud();return null}}
-  if(!o.sure&&D.jump){D.jump=0;if(ht==='low'){anim(os,'leap');float(os,'ZIPLADI!','#8fe9df');sfx('miss');D.air=1;B.ev=`${D.name} süpürmenin üstünden zıpladı!`;hud();return null}if(ht==='high'){o.vuln=1.4;float(os,'HAVADA YAKALANDI','#ff9a3d')}}
-  if(!o.sure&&D.duck){D.duck=0;if(ht==='high'){float(os,'EĞİLDİ!','#8fe9df');sfx('miss');hud();await wait(300);anim(os,LUNGE(os));await wait(200);strike(D,A,side,.8,{as:os,ctr:1});float(os,'KARŞILIK!','#ffd27a');B.ev=`${D.name} darbenin altından eğildi ve karşılık verdi!`;hud();return null}if(ht==='low')o.trip=1}
+  if(!o.sure&&(D.jump||D.duck)&&ht==='mid'){const j=D.jump;D.jump=0;D.duck=0;if(Math.random()<.5){if(j)anim(os,'leap');D.en=clamp(D.en+8,0,100);float(os,j?'ZIPLAYIP KAÇTI':'EĞİLİP KAÇTI','#8fe9df');sfx('miss');B.ev=`${D.name} ${j?'zıplayarak':'eğilerek'} darbeden kurtuldu!`;hud();return null}}
+  if(!o.sure&&D.jump){D.jump=0;if(ht==='low'){anim(os,'leap');float(os,'ZIPLADI!','#8fe9df');sfx('miss');D.air=1;D.en=clamp(D.en+15,0,100);B.ev=`${D.name} süpürmenin üstünden zıpladı!`;hud();return null}if(ht==='high'){o.vuln=1.4;float(os,'HAVADA YAKALANDI','#ff9a3d')}}
+  if(!o.sure&&D.duck){D.duck=0;if(ht==='high'){float(os,'EĞİLDİ!','#8fe9df');sfx('miss');D.en=clamp(D.en+15,0,100);hud();await wait(300);anim(os,LUNGE(os));await wait(200);strike(D,A,side,.8,{as:os,ctr:1});float(os,'KARŞILIK!','#ffd27a');B.ev=`${D.name} darbenin altından eğildi ve karşılık verdi!`;hud();return null}if(ht==='low')o.trip=1}
   let ch=o.sure?1:hitC(base,A,D);const dg=D.dodge&&!o.sure;if(dg)ch*=.35;D.dodge=0;
   if(Math.random()>=ch){float(os,dg?'SIYRILDI':'ISKA','#e8c68a');sfx('miss');return null}
   const r=strike(A,D,os,mult,{...o,as:side});
