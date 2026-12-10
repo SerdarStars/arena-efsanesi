@@ -207,8 +207,8 @@ const HAIRC=['#1b1210','#4a2a17','#8a5a2b','#d9a54a','#b23a1e','#e8e2d6','#2e4a7
 const HAIRS=[['kisa','Kısa'],['uzun','Uzun'],['mohikan','Mohikan'],['atkuyrugu','At kuyruğu'],['orgu','Örgü'],['kel','Kel']];
 const BEARDS=[['yok','Yok'],['kirli','Kirli sakal'],['gur','Gür sakal'],['keci','Keçi sakal']];
 const PAINTS=[['yok','Yok'],['kizil','Kızıl çizgi'],['mavi','Mavi bant'],['kara','Kara göz']];
-const TOPS=[['tunik','Tunik'],['yelek','Yelek'],['gomlek','Gömlek']];
-const BOTS=[['pantolon','Pantolon'],['etek','Etek']];
+const TOPS=[['tunik','Tunik'],['yelek','Yelek'],['gomlek','Gömlek'],['elbise','Elbise'],['bustiyer','Büstiyer']];
+const BOTS=[['pantolon','Pantolon'],['etek','Etek'],['sort','Şort'],['uzunetek','Uzun etek']];
 const CLOTH=['#e9dcc0','#8c2a1e','#3b5a7a','#5d6b3a','#6b4a2e','#2b2724'];
 const SLOTS=['head','body','legs','cape','weapon','shield','neck','wings','aura'];
 const SLOTN={head:'Kask',body:'Zırh',legs:'Alt',cape:'Pelerin',weapon:'Silah',shield:'Kalkan',pot:'İksir',neck:'Takı',wings:'Kanat',aura:'Aura'};
@@ -281,6 +281,23 @@ const IT={};
 ['ankakanat','wings','Anka Kanatları','feather','#ff9a3d','#c1272d',200,'e',9,3,{hp:40,crit:5}],
 ['zehiraura','aura','Zehir Sisi','aura','#7fe36b','',140,'e',6,3,{agi:6}],
 ['golgeaura','aura','Gölge Perdesi','aura','#7b5cff','',160,'e',8,3,{crit:6}],
+['diadem','head','Tüylü Diadem','diadem','#e2b23c','#ff6fae',45,'e',2,3,{crit:3,agi:2}],
+['maske','head','Savaşçı Maskesi','mask','#b9bcc2','#8a1c1c',650,'g',5,2,{def:5,crit:4}],
+['aslanbas','head','Aslan Başlığı','lionhood','#c98a3a','#e8c68a',1100,'g',7,2,{def:8,atk:3}],
+['amazon','body','Amazon Zırhı','amazon','#c9973a','#6b4423',450,'g',3,1,{def:7,agi:3}],
+['savaselbise','body','Savaş Elbisesi','battledress','#8c1c3c','#d4a72c',70,'e',4,3,{def:10,agi:6,hp:15}],
+['geceavci','body','Gece Avcısı Zırhı','leather','#1f1a2a','#8f7bd6',950,'g',6,2,{def:9,agi:7,crit:4}],
+['kartalzirh','body','Kartal Zırhı','plate','#e6e8ec','#2e5aa8',1100,'g',7,2,{def:16,crit:2}],
+['altinpul','body','Altın Pul Zırh','scale','#b8862a','#8c1c1c',130,'e',9,3,{def:22,hp:30}],
+['derisort','legs','Deri Şort','shorts','#6b4423','#c9a34a',120,'g',1,0,{def:2,agi:2}],
+['yirtmac','legs','Yırtmaçlı Etek','slitskirt','#2e5aa8','#e2b23c',500,'g',4,1,{def:4,agi:5}],
+['altinetek','legs','Altın Pteruges','pteruges','#d9a53a','#8c1c1c',1200,'g',8,2,{def:9,agi:4}],
+['kurtpost','cape','Kurt Postu','cape','#7d7f86','#c9ccd1',650,'g',5,1,{def:4,hp:20}],
+['tuypel','cape','Tüy Pelerin','cape','#1f7a6b','#e2b23c',60,'e',5,3,{agi:6,crit:4}],
+['kanpel','cape','Kan Pelerini','cape','#5a0a12','#111111',1800,'g',9,2,{atk:6,hp:30}],
+['incikolye','neck','İnci Kolye','neck','#f4efe4','#c9ccd1',500,'g',3,1,{hp:15,agi:3}],
+['kelebek','wings','Kelebek Kanatları','feather','#ff8ac2','#7b5cff',180,'e',7,3,{agi:10,crit:4}],
+['gulaura','aura','Gül Aurası','aura','#ff6fae','',120,'e',4,3,{hp:25}],
 ].forEach(([id,slot,n,st,c1,c2,p,cur,lv,r,s,sp,pv])=>IT[id]={id,slot,n,st,c1,c2,p,cur,lv,r,s,sp,pv});
 const POTS=[['hp','Can İksiri','Savaşta %40 can yeniler',90,'#e0453a'],['rage','Öfke İksiri','Savaşta +50 enerji verir',120,'#3fd0c0']];
 const QUESTS=[['w','3 savaş kazan',3,'g',150],['a','Arenada 2 zafer kazan',2,'e',4],['c','5 kritik vuruş yap',5,'e',2],['s','4 özel yetenek kullan',4,'g',120]];
@@ -322,7 +339,7 @@ function doll(L,eq,o={}){
   const u=++UID,g=s=>eq&&eq[s]&&IT[eq[s]]?IT[eq[s]]:null;
   const sk=SKIN[L.skin]||SKIN[1],hc=HAIRC[L.hc]||HAIRC[0],fem=L.g==='k';
   const H=g('head'),Bd=g('body'),Lg=g('legs'),C=g('cape'),W=g('weapon'),N=g('neck'),Wg=g('wings'),A=g('aura'),Sh=g('shield');
-  const T=fem?'M63 63 Q80 58 97 63 Q91 88 96 113 L64 113 Q69 88 63 63Z':'M58 63 Q80 57 102 63 L98 113 L62 113 Z';
+  const T=fem?'M64 63 Q80 59 96 63 Q98 76 93 88 Q91 98 97 113 L63 113 Q69 98 67 88 Q62 76 64 63Z':'M58 63 Q80 57 102 63 L98 113 L62 113 Z';
   const ln=(x1,y1,x2,y2,c,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   const pd=(c,s,rx=10)=>`<ellipse cx="59" cy="67" rx="${rx}" ry="7" fill="${c}" stroke="${s}" stroke-width="1.5"/><ellipse cx="101" cy="67" rx="${rx}" ry="7" fill="${c}" stroke="${s}" stroke-width="1.5"/>`;
   const sleeves=(c,long)=>long?ln(61,68,53,104,c,14)+ln(99,68,107,98,c,14):ln(61,68,58,82,c,14)+ln(99,68,102,82,c,14);
@@ -335,7 +352,7 @@ function doll(L,eq,o={}){
     const det=Wg.st==='feather'?`<path d="M68 78 Q40 60 14 60 M66 84 Q40 76 22 82 M64 90 Q48 88 32 98" stroke="${Wg.c2}" stroke-width="1.5" fill="none"/>`:`<path d="M70 74 L22 48 M70 80 L26 68 M68 88 L34 82" stroke="${Wg.c2}" stroke-width="1.6" fill="none"/>`;
     const w=`<path d="${p}" fill="${Wg.c1}" stroke="${Wg.c2}" stroke-width="1.2"/>${det}`;s+=`<g>${w}</g><g transform="translate(160 0) scale(-1 1)">${w}</g>`}
   if(C)s+=`<path d="M60 62 L100 62 L116 184 Q80 194 44 184 Z" fill="${C.c1}"/><path d="M60 62 L100 62 L108 120 Q80 126 52 120Z" fill="#000" opacity=".18"/>`;
-  if(!hideHair){if(L.hs==='uzun')s+=`<path d="M60 40 Q58 20 80 20 Q102 20 100 40 L105 82 Q93 86 89 72 L71 72 Q67 86 55 82Z" fill="${hc}"/>`;
+  if(!hideHair){if(L.hs==='uzun')s+=fem?`<path d="M59 40 Q57 18 80 18 Q103 18 101 40 L104 70 Q109 88 100 102 Q94 92 92 78 L68 78 Q66 92 60 102 Q51 88 56 70Z" fill="${hc}"/><path d="M60 80 Q58 92 61 100 M100 80 Q102 92 99 100" stroke="#000" stroke-opacity=".18" stroke-width="1.5" fill="none"/>`:`<path d="M60 40 Q58 20 80 20 Q102 20 100 40 L105 82 Q93 86 89 72 L71 72 Q67 86 55 82Z" fill="${hc}"/>`;
     if(L.hs==='atkuyrugu')s+=`<path d="M95 30 Q120 34 114 70 Q108 54 97 44Z" fill="${hc}"/>`;}
   if(H&&H.st==='hood')s+=`<path d="M57 48 Q57 15 80 15 Q103 15 103 48 L108 68 L52 68Z" fill="${H.c1}"/>`;
   // gövde
@@ -344,14 +361,19 @@ function doll(L,eq,o={}){
   b+=`<ellipse cx="66" cy="183" rx="9" ry="4.5" fill="#5a3a22"/><ellipse cx="94" cy="183" rx="9" ry="4.5" fill="#5a3a22"/>`+ln(64,170,72,176,'#5a3a22',2)+ln(96,170,88,176,'#5a3a22',2);
   const bot=Lg?Lg.st:L.bot,bc=Lg?Lg.c1:CLOTH[L.botc]||CLOTH[4];
   if(bot==='pantolon'||bot==='pants')b+=`<path d="M63 106 L97 106 L96 122 L64 122Z" fill="${bc}"/>`+ln(70,114,68,170,bc,15)+ln(90,114,92,170,bc,15)+(Lg?`<ellipse cx="69" cy="142" rx="6" ry="5" fill="${Lg.c2}"/><ellipse cx="91" cy="142" rx="6" ry="5" fill="${Lg.c2}"/>`:'');
+  else if(bot==='sort'||bot==='shorts')b+=`<path d="M63 106 L97 106 L99 132 L82 132 L80 121 L78 132 L61 132Z" fill="${bc}"/>`+(Lg?`<path d="M63 108.5 L97 108.5" stroke="${Lg.c2}" stroke-width="3"/>`:'');
+  else if(bot==='uzunetek')b+=`<path d="M63 106 L97 106 L104 176 Q80 182 56 176Z" fill="${bc}"/><path d="M58 170 Q80 176 102 170" stroke="#0003" stroke-width="3" fill="none"/>`;
+  else if(bot==='slitskirt')b+=`<path d="M63 106 L97 106 L104 174 L93 174 L87 138 L85 175 Q70 177 56 172Z" fill="${Lg.c1}"/><path d="M56 170 Q70 175 85 173 M93 172 L104 172" stroke="${Lg.c2}" stroke-width="3" fill="none"/><rect x="62" y="104" width="36" height="5" fill="${Lg.c2}"/>`;
   else if(bot==='etek')b+=`<path d="M63 106 L97 106 L106 150 Q80 157 54 150Z" fill="${bc}"/><path d="M58 146 Q80 152 103 146" stroke="#0003" stroke-width="3" fill="none"/>`;
   else if(bot==='pteruges'){b+=`<rect x="62" y="104" width="36" height="8" rx="2" fill="${Lg.c2}"/>`;for(let i=0;i<7;i++)b+=`<rect x="${61.5+i*5.4}" y="111" width="4.6" height="${i%2?30:34}" rx="1.5" fill="${Lg.c1}" stroke="#2a160d" stroke-width=".8"/>`}
   else if(bot==='greaves')b+=`<path d="M63 106 L97 106 L99 128 L61 128Z" fill="${Lg.c2}"/>`+ln(69,146,68,176,Lg.c1,16)+ln(91,146,92,176,Lg.c1,16)+`<circle cx="69" cy="143" r="6" fill="${Lg.c1}" stroke="#6b4a1a"/><circle cx="91" cy="143" r="6" fill="${Lg.c1}" stroke="#6b4a1a"/>`;
   else if(bot==='royalskirt')b+=`<path d="M63 106 L97 106 L108 156 Q80 164 52 156Z" fill="${Lg.c1}"/><path d="M53 151 Q80 159 107 151" stroke="${Lg.c2}" stroke-width="4" fill="none"/><path d="M80 108 L80 160" stroke="${Lg.c2}" stroke-width="5"/>`;
-  b+=`<path d="${T}" fill="${sk}"/>`+ln(61,68,52,110,sk,11)+ln(99,68,108,104,sk,11);
-  b+=`<rect x="74" y="54" width="12" height="11" fill="${sk}"/>`;
+  b+=`<path d="${T}" fill="${sk}"/>`+(fem?ln(62,68,52,110,sk,9.5)+ln(98,68,108,104,sk,9.5):ln(61,68,52,110,sk,11)+ln(99,68,108,104,sk,11));
+  b+=fem?`<rect x="75.5" y="54" width="9" height="11" fill="${sk}"/>`:`<rect x="74" y="54" width="12" height="11" fill="${sk}"/>`;
   if(!Bd){const tc=CLOTH[L.topc]||CLOTH[0];
     if(L.top==='tunik')b+=`<path d="${T}" fill="${tc}"/><path d="M62 108 L98 108 L102 127 L58 127Z" fill="${tc}"/>`+sleeves(tc,false);
+    else if(L.top==='elbise')b+=`<path d="M62 104 L98 104 L106 160 Q80 166 54 160Z" fill="${tc}"/><path d="${T}" fill="${tc}"/>`+sleeves(tc,false)+`<path d="M57 156 Q80 162 103 156" stroke="#0003" stroke-width="3" fill="none"/>`;
+    else if(L.top==='bustiyer')b+=`<path d="M64 64 Q80 59 96 64 L95 87 Q80 92 65 87Z" fill="${tc}"/><path d="M66 86 Q80 90 94 86" stroke="#0003" stroke-width="2" fill="none"/>`;
     else if(L.top==='yelek')b+=`<path d="${T}" fill="${tc}"/><path d="M74 61 L80 96 L86 61Z" fill="${sk}"/>`;
     else b+=`<path d="${T}" fill="${tc}"/>`+sleeves(tc,true)+`<path d="M76 62 L80 70 L84 62" stroke="#0004" stroke-width="2" fill="none"/>`;
     b+=`<rect x="62" y="106" width="36" height="5" fill="#3d2414"/>`;
@@ -362,22 +384,30 @@ function doll(L,eq,o={}){
     else if(Bd.st==='scale')b+=`<defs><pattern id="s${u}" width="7" height="6" patternUnits="userSpaceOnUse"><rect width="7" height="6" fill="${c1}"/><path d="M0 0 Q3.5 7 7 0" fill="#1f4a36" stroke="${c2}" stroke-width=".7"/></pattern></defs><path d="${T}" fill="url(#s${u})"/><path d="M64 62 Q80 74 96 62 L94 67 Q80 78 66 67Z" fill="${c2}"/><rect x="62" y="104" width="36" height="7" fill="${c2}"/>`+pd(c1,c2,12)+`<path d="M50 64 L46 56 L55 61 M110 64 L114 56 L105 61" fill="${c2}" stroke="${c2}" stroke-width="2"/>`;
     else if(Bd.st==='robe')b+=`<path d="M59 63 Q80 57 101 63 L112 182 Q80 189 48 182Z" fill="${c1}"/>`+sleeves(c1,true)+`<path d="M80 63 L80 186" stroke="${c2}" stroke-width="3"/><rect x="61" y="104" width="38" height="5" fill="${c2}"/><circle cx="80" cy="106.5" r="4" fill="${c2}"/>`;
     else if(Bd.st==='harness')b+=`<path d="M60 64 L96 110 M100 64 L64 110" stroke="${c1}" stroke-width="5"/><circle cx="80" cy="87" r="5" fill="${c2}"/><rect x="61" y="102" width="38" height="10" rx="2" fill="${c1}"/><rect x="76" y="103" width="8" height="8" rx="1.5" fill="${c2}"/>`+[66,74,82,90].map(y=>`<ellipse cx="${61-(y-66)*.2}" cy="${y}" rx="7.5" ry="4.2" fill="${c2}" stroke="#6b4a1a" stroke-width=".8"/>`).join('');
+    else if(Bd.st==='amazon')b+=`<path d="${T}" fill="${c1}" stroke="#6b4a1a" stroke-width="1"/><path d="M67 74 Q73.5 89 80 80 Q86.5 89 93 74" stroke="#7a5418" stroke-width="2" fill="none"/><path d="M64 63 Q80 70 96 63" stroke="${c2}" stroke-width="3" fill="none"/><rect x="62" y="103" width="36" height="7" rx="2" fill="${c2}"/>`+[0,1,2,3,4,5].map(i=>`<rect x="${63+i*5.8}" y="110" width="5" height="14" rx="1.5" fill="${c2}" stroke="#2a160d" stroke-width=".6"/>`).join('')+pd(c1,'#6b4a1a',8);
+    else if(Bd.st==='battledress')b+=`<path d="M62 104 L98 104 L110 176 Q80 183 50 176Z" fill="${c1}"/><path d="M88 128 L96 177" stroke="#000" stroke-opacity=".35" stroke-width="2"/><path d="${T}" fill="${c2}"/><path d="M72 68 L88 100 M88 68 L72 100" stroke="${c1}" stroke-width="1.4" opacity=".8"/><rect x="62" y="102" width="36" height="5" fill="${c1}" stroke="${c2}"/><path d="M52 172 Q80 180 108 172" stroke="${c2}" stroke-width="3" fill="none"/>`+pd(c2,'#6b4a1a',8);
     else if(Bd.st==='royal')b+=`<path d="${T}" fill="${c1}" stroke="${c2}" stroke-width="2"/><circle cx="80" cy="84" r="8" fill="none" stroke="${c2}" stroke-width="2.5"/><path d="M80 78 L83 84 L80 90 L77 84Z" fill="${c2}"/><path d="M62 108 L98 108 L101 124 L59 124Z" fill="#8c1c1c" stroke="${c2}" stroke-width="1.5"/>`+pd(c2,'#8a6a1a',13)+sleeves('#8c1c1c',false);
   }
+  if(fem)b+=`<path d="M68.5 77 Q74 88 80 80.5 Q86 88 91.5 77" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="1.6"/><path d="M70.5 79.5 Q73 84.5 76.5 83 M83.5 83 Q87 84.5 89.5 79.5" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.4"/>`;
   b+=`<circle cx="52" cy="112" r="5.5" fill="${sk}"/><circle cx="109" cy="106" r="5.5" fill="${sk}"/>`;
   // baş
-  b+=`<ellipse cx="62.5" cy="44" rx="3" ry="4" fill="${sk}"/><ellipse cx="97.5" cy="44" rx="3" ry="4" fill="${sk}"/><circle cx="80" cy="42" r="17" fill="${sk}"/>`;
+  b+=`<ellipse cx="62.5" cy="44" rx="3" ry="4" fill="${sk}"/><ellipse cx="97.5" cy="44" rx="3" ry="4" fill="${sk}"/>${fem?`<path d="M63.5 40 Q63.5 24.5 80 24.5 Q96.5 24.5 96.5 40 Q96.5 53 88 57.5 Q80 61 72 57.5 Q63.5 53 63.5 40Z" fill="${sk}"/>`:`<circle cx="80" cy="42" r="17" fill="${sk}"/>`}`;
+  if(fem)b+=`<circle cx="63" cy="49.5" r="1.7" fill="#e2b23c"/><path d="M63 51 L63 54" stroke="#e2b23c" stroke-width="1.2"/><circle cx="63" cy="55" r="1.4" fill="#e2b23c"/><circle cx="97" cy="49.5" r="1.7" fill="#e2b23c"/><path d="M97 51 L97 54" stroke="#e2b23c" stroke-width="1.2"/><circle cx="97" cy="55" r="1.4" fill="#e2b23c"/>`;
   if(L.paint==='kizil')b+=ln(69,47,75,46,'#c4231b',2.2)+ln(70,50.5,75,49.5,'#c4231b',2.2)+ln(85,46,91,47,'#c4231b',2.2)+ln(85,49.5,90,50.5,'#c4231b',2.2);
   if(L.paint==='mavi')b+=`<path d="M63.5 38 L96.5 38 L96 46 L64 46Z" fill="#2e5aa8" opacity=".75"/>`;
   if(L.paint==='kara')b+=`<ellipse cx="74" cy="43" rx="5" ry="4" fill="#120b0a" opacity=".7"/><ellipse cx="86" cy="43" rx="5" ry="4" fill="#120b0a" opacity=".7"/>`;
-  b+=`<circle cx="74" cy="43" r="1.9" fill="#1b1210"/><circle cx="86" cy="43" r="1.9" fill="#1b1210"/>`+ln(71,38.5,76,38,hc,1.6)+ln(84,38,89,38.5,hc,1.6);
-  b+=`<path d="M76 51 Q80 ${fem?54:53} 84 51" stroke="${fem?'#b5524a':'#6b3a2a'}" stroke-width="${fem?2:1.5}" fill="none" stroke-linecap="round"/>`;
+  if(fem){const eye=(x,m)=>`<ellipse cx="${x}" cy="43" rx="2.7" ry="2.2" fill="#fff"/><circle cx="${x+.3*m}" cy="43.3" r="1.75" fill="#3a2414"/><circle cx="${x+.8*m}" cy="42.6" r=".5" fill="#fff"/><path d="M${x-3.3*m} 42.3 Q${x} 39.6 ${x+3.2*m} 41.9 M${x-3.3*m} 42.3 L${x-4.8*m} 40.8 M${x-2.4*m} 41.2 L${x-3.4*m} 39.6" stroke="#1b1210" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M${x-3.6*m} 38.4 Q${x} 35.8 ${x+3.4*m} 37.6" stroke="${hc}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+    b+=eye(74,-1)+eye(86,1)+`<ellipse cx="70" cy="48.6" rx="3.2" ry="1.8" fill="#ff7a8a" opacity=".3"/><ellipse cx="90" cy="48.6" rx="3.2" ry="1.8" fill="#ff7a8a" opacity=".3"/><path d="M76.2 51.4 Q78.2 49.8 80 50.8 Q81.8 49.8 83.8 51.4 Q80 54.8 76.2 51.4Z" fill="#c2475a"/><path d="M77.5 51.5 Q80 52.4 82.5 51.5" stroke="#8a2a3a" stroke-width=".6" fill="none"/>`}
+  else b+=`<circle cx="74" cy="43" r="1.9" fill="#1b1210"/><circle cx="86" cy="43" r="1.9" fill="#1b1210"/>`+ln(71,38.5,76,38,hc,1.6)+ln(84,38,89,38.5,hc,1.6)+`<path d="M76 51 Q80 53 84 51" stroke="#6b3a2a" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
   if(L.beard==='kirli')b+=`<path d="M64 44 Q66 60 80 61 Q94 60 96 44 Q94 56 80 57 Q66 56 64 44Z" fill="${hc}" opacity=".45"/>`;
   if(L.beard==='gur')b+=`<path d="M63 42 Q62 67 80 71 Q98 67 97 42 Q95 52 88 54 Q80 51 72 54 Q65 52 63 42Z" fill="${hc}"/><path d="M73 50 Q80 46 87 50 Q80 52.5 73 50Z" fill="${hc}"/>`;
   if(L.beard==='keci')b+=`<path d="M75 54 Q80 66 85 54 Q80 57 75 54Z" fill="${hc}"/><path d="M73 50 Q80 47 87 50 Q80 52 73 50Z" fill="${hc}"/>`;
   if(!hideHair){const top=`<path d="M62 41 Q60 21 80 21 Q100 21 98 41 Q96 30 88 29 Q80 33 71 29 Q64 31 62 41Z" fill="${hc}"/>`;
-    if(L.hs==='kisa'||L.hs==='uzun'||L.hs==='atkuyrugu')b+=top;
-    if(L.hs==='orgu')b+=top+[50,58,66,74,82].map((y,i)=>`<ellipse cx="${99+i*.4}" cy="${y}" rx="4" ry="4.6" fill="${hc}" stroke="#0003"/>`).join('');
+    const ftop=`<path d="M62 41 Q60 21 80 21 Q100 21 98 41 Q99 52 97 60 Q94 46 92 36 Q86 30 76 32 Q70 34 68 38 Q66 48 63 60 Q61 52 62 41Z" fill="${hc}"/>`;
+    if(fem&&L.hs==='kisa')b+=`<path d="M61 44 Q58 20 80 20 Q102 20 99 44 L100 57 Q95 59 93 53 Q93 34 80 32 Q67 34 67 53 Q65 59 60 57Z" fill="${hc}"/><path d="M65 38 Q75 25 93 30 Q82 31 71 41Z" fill="${hc}"/>`;
+    else if(fem&&(L.hs==='uzun'||L.hs==='atkuyrugu'))b+=ftop;
+    else if(L.hs==='kisa'||L.hs==='uzun'||L.hs==='atkuyrugu')b+=top;
+    if(L.hs==='orgu')b+=(fem?ftop:top)+[50,58,66,74,82].map((y,i)=>`<ellipse cx="${99+i*.4}" cy="${y}" rx="4" ry="4.6" fill="${hc}" stroke="#0003"/>`).join('');
     if(L.hs==='mohikan')b+=`<path d="M64 36 Q66 28 72 25 L88 25 Q94 28 96 36" fill="${hc}" opacity=".35"/><path d="M73 32 Q71 10 80 3 Q89 10 87 32 Q80 27 73 32Z" fill="${hc}"/>`;
     if(L.hs==='kel')b+=`<ellipse cx="74" cy="30" rx="5" ry="3" fill="#fff" opacity=".18"/>`;}
   if(H){const c1=H.c1,c2=H.c2;
@@ -386,6 +416,9 @@ function doll(L,eq,o={}){
     if(H.st==='horn')b+=`<path d="M64 32 Q46 26 48 8 Q55 24 67 28Z M96 32 Q114 26 112 8 Q105 24 93 28Z" fill="${c2}" stroke="#a89c86"/><path d="M60 41 A20 20 0 0 1 100 41 Q80 34 60 41Z" fill="${c1}"/><rect x="59" y="37" width="42" height="5" rx="2" fill="#5f6268"/><rect x="78" y="37" width="4" height="14" fill="#5f6268"/>`;
     if(H.st==='hood')b+=`<path d="M60 47 Q59 23 80 23 Q101 23 100 47 Q93 31 80 31 Q67 31 60 47Z" fill="${c1}"/><ellipse cx="80" cy="41" rx="17" ry="7" fill="#000" opacity=".45"/><path d="M68 56 Q80 62 92 56 L92 66 L68 66Z" fill="${c1}"/>`;
     if(H.st==='dragon')b+=`<path d="M64 30 Q52 16 60 4 Q62 18 70 26Z M96 30 Q108 16 100 4 Q98 18 90 26Z" fill="${c2}"/><circle cx="80" cy="42" r="20" fill="${c1}" stroke="${c2}" stroke-width="2"/><path d="M80 22 L80 62" stroke="${c2}" stroke-width="2.5"/><rect x="67" y="40" width="26" height="4" rx="2" fill="#ffcc33" style="filter:drop-shadow(0 0 3px #ffcc33)"/><path d="M70 52 L90 52 L86 60 L74 60Z" fill="#1f4a36"/>`;
+    if(H.st==='diadem')b+=`<path d="M64 33 Q80 26 96 33" stroke="${c1}" stroke-width="2.6" fill="none"/><path d="M80 25.5 L83 29.5 L80 33 L77 29.5Z" fill="${c2}" stroke="${c1}"/><path d="M94 32 Q108 14 103 2 Q99 16 91 30Z" fill="${c2}"/><path d="M94 31 Q103 18 102 8" stroke="#fff" stroke-opacity=".5" fill="none"/>`;
+    if(H.st==='mask')b+=`<path d="M62.5 37.5 Q80 32 97.5 37.5 L96.5 46 Q90 49.5 84.5 45.5 Q80 43.5 75.5 45.5 Q70 49.5 63.5 46Z" fill="${c1}" stroke="#5f6268" stroke-width="1"/><ellipse cx="74" cy="42" rx="3.2" ry="2" fill="#120b0a"/><ellipse cx="86" cy="42" rx="3.2" ry="2" fill="#120b0a"/><path d="M80 34 L80 43" stroke="${c2}" stroke-width="2"/>`;
+    if(H.st==='lionhood')b+=`<path d="M60 30 Q48 40 52 54 Q46 62 54 70 Q52 78 60 80 L66 60 Q62 46 64 36Z M100 30 Q112 40 108 54 Q114 62 106 70 Q108 78 100 80 L94 60 Q98 46 96 36Z" fill="#8a4a1c"/><path d="M57 46 Q54 64 60 74 L66 58Z M103 46 Q106 64 100 74 L94 58Z" fill="${c1}"/><path d="M58 46 Q55 17 80 15 Q105 17 102 46 Q96 30 80 29 Q64 30 58 46Z" fill="${c1}"/><circle cx="63" cy="19" r="5" fill="${c1}"/><circle cx="97" cy="19" r="5" fill="${c1}"/><circle cx="63" cy="19" r="2.4" fill="#6b4423"/><circle cx="97" cy="19" r="2.4" fill="#6b4423"/><path d="M69 25 Q80 17 91 25 Q86 31 80 30 Q74 31 69 25Z" fill="${c2}"/><circle cx="74" cy="22" r="1.5" fill="#1b1210"/><circle cx="86" cy="22" r="1.5" fill="#1b1210"/><path d="M78 26 L82 26 L80 28.5Z" fill="#3a2214"/>`;
     if(H.st==='crown')b+=`<path d="M65 30 L65 18 L71 25 L75 13 L80 23 L85 13 L89 25 L95 18 L95 30Z" fill="${c1}" stroke="#9a6a10"/><circle cx="80" cy="26" r="2.4" fill="${c2}"/><circle cx="70" cy="27" r="1.7" fill="#2a6bd1"/><circle cx="90" cy="27" r="1.7" fill="#2a6bd1"/>`;}
   if(H&&H.st==='laurel'){for(let a=165;a>=15;a-=21){const r=a*Math.PI/180,x=(80+18*Math.cos(r)).toFixed(1),y=(38-15*Math.sin(r)).toFixed(1);b+=`<ellipse cx="${x}" cy="${y}" rx="5" ry="2.4" fill="${H.c1}" stroke="#3d6b1c" stroke-width=".6" transform="rotate(${a<90?-35:35} ${x} ${y})"/>`}b+=`<circle cx="80" cy="22" r="2.6" fill="${H.c2}"/>`}
   if(C)b+=`<circle cx="64" cy="64" r="3.5" fill="${C.c2}"/><circle cx="96" cy="64" r="3.5" fill="${C.c2}"/>`;
@@ -815,7 +848,7 @@ function closeModal(){$('#modal').classList.remove('on')}
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set]');if(!t){if(e.target.id==='modal'&&!(B&&B.over))closeModal();return}
   const d=t.dataset;
   if(d.tab){TAB=d.tab;sfx('click');render();$('#main').scrollTop=0;return}
-  if(d.set){draft[d.set]=d.n?+d.v:d.v;if(d.set==='g'&&d.v==='k')draft.beard='yok';draft.name=$('#nm').value;const sc=$('#main').scrollTop;drawCreate();$('#main').scrollTop=sc;return}
+  if(d.set){draft[d.set]=d.n?+d.v:d.v;if(d.set==='g'&&d.v==='k'){draft.beard='yok';if(draft.hs==='kisa'||draft.hs==='kel')draft.hs='uzun'}draft.name=$('#nm').value;const sc=$('#main').scrollTop;drawCreate();$('#main').scrollTop=sc;return}
   if(d.shop){SHOPT=d.shop;sfx('click');shopView();return}
   if(d.attr){if(S.pts>0){S.attr[d.attr]++;S.pts--;sfx('equip');save();render()}return}
   if(d.item){if(d.mode==='inv'){const it=IT[d.item];if(S.eq[it.slot]===it.id){if(it.slot==='weapon'){toast('Silahsız arenaya çıkılmaz!');return}delete S.eq[it.slot]}else S.eq[it.slot]=it.id;sfx('equip');save();render()}else{sfx('click');itemModal(d.item)}return}
