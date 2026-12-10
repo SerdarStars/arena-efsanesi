@@ -568,7 +568,14 @@ function unlockNote(p0,p1){if(p0>=p1)return'';const t=Object.keys(TAB_W).filter(
   return[t.length?`Yeni bölüm açıldı: ${t.join(', ')}`:'',m.length?`Yeni hamleler: ${m.join(', ')}`:''].filter(Boolean).join(' · ')}
 function accBanner(){if(!S||!window.NET||!(ISANON||!ME)||S.wins<2)return'';return`<div class="panel accb"><b style="font-size:16px">İlerlemeni kaybetme</b><div class="muted" style="margin-top:4px">Misafir olarak oynuyorsun. Hesabını kaydedersen gladyatörün her cihazda seninle olur ve arkadaşlarınla oynayabilirsin.</div><button class="btn full" data-go="savacc" style="margin-top:10px">Hesabını kaydet</button></div>`}
 function nav(){const n=$('#nav');n.hidden=false;n.innerHTML=[['char','Karakter'],['shop','Mağaza'],['tour','Turnuva'],['arena','Arena'],['tavern','Taverna'],['friends','Dostlar']].filter(([k])=>tabOn(k)).map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}${k==='tavern'&&S&&S.tav&&S.tav.exp&&Date.now()>=S.tav.exp.end?'<i class="dot"></i>':''}</button>`).join('');n.style.gridTemplateColumns=`repeat(${n.children.length},minmax(0,1fr))`}
-function render(){if(!S){startIntro();return}if(S.tut&&!S.tut.named){S.wins>0?create('adopt'):startIntro();return}if(!tabOn(TAB))TAB='tour';legacyExp();weekCheck();qCheck();header();nav();({char:charView,shop:shopView,tour:tourView,arena:arenaView,friends:friendsView,tavern:tavernView})[TAB]();}
+/* ---------- isim filtresi ---------- */
+const BADW=['yarra','yarak','yarram','dalyarak','siktir','sikis','sikerim','sikim','sikik','amina','aminak','amcik','orospu','orosbu','pezevenk','yavsak','kahpe','ibne','gotveren','gavat','tasak','surtuk','kaltak','kancik','fuck','shit','bitch','dick','pussy','whore','nigga','nigger','penis','vajina','porno','seks'];
+const BADS=['sik','amk','amq','aq','oc','pic','got','sex'];
+function normName(n){return String(n).toLocaleLowerCase('tr').replace(/[çğıöşüâîû0134578@$]/g,c=>({'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u','0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','8':'b','@':'a','$':'s'}[c]))}
+function badName(n){const t=normName(n),j=t.replace(/[^a-z]/g,''),c=j.replace(/(.)\1+/g,'$1'),toks=t.split(/[^a-z]+/).filter(Boolean);
+  return BADW.some(w=>j.includes(w)||(w.replace(/(.)\1+/g,'$1').length>=5&&c.includes(w.replace(/(.)\1+/g,'$1'))))||BADS.some(w=>j===w||toks.some(k=>k===w||(w==='sik'&&/^sik(?!ayet)/.test(k))))}
+const safeName=n=>badName(n)?'Gladyatör':String(n);
+function render(){if(!S){startIntro();return}if(badName(S.name)){S.name='Gladyatör';save();toast('Gladyatörünün adı uygunsuz bulunduğu için değiştirildi.')}if(S.tut&&!S.tut.named){S.wins>0?create('adopt'):startIntro();return}if(!tabOn(TAB))TAB='tour';legacyExp();weekCheck();qCheck();header();nav();({char:charView,shop:shopView,tour:tourView,arena:arenaView,friends:friendsView,tavern:tavernView})[TAB]();}
 
 /* ---------- karakter yaratma ---------- */
 let draft=null,editMode=false;
@@ -679,7 +686,7 @@ function drawBoard(){const el=$('#board');if(!el)return;
 async function loadArena(){arenaState='loading';drawOpps();let real=[];
   if(DB){try{const list=await Promise.race([DB.listArena(),wait(10000).then(()=>null)]);
     if(list)for(const d of list){if(d.id===ME)continue;const x=d.data;if(!x||!x.name)continue;
-      real.push({id:d.id,name:String(x.name).slice(0,16),look:cleanLook(x.look),eq:cleanEq(x.eq),attr:cleanAttr(x.attr),lvl:clamp(Math.floor(+x.lvl)||1,1,200),lp:clamp(Math.floor(+x.lp)||0,0,99999),bot:false})}}catch(e){}}
+      real.push({id:d.id,name:safeName(String(x.name).slice(0,16)),look:cleanLook(x.look),eq:cleanEq(x.eq),attr:cleanAttr(x.attr),lvl:clamp(Math.floor(+x.lvl)||1,1,200),lp:clamp(Math.floor(+x.lp)||0,0,99999),bot:false})}}catch(e){}}
   BOARD=real.concat([{name:S.name,lp:S.lp,lvl:S.lvl,me:1}]).sort((a,b)=>b.lp-a.lp);
   const mp=myPow(),pw=o=>power(stats(o.attr,o.eq,o.lvl)),fresh30=o=>!((S.af&&S.af[o.id])||[]).some(x=>Date.now()-x<18e5);
   real=real.filter(o=>{const q=pw(o)/mp;return q>=.65&&q<=1.6&&farmN(o)<2&&fresh30(o)});
@@ -887,7 +894,7 @@ let FR=[],frState='idle',FRERR='',PRES=null,INVU=null,PEND=null;const INV={},SEE
 const CODEA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function myCode(){if(!ME)return'';let h=2166136261;for(const c of ME){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}const r=rng(h);let s='';for(let i=0;i<6;i++)s+=CODEA[Math.floor(r()*CODEA.length)];return s}
 function snap(){return{name:S.name,look:S.look,eq:S.eq,attr:S.attr,lvl:Math.floor(S.lvl)}}
-function cleanSnap(x){x=x||{};return{name:String(x.name||'Rakip').slice(0,16),look:cleanLook(x.look),eq:cleanEq(x.eq),attr:cleanAttr(x.attr),lvl:clamp(Math.floor(+x.lvl)||1,1,200)}}
+function cleanSnap(x){x=x||{};return{name:safeName(String(x.name||'Rakip').slice(0,16)),look:cleanLook(x.look),eq:cleanEq(x.eq),attr:cleanAttr(x.attr),lvl:clamp(Math.floor(+x.lvl)||1,1,200)}}
 function ago(t){const s=Math.max(0,(Date.now()-(+t||0))/1000);if(!t)return'uzun zaman önce';if(s<3600)return Math.max(1,Math.round(s/60))+' dk önce';if(s<86400)return Math.round(s/3600)+' sa önce';return Math.round(s/86400)+' gün önce'}
 const online=f=>Date.now()-(+f.seen||0)<180000;
 function friendsView(){
@@ -1171,7 +1178,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(d.tv){tvTap(d.tv);return}
   if(d.unfriend){const f=FR[+d.unfriend];if(f){S.friends=(S.friends||[]).filter(x=>x!==f.id);FR=FR.filter(x=>x!==f);save();drawFriends();toast(f.name+' arkadaş listenden çıkarıldı.')}return}
   const go=d.go;if(!go)return;const id=d.id;
-  if(go==='done'){const nm=$('#nm').value.trim().replace(/\s+/g,' ');if(nm.length<2){toast('Gladyatörüne en az 2 harfli bir isim ver.');$('#nm').focus();return}
+  if(go==='done'){const nm=$('#nm').value.trim().replace(/\s+/g,' ');if(nm.length<2){toast('Gladyatörüne en az 2 harfli bir isim ver.');$('#nm').focus();return}if(badName(nm)){toast('Bu isim kullanılamaz. Başka bir isim seç.');$('#nm').focus();return}
     const look=cleanLook(draft);if(adoptMode){S.name=nm;S.look=look;S.tut.named=1;adoptMode=false;INTRO=false;save();TAB='tour';render();$('#main').scrollTop=0;toast(`Hoş geldin, ${nm}! Sıradaki rakibin seni bekliyor.`);return}if(editMode){S.name=nm;S.look=look;save();toast('Görünüm kaydedildi')}else{S=fresh(nm,look);save();toast('Hoş geldin, '+nm+'! İlk rakibin Turnuva’da.')}TAB='char';render();$('#main').scrollTop=0}
   if(go==='cancel'){render()}
   if(go==='edit'){create(true)}
