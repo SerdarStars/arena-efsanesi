@@ -46,9 +46,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .lv{font-size:13px;color:var(--mut)}
 .cur{display:flex;flex-direction:column;align-items:flex-end;font-weight:800;font-size:15px;white-space:nowrap}
 main{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 14px 24px;-webkit-overflow-scrolling:touch}
-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#140a07;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
-nav button{min-height:58px;font-family:Cinzel,serif;font-weight:600;font-size:11.5px;white-space:nowrap;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#140a07;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+nav button{min-height:58px;font-family:Cinzel,serif;font-weight:600;font-size:10.5px;white-space:nowrap;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+nav button{position:relative}nav .dot{position:absolute;top:8px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:var(--blood);box-shadow:0 0 0 2px #140a07}
 nav button.on{color:var(--gold);background:linear-gradient(#2a160f,#140a07)}
 .panel{background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:12px;font-weight:800;background:linear-gradient(#f5c25a,#c98a1c);color:#2a1408;box-shadow:inset 0 -3px 0 #8a5a0c,0 2px 0 #000}
@@ -106,6 +107,12 @@ nav button.on{color:var(--gold);background:linear-gradient(#2a160f,#140a07)}
 .lock{opacity:.5}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin:0 -14px 8px;padding-inline:14px;scrollbar-width:none}
 .tabs .chip{flex:none}
+.tavhero{position:relative;border-radius:16px;overflow:hidden;margin-bottom:12px;height:130px;border:1px solid var(--ln)}
+.tavhero svg{position:absolute;inset:0;width:100%;height:100%}
+.tavhero>div{position:absolute;top:18px;left:0;right:0;text-align:center;text-shadow:0 2px 6px #000}
+.exp{background:var(--p2);border-radius:12px;padding:10px 12px;margin-top:8px}.exp b{font-size:15.5px}.exp .muted{font-size:13.5px}.exp.on{box-shadow:inset 0 0 0 1.5px var(--gem)}
+.wheel{width:min(76vw,290px);margin:6px auto 12px}.wheel svg{width:100%;display:block;overflow:visible}
+.dice{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}.dice small{color:var(--mut)}.dice svg{width:52px;height:52px;margin:4px}
 .auth{max-width:380px;margin:0 auto;padding-top:min(6vh,48px)}
 .auth .inp{margin-bottom:10px}
 .lnk{color:var(--sand);text-decoration:underline;font-weight:700;min-height:44px;padding:0 6px}
@@ -476,7 +483,7 @@ function randBot(lvl,seed){const r=rng(seed),pick=a=>a[Math.floor(r()*a.length)]
 /* ---------- durum & kayıt ---------- */
 const KEY='arena-efsanesi-v1';
 let S=null,DB=null,ME=null,authMode='in',TAB='char',SHOPT='weapon';
-function fresh(name,look){return{v:1,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,friends:[],af:{},q:{day:'',w:0,a:0,c:0,s:0,got:[]},updated:Date.now()}}
+function fresh(name,look){return{v:1,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,friends:[],af:{},tav:{day:'',expN:0,wheel:false,diceN:0,offers:null,exp:null},q:{day:'',w:0,a:0,c:0,s:0,got:[]},updated:Date.now()}}
 function cleanLook(l){l=l&&typeof l==='object'?l:{};const inA=(v,a,d)=>a.some(x=>x[0]===v)?v:d,ix=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
   return{g:l.g==='k'?'k':'e',skin:ix(l.skin,6),hc:ix(l.hc,7),hs:inA(l.hs,HAIRS,'kisa'),beard:inA(l.beard,BEARDS,'yok'),paint:inA(l.paint,PAINTS,'yok'),top:inA(l.top,TOPS,'tunik'),topc:ix(l.topc,6),bot:inA(l.bot,BOTS,'pantolon'),botc:ix(l.botc,6)}}
 function cleanEq(e){const o={};if(e&&typeof e==='object')for(const s of SLOTS){const id=e[s];if(typeof id==='string'&&IT[id]&&IT[id].slot===s)o[s]=id}return o}
@@ -484,7 +491,10 @@ function cleanAttr(a){const o={},n=v=>Number.isFinite(+v)?clamp(Math.floor(+v),0
 function migrate(d){if(!d||typeof d!=='object'||!d.name)return null;const f=fresh(String(d.name).slice(0,16),cleanLook(d.look));
   Object.assign(f,{lvl:clamp(+d.lvl||1,1,200),xp:Math.max(0,+d.xp||0),gold:Math.max(0,+d.gold||0),gems:Math.max(0,+d.gems||0),pts:Math.max(0,+d.pts||0),attr:cleanAttr(d.attr),
     owned:Array.isArray(d.owned)?d.owned.filter(x=>IT[x]):['tahta'],eq:cleanEq(d.eq),tour:clamp(+d.tour||0,0,TOUR.length),lp:Math.max(0,+d.lp||0),week:String(d.week||weekKey()),wins:+d.wins||0,losses:+d.losses||0,daily:String(d.daily||''),updated:+d.updated||0});
-  const ni=v=>Number.isFinite(+v)?clamp(Math.floor(+v),0,999):0;if(d.pot&&typeof d.pot==='object')f.pot={hp:ni(d.pot.hp),rage:ni(d.pot.rage)};f.snd=d.snd!==false;f.maxLg=clamp(Math.floor(+d.maxLg)||lgIdx(f.lp),0,6);f.af={};if(d.af&&typeof d.af==='object'){const t=Date.now()-864e5;for(const k of Object.keys(d.af).slice(0,200)){const a=Array.isArray(d.af[k])?d.af[k].filter(x=>+x>t).map(Number).slice(-10):[];if(a.length)f.af[k]=a}}f.friends=Array.isArray(d.friends)?d.friends.filter(x=>typeof x==='string'&&x.length<80).slice(0,50):[];
+  const ni=v=>Number.isFinite(+v)?clamp(Math.floor(+v),0,999):0;if(d.pot&&typeof d.pot==='object')f.pot={hp:ni(d.pot.hp),rage:ni(d.pot.rage)};f.snd=d.snd!==false;f.maxLg=clamp(Math.floor(+d.maxLg)||lgIdx(f.lp),0,6);f.af={};if(d.af&&typeof d.af==='object'){const t=Date.now()-864e5;for(const k of Object.keys(d.af).slice(0,200)){const a=Array.isArray(d.af[k])?d.af[k].filter(x=>+x>t).map(Number).slice(-10):[];if(a.length)f.af[k]=a}}if(d.tav&&typeof d.tav==='object'){const t=d.tav,ni=v=>Number.isFinite(+v)?Math.max(0,Math.floor(+v)):0,okO=o=>o&&Number.isInteger(o.n)&&o.n>=0&&o.n<EXPN.length&&EXPD.includes(o.m);
+    f.tav={day:String(t.day||''),expN:ni(t.expN),wheel:!!t.wheel,diceN:ni(t.diceN),offers:Array.isArray(t.offers)&&t.offers.length===3&&t.offers.every(okO)?t.offers.map(o=>({n:o.n,m:o.m})):null,exp:null};
+    const e=t.exp;if(e&&okO(e)&&+e.end>0&&+e.start>0&&+e.end-+e.start<=3.7e6){const rw=e.rw||{};f.tav.exp={n:e.n,m:e.m,start:+e.start,end:+e.end,rw:{gold:ni(rw.gold),xp:ni(rw.xp),gems:Math.min(ni(rw.gems),5),item:typeof rw.item==='string'&&IT[rw.item]?rw.item:null}}}}
+  f.friends=Array.isArray(d.friends)?d.friends.filter(x=>typeof x==='string'&&x.length<80).slice(0,50):[];
   if(d.q&&typeof d.q==='object')f.q={day:String(d.q.day||''),w:ni(d.q.w),a:ni(d.q.a),c:ni(d.q.c),s:ni(d.q.s),got:Array.isArray(d.q.got)?d.q.got.filter(k=>QUESTS.some(q=>q[0]===k)):[]};
   for(const s in f.eq)if(!f.owned.includes(f.eq[s]))delete f.eq[s];return f}
 function qCheck(){const t=today();if(S.q.day!==t)S.q={day:t,w:0,a:0,c:0,s:0,got:[]}}
@@ -498,11 +508,11 @@ function weekCheck(){S.week=weekKey()}
 function gain(gold,xp,gems=0){S.gold+=gold;S.xp+=xp;S.gems+=gems;const ups=[];while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;S.pts+=4;S.gems+=3;ups.push(S.lvl)}return ups}
 
 /* ---------- üst şerit & menü ---------- */
-const ICON={friends:'<path d="M9 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM2.5 20c.7-4 3.2-6 6.5-6s5.8 2 6.5 6M16 4.5a3.2 3.2 0 010 6.3M17.5 14c2.4.6 3.6 2.6 4 6"/>',char:'<path d="M12 3a4 4 0 110 8 4 4 0 010-8zM4 21c1-5 4-7 8-7s7 2 8 7"/>',shop:'<path d="M4 8h16l-1.5 12h-13zM8 8V6a4 4 0 018 0v2"/>',tour:'<path d="M7 4h10v4a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 13v4M8 21h8l-1-4H9z"/>',arena:'<path d="M5 19L19 5M15 5h4v4M19 19L5 5M9 5H5v4M4 16l4 4M20 16l-4 4"/>'};
+const ICON={tavern:'<path d="M5 6h11v13a2 2 0 01-2 2H7a2 2 0 01-2-2zM16 9h2a2.5 2.5 0 010 5h-2M5 6c0-2 2-3 3.5-2.5C9.5 2 12 2 13 3.5 15 3 16.5 4.5 16 6"/>',friends:'<path d="M9 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM2.5 20c.7-4 3.2-6 6.5-6s5.8 2 6.5 6M16 4.5a3.2 3.2 0 010 6.3M17.5 14c2.4.6 3.6 2.6 4 6"/>',char:'<path d="M12 3a4 4 0 110 8 4 4 0 010-8zM4 21c1-5 4-7 8-7s7 2 8 7"/>',shop:'<path d="M4 8h16l-1.5 12h-13zM8 8V6a4 4 0 018 0v2"/>',tour:'<path d="M7 4h10v4a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 13v4M8 21h8l-1-4H9z"/>',arena:'<path d="M5 19L19 5M15 5h4v4M19 19L5 5M9 5H5v4M4 16l4 4M20 16l-4 4"/>'};
 function header(){const t=$('#top');t.hidden=false;const p=Math.round(S.xp/need(S.lvl)*100);
   t.innerHTML=`<div class="who"><div class="nm">${esc(S.name)}</div><div class="lv">Seviye ${S.lvl} · Güç ${power(stats(S.attr,S.eq,S.lvl))}</div><div class="xp"><i style="width:${p}%"></i></div></div><div class="cur"><span>${money(S.gold,'g')}</span><span>${money(S.gems,'e')}</span></div><button class="snd" data-go="snd" aria-label="${S.snd?'Sesi kapat':'Sesi aç'}"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/>${S.snd?'<path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg></button>`}
-function nav(){const n=$('#nav');n.hidden=false;n.innerHTML=[['char','Karakter'],['shop','Mağaza'],['tour','Turnuva'],['arena','Arena'],['friends','Dostlar']].map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</button>`).join('')}
-function render(){if(!S){create();return}weekCheck();qCheck();header();nav();({char:charView,shop:shopView,tour:tourView,arena:arenaView,friends:friendsView})[TAB]();}
+function nav(){const n=$('#nav');n.hidden=false;n.innerHTML=[['char','Karakter'],['shop','Mağaza'],['tour','Turnuva'],['arena','Arena'],['tavern','Taverna'],['friends','Dostlar']].map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}${k==='tavern'&&S&&S.tav&&S.tav.exp&&Date.now()>=S.tav.exp.end?'<i class="dot"></i>':''}</button>`).join('')}
+function render(){if(!S){create();return}weekCheck();qCheck();header();nav();({char:charView,shop:shopView,tour:tourView,arena:arenaView,friends:friendsView,tavern:tavernView})[TAB]();}
 
 /* ---------- karakter yaratma ---------- */
 let draft=null,editMode=false;
@@ -618,6 +628,78 @@ async function loadArena(){arenaState='loading';drawOpps();let real=[];
   OPP=real.slice(0,3);const seed=Date.now()&0xffff,r=rng(seed);
   for(let i=0;OPP.length<4;i++){const b=randBot(clamp(S.lvl+[-1,0,0,1,1][i%5],1,200),seed+i*31);b.lp=Math.max(0,S.lp+Math.round((r()-.45)*160));OPP.push(b)}
   OPP.sort((a,b)=>b.lp-a.lp);arenaState='done';drawOpps();drawBoard()}
+
+/* ---------- taverna ---------- */
+const DICE_ON=true; // App Store sürümünde zar masasını kapatmak için false yap
+const EXPN=[['Liman haydutları','Rıhtımdaki kaçakçıları temizle.'],['Kervan muhafızlığı','Baharat kervanını çölde koru.'],['Kayıp gladyatör','Kaçan bir gladyatörün izini sür.'],['Senatörün kızı','Kaçırılan genç kızı kurtar.'],['Lağımdaki canavar','Şehrin altındaki homurtuyu araştır.'],['Ayı avı','Köyü korkutan dev ayıyı yakala.'],['Tapınak bekçiliği','Gece boyunca tapınağı bekle.'],['Yeraltı dövüşü','Gizli bir yeraltı turnuvasına katıl.'],['Korsan baskını','Kıyıya çıkan korsanları geri püskürt.'],['Şarap kaçakçıları','Mahzendeki kaçak fıçıları ele geçir.'],['Kuzey sınırı','Sınır karakoluna yardım götür.'],['Lanetli maden','Terk edilmiş madende hazine ara.'],['İmparatorun avı','İmparatorun av partisine eşlik et.'],['Hırsızlar loncası','Lonca liderini arenaya getir.'],['Ejderha dişi','Yaşlı bilgeye ejderha dişi bul.']];
+const EXPD=[5,15,30,60];
+const WHEEL=[['100 altın','g',100,24,'#8c2a1e'],['Can İksiri','hp',1,16,'#5a3a22'],['250 altın','g',250,16,'#8c2a1e'],['3 elmas','e',3,12,'#5a3a22'],['Öfke İksiri','rage',1,12,'#8c2a1e'],['600 altın','g',600,9,'#5a3a22'],['10 elmas','e',10,7,'#8c2a1e'],['Efsanevi sandık','leg',1,4,'#c98a1c']];
+let wheelRot=0,spinning=false,rolling=false,TAVT=null;
+function tavCheck(){const t=today();if(S.tav.day!==t){S.tav.day=t;S.tav.expN=0;S.tav.wheel=false;S.tav.diceN=0}if(!S.tav.offers||S.tav.offers.length!==3)tavOffers()}
+function tavOffers(){const r=rng(Date.now()&0xffffff);S.tav.offers=[0,1,2].map(i=>{const n=Math.floor(r()*EXPN.length),m=EXPD[Math.min(3,Math.floor(r()*4))];return{n,m}})}
+function expReward(m){const k=Math.pow(m,.85),r=rng((Date.now()^m*7919)&0xffffff),chance=m>=60?.3:m>=30?.18:m>=15?.1:.04;let item=null;
+  if(r()<chance){const c=Object.values(IT).filter(i=>i.cur==='g'&&i.p>0&&i.lv<=S.lvl+1&&!S.owned.includes(i.id));if(c.length)item=c[Math.floor(r()*c.length)].id}
+  return{gold:Math.round((8+S.lvl*4)*k),xp:Math.round((6+S.lvl*3)*k),gems:m>=60&&r()<.5?2:0,item}}
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function tavernView(){tavCheck();const e=S.tav.exp,now=Date.now();
+  $('#main').innerHTML=`<div class="tavhero"><svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="tl" cx="50%" cy="20%" r="70%"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+   <rect width="360" height="120" fill="#3a2016"/>${Array.from({length:9},(_,i)=>`<rect x="${i*40}" y="0" width="38" height="120" fill="${i%2?'#41251a':'#3a2016'}"/>`).join('')}<rect width="360" height="120" fill="url(#tl)"/>
+   ${[95,265].map(x=>`<path d="M${x} 0 L${x} 14" stroke="#2a160d" stroke-width="2"/><path d="M${x-9} 14 L${x+9} 14 L${x+6} 28 L${x-6} 28Z" fill="#2a160d"/><ellipse cx="${x}" cy="24" rx="5" ry="4" fill="#ffd27a"/>`).join('')}
+   ${[40,300].map(x=>`<ellipse cx="${x}" cy="72" rx="22" ry="30" fill="#6b4423" stroke="#2a160d" stroke-width="2"/><path d="M${x-22} 60 Q${x} 66 ${x+22} 60 M${x-22} 84 Q${x} 90 ${x+22} 84" stroke="#2a160d" stroke-width="3" fill="none"/>`).join('')}
+   <rect x="0" y="96" width="360" height="24" fill="#5a3418"/><rect x="0" y="94" width="360" height="5" fill="#7a4a2a"/>
+   ${[110,150,210,250].map((x,i)=>`<rect x="${x}" y="${78-(i%2)*4}" width="14" height="${18+(i%2)*4}" rx="2" fill="#c98a1c" stroke="#6b4a1a"/><path d="M${x+14} ${82-(i%2)*4} q7 0 7 6 q0 6 -7 6" stroke="#6b4a1a" stroke-width="2" fill="none"/><rect x="${x}" y="${76-(i%2)*4}" width="14" height="5" rx="2" fill="#f6ead6"/>`).join('')}
+   </svg><div><h2 style="font-size:26px">Taverna</h2><div class="muted">Sefere çık, çarkı çevir, zar at.</div></div></div>
+  <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:18px">Seferler</h2><span class="muted">Bugün ${S.tav.expN}/8</span></div>
+   ${e?`<div class="exp on"><b>${EXPN[e.n][0]}</b><div class="muted">${EXPN[e.n][1]}</div>
+     <div class="xp" style="height:10px;margin:10px 0 6px"><i id="expbar" style="width:${clamp((now-e.start)/(e.end-e.start)*100,0,100)}%;background:var(--gem)"></i></div>
+     <div class="row" style="justify-content:space-between"><span id="exptime" class="cz" style="font-weight:800;font-size:18px">${now>=e.end?'Döndü!':mmss(e.end-now)}</span>
+     ${now>=e.end?'<button class="btn" data-go="expclaim">Ödülü al</button>':`<button class="btn dim" data-go="expskip">Hemen bitir · ${money(Math.ceil((e.end-now)/300000),'e')}</button>`}</div></div>`
+   :S.tav.expN>=8?'<p class="muted" style="margin:0">Gladyatörün bugün yeterince yoruldu. Seferler yarın yenilenir.</p>'
+   :S.tav.offers.map((o,i)=>{const rw=expReward(o.m);return`<div class="exp"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>${EXPN[o.n][0]}</b><div class="muted">${EXPN[o.n][1]}</div>
+     <div style="font-size:13.5px;margin-top:4px">${money('~'+rw.gold,'g')} · ~${rw.xp} tecrübe${o.m>=15?' · eşya şansı':''}</div></div><button class="btn" data-go="expgo" data-id="${i}" style="min-height:42px;flex:none">${o.m} dk</button></div></div>`}).join('')}</div>
+  <div class="panel" style="text-align:center"><div class="row" style="justify-content:space-between;margin-bottom:4px"><h2 style="font-size:18px">Kader Çarkı</h2><span class="muted">Günde 1 ücretsiz</span></div>
+   <div class="wheel"><svg viewBox="-110 -110 220 220"><g id="wg" style="transform:rotate(${wheelRot}deg)">${WHEEL.map((w,i)=>{const a0=(i*45-90-22.5)*Math.PI/180,a1=((i+1)*45-90-22.5)*Math.PI/180;
+     return`<path d="M0 0 L${(100*Math.cos(a0)).toFixed(2)} ${(100*Math.sin(a0)).toFixed(2)} A100 100 0 0 1 ${(100*Math.cos(a1)).toFixed(2)} ${(100*Math.sin(a1)).toFixed(2)}Z" fill="${w[4]}" stroke="#2a160d" stroke-width="1.5"/><text transform="rotate(${i*45}) translate(0 -62)" text-anchor="middle" font-size="10.5" font-weight="800" fill="#f6ead6" font-family="Alegreya Sans,sans-serif">${w[0].split(' ').map((t,k)=>`<tspan x="0" dy="${k?12:0}">${t}</tspan>`).join('')}</text>`}).join('')}
+     <circle r="100" fill="none" stroke="#f2b33d" stroke-width="5"/>${Array.from({length:16},(_,i)=>`<circle cx="${(100*Math.cos(i*Math.PI/8)).toFixed(1)}" cy="${(100*Math.sin(i*Math.PI/8)).toFixed(1)}" r="3" fill="#ffe08a"/>`).join('')}</g>
+     <circle r="16" fill="#f2b33d" stroke="#8a5a0c" stroke-width="3"/><path d="M-10 -112 L10 -112 L0 -92Z" fill="#ffe08a" stroke="#8a5a0c" stroke-width="2"/></svg></div>
+   <button class="btn full" data-go="spin" ${S.tav.wheel||spinning?'disabled':''}>${S.tav.wheel?'Yarın tekrar çevir':'Çarkı çevir'}</button></div>
+  ${DICE_ON?`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:4px"><h2 style="font-size:18px">Zar Masası</h2><span class="muted">Bugün ${S.tav.diceN}/10</span></div>
+   <p class="muted" style="margin:0 0 10px">Yaşlı Marcus’a karşı iki zar at. Toplamı yüksek olan kazanır, beraberlikte bahis geri döner. Yalnızca altınla oynanır.</p>
+   <div class="dice"><div><small>Sen</small><div id="dme">${die(6)}${die(6)}</div></div><div><small>Marcus</small><div id="dmar">${die(6)}${die(6)}</div></div></div>
+   <div id="dres" class="cz" style="text-align:center;font-weight:800;min-height:26px;margin:8px 0"></div>
+   <div class="row" style="flex-wrap:wrap;justify-content:center">${[50,100,250,500].map(b=>`<button class="btn ${b>S.gold?'dim':''}" data-dice="${b}" style="min-height:42px;padding:0 14px" ${b>S.gold||S.tav.diceN>=10||rolling?'disabled':''}>${money(b,'g')}</button>`).join('')}</div></div>`:''}`;
+  clearInterval(TAVT);if(e&&now<e.end)TAVT=setInterval(()=>{if(TAB!=='tavern'||!S.tav.exp){clearInterval(TAVT);return}const x=S.tav.exp,n=Date.now();if(n>=x.end){clearInterval(TAVT);tavernView();return}
+    const t=$('#exptime'),b=$('#expbar');if(t)t.textContent=mmss(x.end-n);if(b)b.style.width=clamp((n-x.start)/(x.end-x.start)*100,0,100)+'%'},1000)}
+function die(n){const P={1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]}[n];
+  return`<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="18" fill="#f6ead6" stroke="#8a5a0c" stroke-width="4"/>${P.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${n===1?'#c2321f':'#2a1408'}"/>`).join('')}</svg>`}
+function expGo(i){tavCheck();if(S.tav.exp||S.tav.expN>=8)return;const o=S.tav.offers[i];if(!o)return;const now=Date.now();
+  S.tav.exp={n:o.n,m:o.m,start:now,end:now+o.m*60000,rw:expReward(o.m)};S.tav.expN++;tavOffers();save();sfx('equip');toast(`${S.name} sefere çıktı! ${o.m} dakika sonra dönecek.`);tavernView()}
+function expSkip(){const e=S.tav.exp;if(!e)return;const c=Math.ceil((e.end-Date.now())/300000);if(c<=0)return tavernView();if(S.gems<c)return toast('Yeterli elmasın yok.');S.gems-=c;e.end=Date.now();save();header();tavernView()}
+function expClaim(){const e=S.tav.exp;if(!e||Date.now()<e.end)return;const rw=e.rw||{gold:0,xp:0};S.tav.exp=null;
+  let it=rw.item&&IT[rw.item]&&!S.owned.includes(rw.item)?IT[rw.item]:null;if(it)S.owned.push(it.id);
+  const ups=gain(+rw.gold||0,+rw.xp||0,+rw.gems||0);save();sfx('win');if(ups.length)setTimeout(()=>sfx('lvl'),900);render();
+  modal(`<div class="big" style="color:var(--gold)">Seferden döndü!</div><p class="muted" style="text-align:center;margin:0 0 10px">${EXPN[e.n][0]} başarıyla tamamlandı.</p>
+   <div class="cmp"><div><span class="muted">Altın</span><b>${money('+'+rw.gold,'g')}</b></div><div><span class="muted">Tecrübe</span><b>+${rw.xp}</b></div>${rw.gems?`<div><span class="muted">Elmas</span><b>${money('+'+rw.gems,'e')}</b></div>`:''}</div>
+   ${it?`<div class="row" style="gap:12px;margin:6px 0 12px"><div class="stage" style="width:84px;aspect-ratio:160/215;flex:none">${doll(S.look,{...S.eq,[it.slot]:it.id},{still:1})}</div><div><div class="muted">Ganimet bulundu!</div><b style="color:${RC[it.r]};font-size:17px">${it.n}</b><div class="muted">Çantana eklendi.</div></div></div>`:''}
+   ${ups.length?`<p style="text-align:center;color:var(--gold);font-weight:800">Seviye ${S.lvl}!</p>`:''}<button class="btn full" data-go="close">Harika</button>`)}
+async function spin(){tavCheck();if(S.tav.wheel||spinning)return;spinning=true;S.tav.wheel=true;
+  let x=Math.random()*WHEEL.reduce((s,w)=>s+w[3],0),idx=0;for(let i=0;i<WHEEL.length;i++){if((x-=WHEEL[i][3])<0){idx=i;break}}
+  const jitter=(Math.random()-.5)*30;wheelRot=wheelRot-(wheelRot%360)+360*6+(360-idx*45)+jitter;save();
+  const g=$('#wg');if(g){g.style.transition='transform 4.2s cubic-bezier(.15,.7,.12,1)';void g.offsetWidth;g.style.transform=`rotate(${wheelRot}deg)`}
+  const b=document.querySelector('[data-go=spin]');if(b)b.disabled=true;
+  for(let i=0;i<22;i++){setTimeout(()=>tone(900+Math.random()*200,.03,'square',.05),i*i*9)}
+  await wait(4400);spinning=false;const w=WHEEL[idx];let txt=w[0];
+  if(w[1]==='g'){const g=Math.round(w[2]*(1+S.lvl*.15));S.gold+=g;txt=g+' altın'}
+  else if(w[1]==='e')S.gems+=w[2];else if(w[1]==='hp'||w[1]==='rage')S.pot[w[1]]+=w[2];
+  else{const c=Object.values(IT).filter(i=>i.cur==='e'&&!S.owned.includes(i.id)&&i.lv<=S.lvl+3);if(c.length){const it=c[Math.floor(Math.random()*c.length)];S.owned.push(it.id);txt=it.n+' (efsanevi!)'}else{S.gems+=25;txt='25 elmas'}}
+  save();sfx(w[1]==='leg'?'lvl':'buy');header();toast('Kader Çarkı: '+txt);if(TAB==='tavern')tavernView()}
+async function rollDice(bet){tavCheck();if(rolling||S.tav.diceN>=10||bet>S.gold||!DICE_ON)return;rolling=true;S.gold-=bet;S.tav.diceN++;save();header();
+  document.querySelectorAll('[data-dice]').forEach(b=>b.disabled=true);const R=()=>1+Math.floor(Math.random()*6),me=[R(),R()],mar=[R(),R()];
+  for(let i=0;i<9;i++){const a=$('#dme'),c=$('#dmar');if(a)a.innerHTML=die(R())+die(R());if(c)c.innerHTML=die(R())+die(R());noise(.05,.2,'bandpass',1800);await wait(80)}
+  const a=$('#dme'),c=$('#dmar');if(a)a.innerHTML=die(me[0])+die(me[1]);if(c)c.innerHTML=die(mar[0])+die(mar[1]);
+  const s1=me[0]+me[1],s2=mar[0]+mar[1];let t;if(s1>s2){S.gold+=bet*2;t=`${s1} – ${s2} · Kazandın! +${bet} altın`;sfx('buy')}else if(s1===s2){S.gold+=bet;t=`${s1} – ${s2} · Berabere, bahis geri döndü`;sfx('block')}else{t=`${s1} – ${s2} · Marcus kazandı. −${bet} altın`;sfx('lose')}
+  rolling=false;save();header();const res=$('#dres');if(TAB==='tavern'){tavernView();const r2=$('#dres');if(r2)r2.textContent=t;const a2=$('#dme'),c2=$('#dmar');if(a2)a2.innerHTML=die(me[0])+die(me[1]);if(c2)c2.innerHTML=die(mar[0])+die(mar[1])}}
+setInterval(()=>{if(S&&S.tav&&S.tav.exp&&Date.now()>=S.tav.exp.end&&!S.tav.exp.told){S.tav.exp.told=1;sfx('crowd');toast(`${S.name} seferden döndü! Ödülü Taverna’da.`);if(TAB==='tavern'&&!B)tavernView();else nav()}},5000);
 
 /* ---------- arkadaşlar ---------- */
 let FR=[],frState='idle',FRERR='',PRES=null,INVU=null,PEND=null;const INV={},SEENINV=new Set();
@@ -891,6 +973,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(d.pot){const pt=POTS.find(x=>x[0]===d.pot);if(pt&&S.gold>=pt[3]){S.gold-=pt[3];S.pot[pt[0]]++;sfx('potion');save();render()}return}
   if(d.fight){const k=d.fight[0],i=+d.fight.slice(1);if(k==='t')startBattle(tourBot(i),'t',i);else if(k==='f'){if(FR[i])startBattle(FR[i],'f',i)}else if(OPP[i])startBattle(OPP[i],'a',i);return}
   if(d.duel){invite(+d.duel);return}
+  if(d.dice){rollDice(+d.dice);return}
   if(d.unfriend){const f=FR[+d.unfriend];if(f){S.friends=(S.friends||[]).filter(x=>x!==f.id);FR=FR.filter(x=>x!==f);save();drawFriends();toast(f.name+' arkadaş listenden çıkarıldı.')}return}
   const go=d.go;if(!go)return;const id=d.id;
   if(go==='done'){const nm=$('#nm').value.trim().replace(/\s+/g,' ');if(nm.length<2){toast('Gladyatörüne en az 2 harfli bir isim ver.');$('#nm').focus();return}
@@ -910,6 +993,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='offline'){offline();return}
   if(go==='retry'){location.reload();return}
   if(go==='flee'){if(B&&!B.over){B.p.hp=0;finish(false)}}
+  if(go==='expgo'){expGo(+id);return}
+  if(go==='expskip'){expSkip();return}
+  if(go==='expclaim'){expClaim();return}
+  if(go==='spin'){spin();return}
   if(go==='fcopy'){navigator.clipboard&&navigator.clipboard.writeText(myCode()).then(()=>toast('Kodun kopyalandı: '+myCode()),()=>toast('Kodun: '+myCode()));return}
   if(go==='fshare'){navigator.share({title:'Arena Efsanesi',text:`Arena Efsanesi'nde beni arkadaş ekle! Kodum: ${myCode()}`,url:location.href.split('#')[0]}).catch(()=>{});return}
   if(go==='frefresh'){frState='idle';friendsView();return}
