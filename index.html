@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Arena Efsanesi</title>
+<meta name="description" content="Kendi gladyatörünü yarat, giydir ve arenada arkadaşlarınla dövüş.">
+<meta name="theme-color" content="#170d0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arena">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kum, ter ve altın — bir gladyatör okulunun gece kayıt defteri, coşkulu ama net.
+   IDEA: kolezyumun tunç levhası; her ekran arenanın bir kapısı.
+   PICTURE: katmanlı kağıt bebek gladyatör, kemerli kum arenada nefes alır.
+   COLOUR and TYPE: koyu kızıl-kahve zemin, kum, altın vurgu, kan kırmızısı; Cinzel başlıklar + Alegreya Sans.
+   LAYOUT: telefon sütunu; üstte durum şeridi, ortada sahne, altta beş kapılı sekme çubuğu. */
+:root{color-scheme:dark;--bg:#170d0a;--p1:#24140f;--p2:#321c14;--ln:#4d2f22;--sand:#e8c68a;--gold:#f2b33d;--blood:#c2321f;--ink:#f6ead6;--mut:#b49c84;--gem:#3fd0c0;--ok:#7fcf6a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;background:#0d0705;color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.cz{font-family:Cinzel,Georgia,serif;letter-spacing:.02em;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.coin,.gem{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+.coin{border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe08a,#d9961c 60%,#8a5a0c);box-shadow:inset 0 0 0 1.5px #8a5a0c}
+.gem{background:linear-gradient(135deg,#b9fff6,#3fd0c0 50%,#11766c);transform:rotate(45deg) scale(.82);border-radius:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:relative;max-width:520px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0,#3a1f15 0,var(--bg) 60%);box-shadow:0 0 60px #000}
+#top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#2a160f,#1d100b);border-bottom:1px solid var(--ln)}
+#top .who{flex:1}
+#top .nm{font-family:Cinzel,serif;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xp{height:6px;background:#0f0806;border-radius:4px;overflow:hidden;margin-top:4px;border:1px solid #3a2318}
+.xp i{display:block;height:100%;background:linear-gradient(90deg,#c98a1c,var(--gold))}
+.lv{font-size:13px;color:var(--mut)}
+.cur{display:flex;flex-direction:column;align-items:flex-end;font-weight:800;font-size:15px;white-space:nowrap}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 14px 24px;-webkit-overflow-scrolling:touch}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:#140a07;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+nav button{min-height:58px;font-family:Cinzel,serif;font-weight:600;font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+nav button.on{color:var(--gold);background:linear-gradient(#2a160f,#140a07)}
+.panel{background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:12px;font-weight:800;background:linear-gradient(#f5c25a,#c98a1c);color:#2a1408;box-shadow:inset 0 -3px 0 #8a5a0c,0 2px 0 #000}
+.btn.red{background:linear-gradient(#e0533b,#9b2414);color:#fff3e6;box-shadow:inset 0 -3px 0 #5e140a,0 2px 0 #000}
+.btn.dim{background:var(--p2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ln)}
+.btn:disabled{filter:grayscale(1) brightness(.6);cursor:not-allowed}
+.btn.full{width:100%}
+.muted{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;align-items:center}
+.toast{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);background:#2a160f;border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-weight:700;z-index:50;animation:tin .3s;max-width:90vw;text-align:center}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-10px)}}
+.br{transform-origin:80px 186px;animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.012,1.022) translateY(-.5px)}}
+.aura{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+</style>
+<div id="app">
+  <header id="top" hidden></header>
+  <main id="main"><p class="muted" style="text-align:center;margin-top:40vh">Arena kapıları açılıyor…</p></main>
+  <nav id="nav" hidden></nav>
+</div>
+
+<style>
+/* karakter yaratma */
+.stage{position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(#5b2e1b,#2a140c 70%);border:1px solid var(--ln)}
+.stage .dl{display:block;width:100%;height:100%}
+.opt{margin:12px 0}
+.opt h3{font-size:13px;color:var(--sand);margin-bottom:7px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{min-height:40px;padding:0 13px;border-radius:20px;background:var(--p2);border:1px solid var(--ln);font-weight:700;font-size:14px}
+.chip.on{border-color:var(--gold);color:var(--gold);background:#3a2112}
+.sw{width:38px;height:38px;border-radius:50%;border:2px solid #0006;box-shadow:0 0 0 2px transparent}
+.sw.on{box-shadow:0 0 0 2px var(--gold)}
+.inp{-webkit-user-select:text;user-select:text;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--ln);background:#120906;color:var(--ink);font:700 17px "Alegreya Sans",sans-serif;padding:0 14px}
+/* karakter ekranı */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.hero .stage{width:100%;aspect-ratio:160/215}
+.stl{display:grid;gap:7px;align-content:start}
+.st{display:flex;justify-content:space-between;align-items:center;background:var(--p2);border-radius:9px;padding:7px 10px;font-weight:700}
+.st span{color:var(--mut);font-weight:500;font-size:14px}
+.sp{font-size:13px;color:var(--gem);padding:4px 2px}
+.attr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.at{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--p2);border-radius:10px;padding:6px 6px 6px 10px}
+.at b{font-size:15px}.at small{display:block;color:var(--mut);font-size:12.5px}
+.plus{width:40px;height:40px;border-radius:10px;background:linear-gradient(#f5c25a,#c98a1c);color:#2a1408;font-weight:900;font-size:22px}
+.plus:disabled{opacity:.25}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:9px}
+.card{position:relative;background:var(--p2);border:1.5px solid var(--ln);border-radius:12px;padding:6px 6px 8px;text-align:center;font-size:13px;line-height:1.2}
+.card .th{aspect-ratio:1;border-radius:8px;background:radial-gradient(circle at 50% 40%,#4a2617,#1c0f0a);overflow:hidden;margin-bottom:5px}
+.card .th svg{width:100%;height:100%}
+.card b{display:block;font-size:13.5px;margin-bottom:3px}
+.card .pr{font-weight:800;font-size:13.5px;white-space:nowrap}
+.card.eq{box-shadow:0 0 0 2px var(--gold) inset}
+.tag{position:absolute;top:6px;left:6px;font-size:11px;font-weight:800;background:#000a;border-radius:6px;padding:2px 6px}
+.lock{opacity:.5}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin:0 -14px 8px;padding-inline:14px;scrollbar-width:none}
+.tabs .chip{flex:none}
+.auth{max-width:380px;margin:0 auto;padding-top:min(6vh,48px)}
+.auth .inp{margin-bottom:10px}
+.lnk{color:var(--sand);text-decoration:underline;font-weight:700;min-height:44px;padding:0 6px}
+.err{color:#ff8a6a;font-weight:700;min-height:22px;margin:2px 0 8px;font-size:14.5px}
+</style>
+
+<style>
+/* turnuva & arena */
+.ladder{display:grid;gap:9px}
+.rung{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:8px 10px 8px 6px}
+.rung .pt{width:64px;height:74px;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#4a2617,#1a0d08)}
+.rung .pt svg{width:100%;height:100%}
+.rung h3{font-size:15px}
+.rung .muted{font-size:13px}
+.rung.done{opacity:.72}
+.rung.next{border-color:var(--gold);box-shadow:0 0 18px #f2b33d33}
+.rung.lockd{filter:grayscale(.8) brightness(.55)}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:6px;background:#000;color:var(--sand);margin-left:4px;vertical-align:1px}
+.league{display:flex;align-items:center;gap:14px}
+.lgs{display:flex;gap:2px;margin-top:12px}.lgs div{flex:1 1 0;text-align:center}.lgs small{display:block;font-size:9.5px;color:var(--mut);white-space:nowrap}.lgs .off{opacity:.35}.lgs .on small{color:var(--gold);font-weight:800}.lgs .crest{display:block;margin:0 auto}
+.crest{width:64px;height:64px;flex:none}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--ln);text-align:left}
+th{color:var(--mut);font-weight:500;font-size:13px}
+td.n{text-align:right;font-weight:800;white-space:nowrap}
+tr.me td{color:var(--gold)}
+</style>
+
+<style>
+/* savaş */
+#battle{position:fixed;inset:0;z-index:30;background:#0d0705;display:none}
+#battle.on{display:block}
+#bw{max-width:520px;height:100%;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.arena{position:relative;flex:1;min-height:300px;overflow:hidden}
+.arena>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:start;z-index:3}
+.hb .n{font-family:Cinzel,serif;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.hb.r{text-align:right}
+.bar{height:13px;border-radius:7px;background:#0009;border:1px solid #000;overflow:hidden;margin-top:3px;position:relative}
+.bar i{display:block;height:100%;transition:width .45s}
+.bar.hp i{background:linear-gradient(#ef6b4f,#a51e10)}
+.bar.en i{background:linear-gradient(#6fe7da,#169688)}
+.bar.en{height:8px}
+.hb.r .bar i{margin-left:auto}
+.bar b{position:absolute;inset:0;font-size:10.5px;line-height:12px;text-align:center;color:#fff;text-shadow:0 1px 1px #000}
+.fx{font-size:12px;color:var(--sand);min-height:16px;margin-top:2px}
+.vs{font-family:Cinzel,serif;font-weight:800;color:var(--gold);font-size:18px;padding-top:6px;text-shadow:0 2px 4px #000}
+.ftr{position:absolute;bottom:4%;width:46%;max-width:240px;aspect-ratio:160/215;z-index:2}
+.ftr.p{left:2%}.ftr.e{right:2%}
+.ftr .flip{width:100%;height:100%}
+.ftr.e .flip{transform:scaleX(-1)}
+.ftr svg{width:100%;height:100%;overflow:visible}
+.lungeR{animation:lungeR .55s ease}.lungeL{animation:lungeL .55s ease}
+@keyframes lungeR{40%{transform:translateX(62%)}}
+@keyframes lungeL{40%{transform:translateX(-62%)}}
+.hurt{animation:hurt .45s ease}
+@keyframes hurt{20%{transform:translateX(-7px);filter:drop-shadow(0 0 10px #f22) brightness(1.4)}50%{transform:translateX(7px);filter:drop-shadow(0 0 10px #f22)}80%{transform:translateX(-3px)}}
+.guard{position:absolute;inset:18% 10% 10%;border-radius:50%;border:3px solid #6fe7da;box-shadow:0 0 18px #6fe7da,inset 0 0 18px #6fe7da55;opacity:.8;pointer-events:none}
+.flt{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-family:Cinzel,serif;font-weight:800;font-size:26px;text-shadow:0 2px 0 #000,0 0 8px #000;pointer-events:none;animation:flt 1.1s ease-out forwards;white-space:nowrap;z-index:5}
+@keyframes flt{to{transform:translate(-50%,-60px);opacity:0}}
+.log{background:#140a07;border-top:1px solid var(--ln);padding:9px 14px;min-height:46px;font-size:14.5px;color:var(--sand);text-align:center}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px 12px 12px;background:#140a07}
+.act{min-height:62px;border-radius:13px;background:var(--p2);border:1px solid var(--ln);text-align:left;padding:7px 11px;line-height:1.15;box-shadow:inset 0 -3px 0 #0006}
+.act b{display:block;font-family:Cinzel,serif;font-size:14.5px}
+.act small{color:var(--mut);font-size:12.5px}
+.act.q b{color:#ffd27a}.act.h b{color:#ff8a6a}.act.b b{color:#8fe9df}.act.s b{color:#e3b6ff}
+.act:disabled{opacity:.4}
+.flee{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:4;font-size:12.5px;color:var(--mut);padding:8px 12px;background:#0007;border-radius:20px}
+/* modal */
+#modal{position:fixed;inset:0;z-index:40;background:#000b;display:none;align-items:flex-end;justify-content:center}
+#modal.on{display:flex}
+#mbox{width:100%;max-width:520px;max-height:92%;overflow:auto;background:var(--p1);border:1px solid var(--ln);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.cmp{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:10px 0}
+.cmp div{background:var(--p2);border-radius:8px;padding:6px 9px;font-size:14px;display:flex;justify-content:space-between}
+.up{color:var(--ok);font-weight:800}.dn{color:#ff7a62;font-weight:800}
+.big{font-family:Cinzel,serif;font-weight:800;font-size:34px;text-align:center;margin:6px 0}
+.btabs{display:flex;gap:6px;padding:8px 12px 0;background:#140a07}
+.btabs button{flex:1;min-height:40px;border-radius:10px;background:var(--p2);font-family:Cinzel,serif;font-weight:600;font-size:13.5px;color:var(--mut)}
+.btabs button.on{color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.snd{width:42px;height:42px;border-radius:11px;background:var(--p2);display:grid;place-items:center;flex:none}
+.snd svg{width:21px;height:21px;fill:none;stroke:var(--sand);stroke-width:2;stroke-linecap:round}
+.qst{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}
+.qst:last-child{border:0}
+.qbar{height:6px;border-radius:4px;background:#0f0806;overflow:hidden}.qbar i{display:block;height:100%;background:var(--gem)}
+.qbtn{min-height:38px;padding:0 12px;font-size:14px}
+.pot svg{width:70%;height:70%;margin:15%}
+</style>
+<div id="battle"><div id="bw"></div></div>
+<div id="modal"><div id="mbox"></div></div>
+
+<script src="config.js"></script>
+<script type="module" src="net.js"></script>
+<script>
+{
+/* ---------- veri ---------- */
+const SKIN=['#f4d5b8','#e2b08a','#c98d62','#a06a45','#70462c','#4b2d1d'];
+const HAIRC=['#1b1210','#4a2a17','#8a5a2b','#d9a54a','#b23a1e','#e8e2d6','#2e4a7b'];
+const HAIRS=[['kisa','Kısa'],['uzun','Uzun'],['mohikan','Mohikan'],['atkuyrugu','At kuyruğu'],['orgu','Örgü'],['kel','Kel']];
+const BEARDS=[['yok','Yok'],['kirli','Kirli sakal'],['gur','Gür sakal'],['keci','Keçi sakal']];
+const PAINTS=[['yok','Yok'],['kizil','Kızıl çizgi'],['mavi','Mavi bant'],['kara','Kara göz']];
+const TOPS=[['tunik','Tunik'],['yelek','Yelek'],['gomlek','Gömlek']];
+const BOTS=[['pantolon','Pantolon'],['etek','Etek']];
+const CLOTH=['#e9dcc0','#8c2a1e','#3b5a7a','#5d6b3a','#6b4a2e','#2b2724'];
+const SLOTS=['head','body','legs','cape','weapon','shield','neck','wings','aura'];
+const SLOTN={head:'Kask',body:'Zırh',legs:'Alt',cape:'Pelerin',weapon:'Silah',shield:'Kalkan',pot:'İksir',neck:'Takı',wings:'Kanat',aura:'Aura'};
+const RC=['#b49c84','#4aa3ff','#c77dff','#f2b33d'],RN=['Sıradan','Nadir','Destansı','Efsanevi'];
+const SP={poison:['Zehirli Darbe','3 tur zehir verir'],stun:['Sersemletme','Rakip bir tur bekler'],fire:['Alev Patlaması','Kesin isabet, 2× hasar, bloğu deler'],leech:['Can Çalma','Hasarın %60’ı kadar iyileşir'],heal:['Kutsal Işık','%30 iyileşir ve bloklar'],shout:['Savaş Narası','2 tur boyunca +%40 saldırı'],net:['Ağ Fırlat','Rakibi sersemletir ve 3 tur yavaşlatır'],freeze:['Buz Kırıcı','Kesin 1.4× hasar, rakibin enerjisini sıfırlar'],thunder:['Şimşek Yağmuru','3 kesin vuruş, her biri 0.7×']};
+const PVN={rebirth:['Küllerinden Doğuş','Savaşta bir kez %35 canla geri döner'],thorns:['Dikenli Kalkan','Blokta aldığın hasarın %40’ını yansıtır']};
+const IT={};
+[
+['deribas','head','Deri Başlık','cap','#7a4a2a','#4a2a17',60,'g',1,0,{def:2}],
+['galea','head','Tunç Miğfer','galea','#b8863b','#b3231b',220,'g',3,1,{def:5,hp:10}],
+['kurtmig','head','Kuzey Miğferi','horn','#8d9096','#efe6d2',520,'g',5,1,{def:7,atk:2}],
+['kukuleta','head','Suikastçı Kukuletası','hood','#2a2433','#111',900,'g',7,2,{def:5,crit:5,agi:4}],
+['ejdermig','head','Ejderha Miğferi','dragon','#2f6b4f','#d4a72c',60,'e',6,3,{def:12,hp:30}],
+['tac','head','Kraliyet Tacı','crown','#e8b93f','#c1272d',40,'e',1,3,{hp:10,crit:3}],
+['derizirh','body','Deri Zırh','leather','#7a4a2a','#3d2414',120,'g',1,0,{def:4}],
+['zincir','body','Zincir Zırh','chain','#9aa0a8','#5c6168',350,'g',3,1,{def:8}],
+['lejyon','body','Lejyoner Zırhı','plate','#b9bcc2','#8a1c1c',820,'g',6,2,{def:14,hp:10}],
+['ejderpul','body','Ejderha Pulu Zırh','scale','#2f6b4f','#d4a72c',80,'e',5,3,{def:18,hp:40}],
+['golgecup','body','Gölge Cüppesi','robe','#29233a','#8f7bd6',650,'g',5,2,{def:6,agi:8,crit:6}],
+['kralzirh','body','Kraliyet Zırhı','royal','#efe9dc','#d4a72c',120,'e',8,3,{def:20,hp:50,atk:4}],
+['deripant','legs','Deri Pantolon','pants','#5a3a22','#3a2414',60,'g',1,0,{def:2}],
+['pteruges','legs','Gladyatör Eteği','pteruges','#8a5a2b','#d4a72c',150,'g',2,1,{def:3,agi:3}],
+['dizlik','legs','Tunç Dizlik','greaves','#b8863b','#3b2a20',400,'g',4,1,{def:6}],
+['kraletek','legs','Kraliyet Eteği','royalskirt','#8c1c1c','#d4a72c',50,'e',3,3,{def:8,hp:20}],
+['yunpel','cape','Yün Pelerin','cape','#6b4a2e','#a77b4f',100,'g',2,0,{def:1,hp:10}],
+['kizilpel','cape','Kızıl Pelerin','cape','#9b1c1c','#d4a72c',450,'g',4,1,{hp:20,atk:2}],
+['golgepel','cape','Gölge Pelerini','cape','#1a1622','#6a5aa8',70,'e',5,3,{agi:10,crit:8}],
+['imppel','cape','İmparator Pelerini','cape','#5a1230','#e2b23c',110,'e',8,3,{hp:40,def:6}],
+['tahta','weapon','Tahta Kılıç','sword','#a77b4f','#6b4423',0,'g',1,0,{atk:3}],
+['gladius','weapon','Gladius','sword','#dfe2e6','#8a6a3a',150,'g',1,0,{atk:7}],
+['balta','weapon','Savaş Baltası','axe','#c9ccd1','#6b4423',380,'g',3,1,{atk:12,crit:3}],
+['mizrak','weapon','Tunç Mızrak','spear','#d9b04f','#a51e1e',550,'g',4,1,{atk:11,agi:5},'stun'],
+['hancer','weapon','Zehirli Hançer','dagger','#9be36b','#2a3a1a',700,'g',5,2,{atk:10,crit:10},'poison'],
+['gurz','weapon','Demir Gürz','mace','#7d828a','#4a2a17',900,'g',6,2,{atk:17},'stun'],
+['alevkilic','weapon','Alev Kılıcı','glow','#ff7a1a','#ffe2a8',90,'e',5,3,{atk:20},'fire'],
+['kanemici','weapon','Kan Emici','great','#a3101f','#2a0a0e',130,'e',7,3,{atk:26,crit:5},'leech'],
+['bakiryuz','neck','Bakır Yüzük','ring','#d0833d','#d0833d',200,'g',1,0,{crit:4}],
+['kurtkolye','neck','Kurt Dişi Kolye','neck','#efe6d2','#5a3a22',300,'g',2,1,{atk:3,agi:3}],
+['vampyuz','neck','Vampir Yüzüğü','ring','#e0283a','#e0283a',60,'e',4,3,{crit:6},'leech'],
+['muska','neck','Kutsal Muska','neck','#7fe3ff','#e2b23c',75,'e',5,3,{hp:30},'heal'],
+['melek','wings','Melek Kanatları','feather','#f4efe4','#cbbd9f',150,'e',6,3,{agi:8,hp:20}],
+['iblis','wings','İblis Kanatları','demon','#3a0f14','#a3202c',150,'e',6,3,{atk:8,crit:5}],
+['altinaura','aura','Altın Aura','aura','#ffcf4a','',100,'e',1,3,{crit:3}],
+['kizilaura','aura','Kızıl Öfke','aura','#ff3b2f','',140,'e',5,3,{atk:6}],
+['buzaura','aura','Buz Kalkanı','aura','#7fd3ff','',140,'e',5,3,{def:6}],
+['sparta','head','Sparta Miğferi','galea','#c9a34a','#1d1a18',1300,'g',7,2,{def:9,hp:15}],
+['defne','head','Defne Tacı','laurel','#6fae3a','#e2b23c',35,'e',1,3,{crit:2,agi:2}],
+['buzmig','head','Buz Devi Miğferi','horn','#cfe8f5','#7fd3ff',90,'e',9,3,{def:15,hp:30}],
+['kosum','body','Gladyatör Koşumu','harness','#6b4423','#c9a34a',200,'g',2,1,{def:5,agi:3}],
+['tuncgogus','body','Tunç Göğüslük','plate','#c9973a','#5a1230',1500,'g',9,2,{def:18,hp:20}],
+['buzcup','body','Buz Büyücüsü Cüppesi','robe','#bfe3f2','#3b7fa6',1200,'g',8,2,{def:9,agi:10,crit:8}],
+['cehennem','body','Cehennem Zırhı','scale','#2a0c0c','#ff4a1c',160,'e',10,3,{def:24,atk:6,hp:40}],
+['zincirpant','legs','Zincir Pantolon','pants','#8d9096','#5c6168',700,'g',6,1,{def:8,agi:2}],
+['tuncetek','legs','Tunç Pullu Etek','pteruges','#b8863b','#6b1a1a',900,'g',7,2,{def:7,agi:6}],
+['cehetek','legs','Cehennem Eteği','royalskirt','#1d0b0b','#ff4a1c',90,'e',9,3,{def:12,hp:30}],
+['gecepel','cape','Gece Pelerini','cape','#1b2440','#c9d3e6',900,'g',6,2,{agi:5,def:3}],
+['aslanpel','cape','Aslan Postu','cape','#b07a35','#6b4423',1400,'g',8,2,{atk:5,hp:30}],
+['zipkin','weapon','Retiarius Zıpkını','trident','#c9ccd1','#6b4423',1100,'g',7,2,{atk:19,agi:6},'net'],
+['ciftbalta','weapon','Çift Ağızlı Balta','axe2','#dfe2e6','#4a2a17',1600,'g',9,2,{atk:24,crit:6}],
+['buzkilic','weapon','Buz Kılıcı','glow','#7fd3ff','#e8fbff',140,'e',8,3,{atk:28},'freeze'],
+['simsek','weapon','Şimşek Mızrağı','spear','#ffe34a','#3b5a9a',170,'e',10,3,{atk:32,agi:8},'thunder'],
+['tahtakalkan','shield','Tahta Kalkan','round','#8a5a2b','#4a2a17',90,'g',1,0,{def:3}],
+['scutum','shield','Lejyon Scutumu','scutum','#9b1c1c','#d4a72c',450,'g',3,1,{def:7,hp:10}],
+['tunckalkan','shield','Tunç Yuvarlak Kalkan','round','#c9973a','#7a5a1a',800,'g',5,2,{def:10,agi:2}],
+['ejderkalkan','shield','Ejderha Kalkanı','kite','#2f6b4f','#d4a72c',100,'e',7,3,{def:16,hp:20},null,'thorns'],
+['aslandis','neck','Aslan Pençesi','neck','#e8d9b0','#6b4423',900,'g',6,1,{atk:6,crit:4}],
+['zumrut','neck','Zümrüt Yüzük','ring','#2fd17a','#2fd17a',1200,'g',7,2,{agi:6,hp:20}],
+['ankatuy','neck','Anka Tüyü','neck','#ff8a2a','#e2b23c',110,'e',8,3,{hp:40},null,'rebirth'],
+['ejderkanat','wings','Ejderha Kanatları','demon','#2f6b4f','#d4a72c',220,'e',10,3,{atk:10,def:8}],
+['ankakanat','wings','Anka Kanatları','feather','#ff9a3d','#c1272d',200,'e',9,3,{hp:40,crit:5}],
+['zehiraura','aura','Zehir Sisi','aura','#7fe36b','',140,'e',6,3,{agi:6}],
+['golgeaura','aura','Gölge Perdesi','aura','#7b5cff','',160,'e',8,3,{crit:6}],
+].forEach(([id,slot,n,st,c1,c2,p,cur,lv,r,s,sp,pv])=>IT[id]={id,slot,n,st,c1,c2,p,cur,lv,r,s,sp,pv});
+const POTS=[['hp','Can İksiri','Savaşta %40 can yeniler',90,'#e0453a'],['rage','Öfke İksiri','Savaşta +50 enerji verir',120,'#3fd0c0']];
+const QUESTS=[['w','3 savaş kazan',3,'g',150],['a','Arenada 2 zafer kazan',2,'e',4],['c','5 kritik vuruş yap',5,'e',2],['s','4 özel yetenek kullan',4,'g',120]];
+const STN={atk:'Saldırı',def:'Savunma',hp:'Can',agi:'Çeviklik',crit:'Kritik'};
+const TOUR=[
+['Köylü Çaylak','Acemi',1,{weapon:'tahta'},{g:'e',skin:1,hc:2,hs:'kisa',beard:'yok',top:'tunik',topc:0,bot:'pantolon',botc:4}],
+['Liman Kabadayısı','Sokak dövüşçüsü',2,{weapon:'gladius',legs:'deripant'},{g:'e',skin:3,hc:0,hs:'kel',beard:'gur',top:'yelek',topc:5,bot:'pantolon',botc:4}],
+['Kum Akrebi','Çöl gladyatörü',3,{weapon:'gladius',head:'deribas',body:'derizirh'},{g:'k',skin:4,hc:0,hs:'orgu',beard:'yok',top:'tunik',topc:1,bot:'etek',botc:4}],
+['Demir Kalkan','Lejyon gazisi',4,{weapon:'balta',head:'galea',body:'zincir',legs:'pteruges'},{g:'e',skin:2,hc:1,hs:'kisa',beard:'kirli',top:'tunik',topc:2,bot:'pantolon',botc:5}],
+['Şehir Şampiyonu','Halkın sevgilisi',5,{weapon:'mizrak',head:'galea',body:'zincir',legs:'dizlik',cape:'kizilpel',neck:'kurtkolye'},{g:'e',skin:1,hc:3,hs:'uzun',beard:'gur',top:'tunik',topc:1,bot:'pantolon',botc:4}],
+['Kızıl Mızrak','Amazon savaşçı',6,{weapon:'mizrak',head:'kurtmig',body:'lejyon',legs:'pteruges',cape:'kizilpel',aura:'kizilaura'},{g:'k',skin:2,hc:4,hs:'atkuyrugu',beard:'yok',top:'tunik',topc:1,bot:'etek',botc:1}],
+['Gölge Suikastçısı','Kimse yüzünü görmedi',8,{weapon:'hancer',head:'kukuleta',body:'golgecup',cape:'golgepel',neck:'vampyuz'},{g:'e',skin:0,hc:0,hs:'kisa',beard:'yok',top:'gomlek',topc:5,bot:'pantolon',botc:5}],
+['Çöl Aslanı','Güneyin kralı',10,{weapon:'gurz',head:'galea',body:'lejyon',legs:'kraletek',cape:'imppel',neck:'kurtkolye'},{g:'e',skin:4,hc:3,hs:'uzun',beard:'gur',top:'tunik',topc:0,bot:'pantolon',botc:4}],
+['Titan Varro','Yenilmez dev',12,{weapon:'kanemici',head:'ejdermig',body:'ejderpul',legs:'dizlik',cape:'kizilpel',wings:'iblis'},{g:'e',skin:3,hc:0,hs:'kel',beard:'gur',top:'tunik',topc:5,bot:'pantolon',botc:5}],
+['İmparatorun Kılıcı','Son efsane',15,{weapon:'alevkilic',head:'tac',body:'kralzirh',legs:'kraletek',cape:'imppel',wings:'melek',aura:'altinaura',neck:'muska'},{g:'k',skin:1,hc:5,hs:'uzun',beard:'yok',top:'tunik',topc:0,bot:'etek',botc:0}],
+['Ağcı Nero','Retiarius ustası',17,{weapon:'zipkin',head:'defne',body:'kosum',legs:'tuncetek',shield:'tunckalkan',neck:'aslandis'},{g:'e',skin:2,hc:0,hs:'mohikan',beard:'keci',top:'tunik',topc:2,bot:'pantolon',botc:5,paint:'mavi'}],
+['Buz Devi Ymir','Kuzeyin kabusu',19,{weapon:'buzkilic',head:'buzmig',body:'buzcup',cape:'gecepel',aura:'buzaura',shield:'tunckalkan'},{g:'e',skin:0,hc:5,hs:'uzun',beard:'gur',top:'tunik',topc:2,bot:'pantolon',botc:2}],
+['Anka Rahibesi','Küllerden gelen',21,{weapon:'alevkilic',head:'defne',body:'kralzirh',legs:'kraletek',wings:'ankakanat',neck:'ankatuy',aura:'kizilaura'},{g:'k',skin:3,hc:4,hs:'orgu',beard:'yok',top:'tunik',topc:1,bot:'etek',botc:1,paint:'kizil'}],
+['Cehennem Bekçisi','Kapının muhafızı',24,{weapon:'ciftbalta',head:'ejdermig',body:'cehennem',legs:'cehetek',wings:'iblis',shield:'ejderkalkan',aura:'kizilaura'},{g:'e',skin:5,hc:0,hs:'kel',beard:'gur',top:'tunik',topc:5,bot:'pantolon',botc:5,paint:'kara'}],
+['Arena Tanrısı','Ölümsüz şampiyon',28,{weapon:'simsek',head:'tac',body:'cehennem',legs:'kraletek',cape:'imppel',wings:'ejderkanat',neck:'ankatuy',shield:'ejderkalkan',aura:'altinaura'},{g:'e',skin:1,hc:3,hs:'uzun',beard:'kirli',top:'tunik',topc:0,bot:'pantolon',botc:4,paint:'kizil'}],
+];
+const BOTNAMES=['Gezgin Taurus','Kara Brutus','Demir Livia','Sessiz Kassius','Kızıl Aurelia','Dev Magnus','Çevik Nyx','Kurt Draven','Tunç Selene','Kör Tiberius','Yaban Kira','Kum Fırtınası'];
+
+/* ---------- yardımcılar ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+'-H'+(1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7))};
+const need=l=>60+l*55;
+const money=(p,c)=>`<span class="${c==='e'?'gem':'coin'}"></span>${p}`;
+let toastT;function toast(m){document.querySelectorAll('.toast').forEach(e=>e.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2400)}
+
+/* ---------- kağıt bebek çizimi ---------- */
+let UID=0;
+function doll(L,eq,o={}){
+  const u=++UID,g=s=>eq&&eq[s]&&IT[eq[s]]?IT[eq[s]]:null;
+  const sk=SKIN[L.skin]||SKIN[1],hc=HAIRC[L.hc]||HAIRC[0],fem=L.g==='k';
+  const H=g('head'),Bd=g('body'),Lg=g('legs'),C=g('cape'),W=g('weapon'),N=g('neck'),Wg=g('wings'),A=g('aura'),Sh=g('shield');
+  const T=fem?'M63 63 Q80 58 97 63 Q91 88 96 113 L64 113 Q69 88 63 63Z':'M58 63 Q80 57 102 63 L98 113 L62 113 Z';
+  const ln=(x1,y1,x2,y2,c,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const pd=(c,s,rx=10)=>`<ellipse cx="59" cy="67" rx="${rx}" ry="7" fill="${c}" stroke="${s}" stroke-width="1.5"/><ellipse cx="101" cy="67" rx="${rx}" ry="7" fill="${c}" stroke="${s}" stroke-width="1.5"/>`;
+  const sleeves=(c,long)=>long?ln(61,68,53,104,c,14)+ln(99,68,107,98,c,14):ln(61,68,58,82,c,14)+ln(99,68,102,82,c,14);
+  const hideHair=H&&(H.st==='hood'||H.st==='dragon');
+  let s='';
+  // arka katmanlar
+  if(A)s+=`<defs><radialGradient id="a${u}"><stop offset="0" stop-color="${A.c1}" stop-opacity=".8"/><stop offset=".55" stop-color="${A.c1}" stop-opacity=".28"/><stop offset="1" stop-color="${A.c1}" stop-opacity="0"/></radialGradient></defs><ellipse class="aura" cx="80" cy="112" rx="80" ry="112" fill="url(#a${u})"/>`;
+  s+=`<ellipse cx="80" cy="188" rx="38" ry="6" fill="#000" opacity=".35"/>`;
+  if(Wg){const p=Wg.st==='feather'?'M72 72 Q40 26 4 42 Q20 54 10 64 Q28 70 18 82 Q38 86 30 100 Q52 98 70 92Z':'M72 72 Q50 26 6 26 L22 48 L4 58 L26 68 L10 82 L34 82 L28 102 Q52 92 70 92Z';
+    const det=Wg.st==='feather'?`<path d="M68 78 Q40 60 14 60 M66 84 Q40 76 22 82 M64 90 Q48 88 32 98" stroke="${Wg.c2}" stroke-width="1.5" fill="none"/>`:`<path d="M70 74 L22 48 M70 80 L26 68 M68 88 L34 82" stroke="${Wg.c2}" stroke-width="1.6" fill="none"/>`;
+    const w=`<path d="${p}" fill="${Wg.c1}" stroke="${Wg.c2}" stroke-width="1.2"/>${det}`;s+=`<g>${w}</g><g transform="translate(160 0) scale(-1 1)">${w}</g>`}
+  if(C)s+=`<path d="M60 62 L100 62 L116 184 Q80 194 44 184 Z" fill="${C.c1}"/><path d="M60 62 L100 62 L108 120 Q80 126 52 120Z" fill="#000" opacity=".18"/>`;
+  if(!hideHair){if(L.hs==='uzun')s+=`<path d="M60 40 Q58 20 80 20 Q102 20 100 40 L105 82 Q93 86 89 72 L71 72 Q67 86 55 82Z" fill="${hc}"/>`;
+    if(L.hs==='atkuyrugu')s+=`<path d="M95 30 Q120 34 114 70 Q108 54 97 44Z" fill="${hc}"/>`;}
+  if(H&&H.st==='hood')s+=`<path d="M57 48 Q57 15 80 15 Q103 15 103 48 L108 68 L52 68Z" fill="${H.c1}"/>`;
+  // gövde
+  let b='';
+  b+=ln(70,112,68,180,sk,13)+ln(90,112,92,180,sk,13);
+  b+=`<ellipse cx="66" cy="183" rx="9" ry="4.5" fill="#5a3a22"/><ellipse cx="94" cy="183" rx="9" ry="4.5" fill="#5a3a22"/>`+ln(64,170,72,176,'#5a3a22',2)+ln(96,170,88,176,'#5a3a22',2);
+  const bot=Lg?Lg.st:L.bot,bc=Lg?Lg.c1:CLOTH[L.botc]||CLOTH[4];
+  if(bot==='pantolon'||bot==='pants')b+=`<path d="M63 106 L97 106 L96 122 L64 122Z" fill="${bc}"/>`+ln(70,114,68,170,bc,15)+ln(90,114,92,170,bc,15)+(Lg?`<ellipse cx="69" cy="142" rx="6" ry="5" fill="${Lg.c2}"/><ellipse cx="91" cy="142" rx="6" ry="5" fill="${Lg.c2}"/>`:'');
+  else if(bot==='etek')b+=`<path d="M63 106 L97 106 L106 150 Q80 157 54 150Z" fill="${bc}"/><path d="M58 146 Q80 152 103 146" stroke="#0003" stroke-width="3" fill="none"/>`;
+  else if(bot==='pteruges'){b+=`<rect x="62" y="104" width="36" height="8" rx="2" fill="${Lg.c2}"/>`;for(let i=0;i<7;i++)b+=`<rect x="${61.5+i*5.4}" y="111" width="4.6" height="${i%2?30:34}" rx="1.5" fill="${Lg.c1}" stroke="#2a160d" stroke-width=".8"/>`}
+  else if(bot==='greaves')b+=`<path d="M63 106 L97 106 L99 128 L61 128Z" fill="${Lg.c2}"/>`+ln(69,146,68,176,Lg.c1,16)+ln(91,146,92,176,Lg.c1,16)+`<circle cx="69" cy="143" r="6" fill="${Lg.c1}" stroke="#6b4a1a"/><circle cx="91" cy="143" r="6" fill="${Lg.c1}" stroke="#6b4a1a"/>`;
+  else if(bot==='royalskirt')b+=`<path d="M63 106 L97 106 L108 156 Q80 164 52 156Z" fill="${Lg.c1}"/><path d="M53 151 Q80 159 107 151" stroke="${Lg.c2}" stroke-width="4" fill="none"/><path d="M80 108 L80 160" stroke="${Lg.c2}" stroke-width="5"/>`;
+  b+=`<path d="${T}" fill="${sk}"/>`+ln(61,68,52,110,sk,11)+ln(99,68,108,104,sk,11);
+  b+=`<rect x="74" y="54" width="12" height="11" fill="${sk}"/>`;
+  if(!Bd){const tc=CLOTH[L.topc]||CLOTH[0];
+    if(L.top==='tunik')b+=`<path d="${T}" fill="${tc}"/><path d="M62 108 L98 108 L102 127 L58 127Z" fill="${tc}"/>`+sleeves(tc,false);
+    else if(L.top==='yelek')b+=`<path d="${T}" fill="${tc}"/><path d="M74 61 L80 96 L86 61Z" fill="${sk}"/>`;
+    else b+=`<path d="${T}" fill="${tc}"/>`+sleeves(tc,true)+`<path d="M76 62 L80 70 L84 62" stroke="#0004" stroke-width="2" fill="none"/>`;
+    b+=`<rect x="62" y="106" width="36" height="5" fill="#3d2414"/>`;
+  }else{const c1=Bd.c1,c2=Bd.c2;
+    if(Bd.st==='leather')b+=`<path d="${T}" fill="${c1}"/><path d="M66 70 L66 108 M94 70 L94 108" stroke="${c2}" stroke-width="1.4" stroke-dasharray="3 2"/><rect x="62" y="104" width="36" height="7" fill="${c2}"/>`+pd(c1,c2,9);
+    else if(Bd.st==='chain')b+=`<defs><pattern id="c${u}" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="${c1}"/><circle cx="2.5" cy="2.5" r="1.7" fill="none" stroke="${c2}" stroke-width=".9"/></pattern></defs><path d="${T}" fill="url(#c${u})"/><path d="M62 108 L98 108 L100 124 L60 124Z" fill="url(#c${u})"/>`+sleeves(`url(#c${u})`,false)+`<rect x="62" y="104" width="36" height="6" fill="#5a3a22"/>`;
+    else if(Bd.st==='plate')b+=`<path d="${T}" fill="${c1}"/>`+[74,84,94,104].map(y=>`<path d="M60 ${y} Q80 ${y+4} 100 ${y}" stroke="#6d7177" stroke-width="1.6" fill="none"/>`).join('')+`<path d="M80 64 L80 112" stroke="${c2}" stroke-width="3"/>`+pd(c1,'#6d7177',12)+`<ellipse cx="58" cy="73" rx="10" ry="6" fill="${c1}" stroke="#6d7177" stroke-width="1.5"/><ellipse cx="102" cy="73" rx="10" ry="6" fill="${c1}" stroke="#6d7177" stroke-width="1.5"/>`;
+    else if(Bd.st==='scale')b+=`<defs><pattern id="s${u}" width="7" height="6" patternUnits="userSpaceOnUse"><rect width="7" height="6" fill="${c1}"/><path d="M0 0 Q3.5 7 7 0" fill="#1f4a36" stroke="${c2}" stroke-width=".7"/></pattern></defs><path d="${T}" fill="url(#s${u})"/><path d="M64 62 Q80 74 96 62 L94 67 Q80 78 66 67Z" fill="${c2}"/><rect x="62" y="104" width="36" height="7" fill="${c2}"/>`+pd(c1,c2,12)+`<path d="M50 64 L46 56 L55 61 M110 64 L114 56 L105 61" fill="${c2}" stroke="${c2}" stroke-width="2"/>`;
+    else if(Bd.st==='robe')b+=`<path d="M59 63 Q80 57 101 63 L112 182 Q80 189 48 182Z" fill="${c1}"/>`+sleeves(c1,true)+`<path d="M80 63 L80 186" stroke="${c2}" stroke-width="3"/><rect x="61" y="104" width="38" height="5" fill="${c2}"/><circle cx="80" cy="106.5" r="4" fill="${c2}"/>`;
+    else if(Bd.st==='harness')b+=`<path d="M60 64 L96 110 M100 64 L64 110" stroke="${c1}" stroke-width="5"/><circle cx="80" cy="87" r="5" fill="${c2}"/><rect x="61" y="102" width="38" height="10" rx="2" fill="${c1}"/><rect x="76" y="103" width="8" height="8" rx="1.5" fill="${c2}"/>`+[66,74,82,90].map(y=>`<ellipse cx="${61-(y-66)*.2}" cy="${y}" rx="7.5" ry="4.2" fill="${c2}" stroke="#6b4a1a" stroke-width=".8"/>`).join('');
+    else if(Bd.st==='royal')b+=`<path d="${T}" fill="${c1}" stroke="${c2}" stroke-width="2"/><circle cx="80" cy="84" r="8" fill="none" stroke="${c2}" stroke-width="2.5"/><path d="M80 78 L83 84 L80 90 L77 84Z" fill="${c2}"/><path d="M62 108 L98 108 L101 124 L59 124Z" fill="#8c1c1c" stroke="${c2}" stroke-width="1.5"/>`+pd(c2,'#8a6a1a',13)+sleeves('#8c1c1c',false);
+  }
+  b+=`<circle cx="52" cy="112" r="5.5" fill="${sk}"/><circle cx="109" cy="106" r="5.5" fill="${sk}"/>`;
+  // baş
+  b+=`<ellipse cx="62.5" cy="44" rx="3" ry="4" fill="${sk}"/><ellipse cx="97.5" cy="44" rx="3" ry="4" fill="${sk}"/><circle cx="80" cy="42" r="17" fill="${sk}"/>`;
+  if(L.paint==='kizil')b+=ln(69,47,75,46,'#c4231b',2.2)+ln(70,50.5,75,49.5,'#c4231b',2.2)+ln(85,46,91,47,'#c4231b',2.2)+ln(85,49.5,90,50.5,'#c4231b',2.2);
+  if(L.paint==='mavi')b+=`<path d="M63.5 38 L96.5 38 L96 46 L64 46Z" fill="#2e5aa8" opacity=".75"/>`;
+  if(L.paint==='kara')b+=`<ellipse cx="74" cy="43" rx="5" ry="4" fill="#120b0a" opacity=".7"/><ellipse cx="86" cy="43" rx="5" ry="4" fill="#120b0a" opacity=".7"/>`;
+  b+=`<circle cx="74" cy="43" r="1.9" fill="#1b1210"/><circle cx="86" cy="43" r="1.9" fill="#1b1210"/>`+ln(71,38.5,76,38,hc,1.6)+ln(84,38,89,38.5,hc,1.6);
+  b+=`<path d="M76 51 Q80 ${fem?54:53} 84 51" stroke="${fem?'#b5524a':'#6b3a2a'}" stroke-width="${fem?2:1.5}" fill="none" stroke-linecap="round"/>`;
+  if(L.beard==='kirli')b+=`<path d="M64 44 Q66 60 80 61 Q94 60 96 44 Q94 56 80 57 Q66 56 64 44Z" fill="${hc}" opacity=".45"/>`;
+  if(L.beard==='gur')b+=`<path d="M63 42 Q62 67 80 71 Q98 67 97 42 Q95 52 88 54 Q80 51 72 54 Q65 52 63 42Z" fill="${hc}"/><path d="M73 50 Q80 46 87 50 Q80 52.5 73 50Z" fill="${hc}"/>`;
+  if(L.beard==='keci')b+=`<path d="M75 54 Q80 66 85 54 Q80 57 75 54Z" fill="${hc}"/><path d="M73 50 Q80 47 87 50 Q80 52 73 50Z" fill="${hc}"/>`;
+  if(!hideHair){const top=`<path d="M62 41 Q60 21 80 21 Q100 21 98 41 Q96 30 88 29 Q80 33 71 29 Q64 31 62 41Z" fill="${hc}"/>`;
+    if(L.hs==='kisa'||L.hs==='uzun'||L.hs==='atkuyrugu')b+=top;
+    if(L.hs==='orgu')b+=top+[50,58,66,74,82].map((y,i)=>`<ellipse cx="${99+i*.4}" cy="${y}" rx="4" ry="4.6" fill="${hc}" stroke="#0003"/>`).join('');
+    if(L.hs==='mohikan')b+=`<path d="M64 36 Q66 28 72 25 L88 25 Q94 28 96 36" fill="${hc}" opacity=".35"/><path d="M73 32 Q71 10 80 3 Q89 10 87 32 Q80 27 73 32Z" fill="${hc}"/>`;
+    if(L.hs==='kel')b+=`<ellipse cx="74" cy="30" rx="5" ry="3" fill="#fff" opacity=".18"/>`;}
+  if(H){const c1=H.c1,c2=H.c2;
+    if(H.st==='cap')b+=`<path d="M61 40 A19 19 0 0 1 99 40 Q80 33 61 40Z" fill="${c1}"/><path d="M61 40 Q80 34 99 40" stroke="${c2}" stroke-width="2.5" fill="none"/>`;
+    if(H.st==='galea')b+=`<path d="M62 28 Q80 -2 100 26 L96 31 Q80 9 66 33Z" fill="${c2}"/><path d="M60 43 A20 20 0 0 1 100 43 L100 54 L95 54 L95 43 Q80 35 65 43 L65 54 L60 54Z" fill="${c1}" stroke="#6b4a1a" stroke-width="1"/>`;
+    if(H.st==='horn')b+=`<path d="M64 32 Q46 26 48 8 Q55 24 67 28Z M96 32 Q114 26 112 8 Q105 24 93 28Z" fill="${c2}" stroke="#a89c86"/><path d="M60 41 A20 20 0 0 1 100 41 Q80 34 60 41Z" fill="${c1}"/><rect x="59" y="37" width="42" height="5" rx="2" fill="#5f6268"/><rect x="78" y="37" width="4" height="14" fill="#5f6268"/>`;
+    if(H.st==='hood')b+=`<path d="M60 47 Q59 23 80 23 Q101 23 100 47 Q93 31 80 31 Q67 31 60 47Z" fill="${c1}"/><ellipse cx="80" cy="41" rx="17" ry="7" fill="#000" opacity=".45"/><path d="M68 56 Q80 62 92 56 L92 66 L68 66Z" fill="${c1}"/>`;
+    if(H.st==='dragon')b+=`<path d="M64 30 Q52 16 60 4 Q62 18 70 26Z M96 30 Q108 16 100 4 Q98 18 90 26Z" fill="${c2}"/><circle cx="80" cy="42" r="20" fill="${c1}" stroke="${c2}" stroke-width="2"/><path d="M80 22 L80 62" stroke="${c2}" stroke-width="2.5"/><rect x="67" y="40" width="26" height="4" rx="2" fill="#ffcc33" style="filter:drop-shadow(0 0 3px #ffcc33)"/><path d="M70 52 L90 52 L86 60 L74 60Z" fill="#1f4a36"/>`;
+    if(H.st==='crown')b+=`<path d="M65 30 L65 18 L71 25 L75 13 L80 23 L85 13 L89 25 L95 18 L95 30Z" fill="${c1}" stroke="#9a6a10"/><circle cx="80" cy="26" r="2.4" fill="${c2}"/><circle cx="70" cy="27" r="1.7" fill="#2a6bd1"/><circle cx="90" cy="27" r="1.7" fill="#2a6bd1"/>`;}
+  if(H&&H.st==='laurel'){for(let a=165;a>=15;a-=21){const r=a*Math.PI/180,x=(80+18*Math.cos(r)).toFixed(1),y=(38-15*Math.sin(r)).toFixed(1);b+=`<ellipse cx="${x}" cy="${y}" rx="5" ry="2.4" fill="${H.c1}" stroke="#3d6b1c" stroke-width=".6" transform="rotate(${a<90?-35:35} ${x} ${y})"/>`}b+=`<circle cx="80" cy="22" r="2.6" fill="${H.c2}"/>`}
+  if(C)b+=`<circle cx="64" cy="64" r="3.5" fill="${C.c2}"/><circle cx="96" cy="64" r="3.5" fill="${C.c2}"/>`;
+  if(N&&N.st==='neck')b+=`<path d="M70 61 Q80 76 90 61" stroke="${N.c2}" stroke-width="1.6" fill="none"/><circle cx="80" cy="74" r="3.6" fill="${N.c1}" style="filter:drop-shadow(0 0 3px ${N.c1})"/>`;
+  // silah
+  if(W){const c1=W.c1,c2=W.c2;let w='';
+    if(W.st==='sword'||W.st==='glow')w=`<rect x="107" y="100" width="4" height="15" fill="#5a3a22"/><path d="M106 98 L106 ${W.st==='glow'?36:48} L109 ${W.st==='glow'?26:40} L112 ${W.st==='glow'?36:48} L112 98Z" fill="${c1}" ${W.st==='glow'?`style="filter:drop-shadow(0 0 5px ${c1})"`:''}/><path d="M109 96 L109 ${W.st==='glow'?32:46}" stroke="${c2}" stroke-width="1" opacity=".7"/><rect x="99" y="96" width="20" height="4" rx="1.5" fill="${W.st==='glow'?'#e2b23c':c2}"/><circle cx="109" cy="117" r="3" fill="${c2}"/>`;
+    if(W.st==='great')w=`<rect x="107" y="100" width="4" height="18" fill="#2a0a0e"/><path d="M104 97 L104 26 L109 12 L114 26 L114 97Z" fill="${c1}" style="filter:drop-shadow(0 0 4px #ff1a2e)"/><path d="M109 94 L109 20" stroke="#ff5a6a" stroke-width="1.2"/><path d="M96 98 L101 93 L117 93 L122 98 L117 101 L101 101Z" fill="#1a0a0c" stroke="${c1}"/><circle cx="109" cy="120" r="3.5" fill="${c1}"/>`;
+    if(W.st==='axe')w=`<rect x="107" y="38" width="4.5" height="86" rx="2" fill="${c2}"/><path d="M111 44 Q134 36 136 56 Q134 78 111 72Z" fill="${c1}" stroke="#6d7177"/><path d="M107 50 L98 56 L107 62Z" fill="${c1}"/>`;
+    if(W.st==='spear')w=`<rect x="107.5" y="12" width="3.2" height="122" rx="1.5" fill="#7a4a2a"/><path d="M109 -4 L115 14 L109 19 L103 14Z" fill="${c1}"/><path d="M106 20 Q102 30 105 34 M112 20 Q116 30 113 34" stroke="${c2}" stroke-width="2.5" fill="none"/>`;
+    if(W.st==='mace')w=`<rect x="107" y="62" width="4.5" height="56" rx="2" fill="${c2}"/><circle cx="109" cy="54" r="11" fill="${c1}" stroke="#4a4e54" stroke-width="1.5"/>`+[0,45,90,135,180,225,270,315].map(a=>`<path d="M109 41 L111.5 45 L106.5 45Z" fill="#c9ccd1" transform="rotate(${a} 109 54)"/>`).join('');
+    if(W.st==='dagger')w=`<rect x="107" y="99" width="4" height="13" fill="${c2}"/><path d="M106.5 98 L106.5 74 L109 64 L111.5 74 L111.5 98Z" fill="${c1}" style="filter:drop-shadow(0 0 4px ${c1})"/><rect x="102" y="96" width="14" height="3.5" rx="1.5" fill="#3a3a3a"/>`;
+    if(W.st==='axe2')w=`<rect x="107" y="34" width="4.5" height="90" rx="2" fill="${c2}"/><path d="M111 42 Q132 34 134 54 Q132 74 111 66Z M107 42 Q86 34 84 54 Q86 74 107 66Z" fill="${c1}" stroke="#6d7177"/><path d="M109 26 L112 36 L106 36Z" fill="${c1}"/>`;
+    if(W.st==='trident')w=`<rect x="107.5" y="16" width="3.2" height="118" rx="1.5" fill="${c2}"/><path d="M98 28 L98 8 L101 2 L104 8 L104 22 L114 22 L114 8 L117 2 L120 8 L120 28Z M106.5 22 L106.5 4 L109 -6 L111.5 4 L111.5 22Z" fill="${c1}" stroke="#6d7177" stroke-width=".8"/>`;
+    b+=`<g transform="rotate(${o.rot??22} 109 106)">${w}</g><circle cx="109" cy="106" r="5.5" fill="${sk}"/>`;}
+  if(Sh){const c1=Sh.c1,c2=Sh.c2;
+    if(Sh.st==='round')b+=`<circle cx="49" cy="106" r="18" fill="${c1}" stroke="${c2}" stroke-width="3"/><circle cx="49" cy="106" r="11" fill="none" stroke="${c2}" stroke-width="1.2" opacity=".7"/><circle cx="49" cy="106" r="5" fill="${c2}"/>`;
+    if(Sh.st==='scutum')b+=`<rect x="34" y="80" width="30" height="52" rx="6" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><path d="M38 106 L60 106 M49 84 L49 128" stroke="${c2}" stroke-width="1.5"/><circle cx="49" cy="106" r="5.5" fill="${c2}"/><path d="M40 92 Q44 98 49 96 Q54 98 58 92 M40 120 Q44 114 49 116 Q54 114 58 120" stroke="${c2}" stroke-width="1.5" fill="none"/>`;
+    if(Sh.st==='kite')b+=`<path d="M49 80 L66 88 L63 116 L49 134 L35 116 L32 88Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><path d="M49 92 Q56 98 52 104 Q60 106 54 114 Q50 110 49 118 Q48 110 44 114 Q38 106 46 104 Q42 98 49 92Z" fill="${c2}"/>`;}
+  if(N&&N.st==='ring')b+=`<circle cx="109" cy="107" r="2.6" fill="none" stroke="${N.c1}" stroke-width="2" style="filter:drop-shadow(0 0 3px ${N.c1})"/>`;
+  s+=`<g class="${o.still?'':'br'}">${b}</g>`;
+  const vb=o.vb||'0 -8 160 215';
+  return `<svg class="dl" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;
+}
+
+/* ---------- hesaplar ---------- */
+function stats(attr,eq,lvl){
+  const t={atk:10+attr.guc*2,def:0,hp:100+attr.day*12+(lvl-1)*10,agi:5+attr.cev,crit:5+attr.sans};
+  for(const s of SLOTS){const it=eq[s]&&IT[eq[s]];if(it)for(const k in it.s)t[k]+=it.s[k]}
+  t.crit=Math.min(t.crit,50);return t;
+}
+const spOf=eq=>(eq.weapon&&IT[eq.weapon]&&IT[eq.weapon].sp)||(eq.neck&&IT[eq.neck]&&IT[eq.neck].sp)||'shout';
+const power=st=>Math.round(st.atk*3+st.def*2.4+st.hp*.5+st.agi*2+st.crit*2);
+const LG=[['Bronz',0,'#c87533'],['Gümüş',100,'#d8dde3'],['Altın',250,'#f2b33d'],['Platin',450,'#5fd6c4'],['Elmas',700,'#7fb8ff'],['Efsane',1000,'#ff6a3d'],['Challenger',1400,'#ff5fd8']];
+const LG_RW=[0,5,10,15,25,40,60];
+function lgIdx(lp){let i=0;LG.forEach((l,j)=>{if(lp>=l[1])i=j});return i}
+function league(lp){const l=LG[lgIdx(lp)];return[l[0],l[2]]}
+
+function botAttr(lvl,seed){const r=rng(seed),a={guc:0,day:0,cev:0,sans:0},k=['guc','day','guc','day','cev','sans'];for(let i=0;i<(lvl-1)*4+3;i++)a[k[Math.floor(r()*k.length)]]++;return a}
+function tourBot(i){const[n,t,l,eq,look]=TOUR[i];return{name:n,title:t,lvl:l,eq,look,attr:botAttr(l,i*77+5),bot:true}}
+function randBot(lvl,seed){const r=rng(seed),pick=a=>a[Math.floor(r()*a.length)];
+  const look={g:r()<.5?'e':'k',skin:Math.floor(r()*6),hc:Math.floor(r()*7),hs:pick(HAIRS)[0],beard:'yok',top:pick(TOPS)[0],topc:Math.floor(r()*6),bot:pick(BOTS)[0],botc:Math.floor(r()*6)};
+  if(look.g==='e')look.beard=pick(BEARDS)[0];
+  const eq={};for(const s of SLOTS){const c=Object.values(IT).filter(x=>x.slot===s&&x.lv<=lvl&&(x.cur==='g'||r()<.25));if(c.length&&(s==='weapon'||r()<.6))eq[s]=pick(c).id}
+  return{name:pick(BOTNAMES),title:'Gezgin gladyatör',lvl,eq,look,attr:botAttr(lvl,seed),bot:true}}
+
+/* ---------- durum & kayıt ---------- */
+const KEY='arena-efsanesi-v1';
+let S=null,DB=null,ME=null,authMode='in',TAB='char',SHOPT='weapon';
+function fresh(name,look){return{v:1,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,q:{day:'',w:0,a:0,c:0,s:0,got:[]},updated:Date.now()}}
+function cleanLook(l){l=l&&typeof l==='object'?l:{};const inA=(v,a,d)=>a.some(x=>x[0]===v)?v:d,ix=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
+  return{g:l.g==='k'?'k':'e',skin:ix(l.skin,6),hc:ix(l.hc,7),hs:inA(l.hs,HAIRS,'kisa'),beard:inA(l.beard,BEARDS,'yok'),paint:inA(l.paint,PAINTS,'yok'),top:inA(l.top,TOPS,'tunik'),topc:ix(l.topc,6),bot:inA(l.bot,BOTS,'pantolon'),botc:ix(l.botc,6)}}
+function cleanEq(e){const o={};if(e&&typeof e==='object')for(const s of SLOTS){const id=e[s];if(typeof id==='string'&&IT[id]&&IT[id].slot===s)o[s]=id}return o}
+function cleanAttr(a){const o={},n=v=>Number.isFinite(+v)?clamp(Math.floor(+v),0,999):0;a=a||{};for(const k of['guc','day','cev','sans'])o[k]=n(a[k]);return o}
+function migrate(d){if(!d||typeof d!=='object'||!d.name)return null;const f=fresh(String(d.name).slice(0,16),cleanLook(d.look));
+  Object.assign(f,{lvl:clamp(+d.lvl||1,1,200),xp:Math.max(0,+d.xp||0),gold:Math.max(0,+d.gold||0),gems:Math.max(0,+d.gems||0),pts:Math.max(0,+d.pts||0),attr:cleanAttr(d.attr),
+    owned:Array.isArray(d.owned)?d.owned.filter(x=>IT[x]):['tahta'],eq:cleanEq(d.eq),tour:clamp(+d.tour||0,0,TOUR.length),lp:Math.max(0,+d.lp||0),week:String(d.week||weekKey()),wins:+d.wins||0,losses:+d.losses||0,daily:String(d.daily||''),updated:+d.updated||0});
+  const ni=v=>Number.isFinite(+v)?clamp(Math.floor(+v),0,999):0;if(d.pot&&typeof d.pot==='object')f.pot={hp:ni(d.pot.hp),rage:ni(d.pot.rage)};f.snd=d.snd!==false;f.maxLg=clamp(Math.floor(+d.maxLg)||lgIdx(f.lp),0,6);
+  if(d.q&&typeof d.q==='object')f.q={day:String(d.q.day||''),w:ni(d.q.w),a:ni(d.q.a),c:ni(d.q.c),s:ni(d.q.s),got:Array.isArray(d.q.got)?d.q.got.filter(k=>QUESTS.some(q=>q[0]===k)):[]};
+  for(const s in f.eq)if(!f.owned.includes(f.eq[s]))delete f.eq[s];return f}
+function qCheck(){const t=today();if(S.q.day!==t)S.q={day:t,w:0,a:0,c:0,s:0,got:[]}}
+const lkey=()=>KEY+(ME?':'+ME:'');
+function save(){S.updated=Date.now();try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}cloudSave()}
+let cT;function cloudSave(){if(!DB||!ME)return;clearTimeout(cT);cT=setTimeout(async()=>{
+  if(!S||!DB)return;try{await DB.saveUser(ME,{s:JSON.stringify(S),updated:S.updated})}catch(e){console.warn(e)}
+  try{await DB.saveArena(ME,{name:S.name,look:S.look,eq:S.eq,attr:S.attr,lvl:Math.floor(S.lvl),lp:Math.floor(S.lp),wins:Math.floor(S.wins),updated:Date.now()})}catch(e){console.warn(e)}
+},1200)}
+function weekCheck(){S.week=weekKey()}
+function gain(gold,xp,gems=0){S.gold+=gold;S.xp+=xp;S.gems+=gems;const ups=[];while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;S.pts+=4;S.gems+=3;ups.push(S.lvl)}return ups}
+
+/* ---------- üst şerit & menü ---------- */
+const ICON={char:'<path d="M12 3a4 4 0 110 8 4 4 0 010-8zM4 21c1-5 4-7 8-7s7 2 8 7"/>',shop:'<path d="M4 8h16l-1.5 12h-13zM8 8V6a4 4 0 018 0v2"/>',tour:'<path d="M7 4h10v4a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 13v4M8 21h8l-1-4H9z"/>',arena:'<path d="M5 19L19 5M15 5h4v4M19 19L5 5M9 5H5v4M4 16l4 4M20 16l-4 4"/>'};
+function header(){const t=$('#top');t.hidden=false;const p=Math.round(S.xp/need(S.lvl)*100);
+  t.innerHTML=`<div class="who"><div class="nm">${esc(S.name)}</div><div class="lv">Seviye ${S.lvl} · Güç ${power(stats(S.attr,S.eq,S.lvl))}</div><div class="xp"><i style="width:${p}%"></i></div></div><div class="cur"><span>${money(S.gold,'g')}</span><span>${money(S.gems,'e')}</span></div><button class="snd" data-go="snd" aria-label="${S.snd?'Sesi kapat':'Sesi aç'}"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/>${S.snd?'<path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg></button>`}
+function nav(){const n=$('#nav');n.hidden=false;n.innerHTML=[['char','Karakter'],['shop','Mağaza'],['tour','Turnuva'],['arena','Arena']].map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</button>`).join('')}
+function render(){if(!S){create();return}weekCheck();qCheck();header();nav();({char:charView,shop:shopView,tour:tourView,arena:arenaView})[TAB]();}
+
+/* ---------- karakter yaratma ---------- */
+let draft=null,editMode=false;
+function create(edit){editMode=!!edit;draft=edit?{...S.look,name:S.name}:{g:'e',skin:1,hc:1,hs:'kisa',beard:'kirli',paint:'yok',top:'tunik',topc:0,bot:'pantolon',botc:4,name:''};
+  $('#top').hidden=!edit;$('#nav').hidden=!edit;drawCreate()}
+function drawCreate(){const d=draft,eq=editMode?S.eq:{weapon:'tahta'};
+  const chips=(k,arr)=>`<div class="chips">${arr.map(([v,l])=>`<button class="chip ${d[k]===v?'on':''}" data-set="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const sws=(k,arr)=>`<div class="chips">${arr.map((c,i)=>`<button class="sw ${d[k]===i?'on':''}" style="background:${c}" data-set="${k}" data-v="${i}" data-n="1" aria-label="Renk ${i+1}"></button>`).join('')}</div>`;
+  $('#main').innerHTML=`${editMode?'':`<h1 style="font-size:30px;text-align:center;margin:6px 0 2px">Arena Efsanesi</h1><p class="muted" style="text-align:center;margin:0 0 12px">Gladyatörünü yarat. Kum seni bekliyor.</p>`}
+  <div class="stage" style="width:min(62vw,240px);aspect-ratio:160/215;margin:0 auto">${doll(d,eq)}</div>
+  <div class="opt"><h3>İsim</h3><input class="inp" id="nm" maxlength="16" placeholder="Gladyatör adı" value="${esc(d.name)}"></div>
+  <div class="opt"><h3>Cinsiyet</h3>${chips('g',[['e','Erkek'],['k','Kadın']])}</div>
+  <div class="opt"><h3>Ten rengi</h3>${sws('skin',SKIN)}</div>
+  <div class="opt"><h3>Saç stili</h3>${chips('hs',HAIRS)}</div>
+  <div class="opt"><h3>Saç rengi</h3>${sws('hc',HAIRC)}</div>
+  ${d.g==='e'?`<div class="opt"><h3>Sakal</h3>${chips('beard',BEARDS)}</div>`:''}
+  <div class="opt"><h3>Savaş boyası</h3>${chips('paint',PAINTS)}</div>
+  <div class="opt"><h3>Üst giysi</h3>${chips('top',TOPS)}${sws('topc',CLOTH).replace('<div class="chips">','<div class="chips" style="margin-top:8px">')}</div>
+  <div class="opt"><h3>Alt giysi</h3>${chips('bot',BOTS)}${sws('botc',CLOTH).replace('<div class="chips">','<div class="chips" style="margin-top:8px">')}</div>
+  <div class="row" style="margin-top:16px">${editMode?'<button class="btn dim" data-go="cancel">Vazgeç</button>':''}<button class="btn full" data-go="done">${editMode?'Kaydet':'Arenaya çık'}</button></div>
+  <p class="muted" style="text-align:center;font-size:13px">Görünüm ücretsiz; istediğin zaman karakter ekranından değiştirebilirsin.</p>`}
+
+/* ---------- karakter ekranı ---------- */
+function charView(){const st=stats(S.attr,S.eq,S.lvl),sp=SP[spOf(S.eq)],daily=S.daily!==today();
+  const A=[['guc','Güç','+2 saldırı'],['day','Dayanıklılık','+12 can'],['cev','Çeviklik','isabet & kaçış'],['sans','Şans','+1% kritik']];
+  const owned=S.owned.map(id=>IT[id]).sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot));
+  $('#main').innerHTML=`<div class="hero"><div class="stage">${doll(S.look,S.eq)}</div>
+   <div class="stl">${Object.keys(STN).map(k=>`<div class="st"><span>${STN[k]}</span>${st[k]}${k==='crit'?'%':''}</div>`).join('')}
+    <div class="sp">Özel yetenek: <b>${sp[0]}</b><br><span class="muted">${sp[1]}</span>${[...new Set(SLOTS.map(s=>S.eq[s]&&IT[S.eq[s]].pv).filter(Boolean))].map(k=>`<br>Pasif: <b>${PVN[k][0]}</b>`).join('')}</div></div></div>
+   ${daily?`<button class="btn full" data-go="daily" style="margin:12px 0">Günlük sandığı aç</button>`:''}
+   <div class="panel" style="margin-top:12px"><div class="row" style="justify-content:space-between;margin-bottom:4px"><h2 style="font-size:17px">Günlük görevler</h2><span class="muted">Gece yarısı yenilenir</span></div>
+    ${QUESTS.map(([k,t,n,c,v])=>{const x=Math.min(S.q[k],n),got=S.q.got.includes(k);return`<div class="qst"><div><b style="font-size:15px">${t}</b> <span class="muted">${x}/${n}</span><div class="qbar"><i style="width:${x/n*100}%"></i></div></div>${got?'<span class="muted">Alındı</span>':x>=n?`<button class="btn qbtn" data-quest="${k}">${money(v,c)}</button>`:`<span class="muted">${money(v,c)}</span>`}</div>`}).join('')}</div>
+   <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Nitelikler</h2><span class="muted">${S.pts} puan</span></div>
+    <div class="attr">${A.map(([k,n,d])=>`<div class="at"><div><b>${n} ${S.attr[k]}</b><small>${d}</small></div><button class="plus" data-attr="${k}" ${S.pts?'':'disabled'} aria-label="${n} artır">+</button></div>`).join('')}</div></div>
+   <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Çanta</h2><span class="muted">Dokun: kuşan / çıkar</span></div>
+    <div class="grid">${owned.map(it=>card(it,'inv')).join('')}</div></div>
+   <div class="row"><button class="btn dim full" data-go="edit">Görünümü düzenle</button>${ME?'<button class="btn dim" data-go="logout">Çıkış</button>':''}</div>
+   <p class="muted" style="text-align:center;margin-top:14px">Galibiyet ${S.wins} · Mağlubiyet ${S.losses} · ${league(S.lp)[0]} Ligi, ${S.lp} puan</p>`}
+function card(it,mode){const on=S.eq[it.slot]===it.id,has=S.owned.includes(it.id),lock=S.lvl<it.lv;
+  const eq={...S.eq,[it.slot]:it.id};const vb=it.slot==='shield'?'15 66 70 80':it.slot==='head'?'40 0 80 80':it.slot==='weapon'?'50 0 110 150':it.slot==='neck'?'45 30 80 100':'0 -8 160 215';
+  const pr=mode==='inv'?(on?'<span style="color:var(--gold)">Kuşanıldı</span>':`<span class="muted">${SLOTN[it.slot]}</span>`):has?(on?'<span style="color:var(--gold)">Kuşanıldı</span>':'<span class="muted">Sende</span>'):lock?`<span class="muted">Sv ${it.lv} gerekir</span>`:money(it.p,it.cur);
+  return `<button class="card ${on?'eq':''} ${lock&&!has?'lock':''}" data-item="${it.id}" data-mode="${mode}" style="border-color:${RC[it.r]}"><span class="tag" style="color:${RC[it.r]}">${RN[it.r]}</span><div class="th">${doll(S.look,eq,{still:1,vb})}</div><b>${it.n}</b><div class="pr">${pr}</div></button>`}
+
+/* ---------- mağaza ---------- */
+function shopView(){if(SHOPT==='pot')return potView();const list=Object.values(IT).filter(i=>i.slot===SHOPT&&i.p>0).sort((a,b)=>(a.cur<b.cur)-(a.cur>b.cur)||a.lv-b.lv);
+  $('#main').innerHTML=`<h2 style="font-size:22px;margin-bottom:4px">Demirci ve Terzi</h2><p class="muted" style="margin:0 0 10px">Dokunup üzerinde dene, beğenirsen satın al.</p>
+  <div class="tabs">${[...SLOTS,'pot'].map(s=>`<button class="chip ${SHOPT===s?'on':''}" data-shop="${s}">${SLOTN[s]}</button>`).join('')}</div>
+  <div class="grid">${list.map(it=>card(it,'shop')).join('')}</div>
+  <p class="muted" style="font-size:13px;margin-top:14px">Elmaslar turnuva ilk galibiyetlerinden, seviye atlamadan ve günlük sandıktan gelir.</p>`}
+function potView(){$('#main').innerHTML=`<h2 style="font-size:22px;margin-bottom:4px">Simyacı</h2><p class="muted" style="margin:0 0 10px">İksirler savaşta Özel sekmesinden içilir ve kullanılınca tükenir.</p>
+  <div class="tabs">${[...SLOTS,'pot'].map(s=>`<button class="chip ${SHOPT===s?'on':''}" data-shop="${s}">${SLOTN[s]}</button>`).join('')}</div>
+  <div class="grid">${POTS.map(([k,n,d,p,c])=>`<div class="card pot" style="border-color:${c}"><span class="tag">×${S.pot[k]}</span><div class="th"><svg viewBox="0 0 60 60"><rect x="22" y="3" width="16" height="7" rx="2" fill="#8a5a2b"/><path d="M24 9h12v10l10 13v18a6 6 0 01-6 6H20a6 6 0 01-6-6V32l10-13z" fill="${c}" stroke="#2a1408" stroke-width="2"/><ellipse cx="23" cy="38" rx="3.5" ry="8" fill="#fff" opacity=".35"/></svg></div><b>${n}</b><div class="muted" style="font-size:12.5px;margin-bottom:6px">${d}</div><button class="btn qbtn full" data-pot="${k}" ${S.gold>=p?'':'disabled'}>${money(p,'g')}</button></div>`).join('')}</div>`}
+function itemModal(id){const it=IT[id],has=S.owned.includes(id),on=S.eq[it.slot]===id,eq={...S.eq,[it.slot]:id};
+  const a=stats(S.attr,S.eq,S.lvl),b=stats(S.attr,eq,S.lvl),lock=S.lvl<it.lv,afford=(it.cur==='e'?S.gems:S.gold)>=it.p;
+  let act;if(has)act=on?(it.slot==='weapon'&&false?'':`<button class="btn dim full" data-go="unequip" data-id="${id}">Çıkar</button>`):`<button class="btn full" data-go="equip" data-id="${id}">Kuşan</button>`;
+  else if(lock)act=`<button class="btn full" disabled>Seviye ${it.lv} gerekir</button>`;
+  else act=`<button class="btn full ${afford?'':'red'}" data-go="buy" data-id="${id}" ${afford?'':'disabled'}>${afford?'Satın al ve kuşan · ':'Yetersiz · '}${money(it.p,it.cur)}</button>`;
+  modal(`<div class="row" style="gap:14px;align-items:flex-start"><div class="stage" style="width:44%;aspect-ratio:160/215;flex:none">${doll(S.look,eq)}</div>
+   <div><span class="badge" style="color:${RC[it.r]};margin:0">${RN[it.r]} ${SLOTN[it.slot]}</span><h2 style="font-size:21px;margin:8px 0 6px">${it.n}</h2>
+   <div class="muted">${Object.entries(it.s).map(([k,v])=>`+${v} ${STN[k]}`).join(' · ')}</div>
+   ${it.sp?`<p style="color:#e3b6ff;margin:8px 0 0;font-size:14.5px"><b>${SP[it.sp][0]}:</b> ${SP[it.sp][1]}</p>`:''}${it.pv?`<p style="color:#ffb36b;margin:8px 0 0;font-size:14.5px"><b>Pasif · ${PVN[it.pv][0]}:</b> ${PVN[it.pv][1]}</p>`:''}</div></div>
+   <div class="cmp">${Object.keys(STN).map(k=>{const d=b[k]-a[k];return`<div><span class="muted">${STN[k]}</span><span>${b[k]} ${d?`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</span></div>`}).join('')}</div>
+   ${act}<button class="btn dim full" data-go="close" style="margin-top:8px">Kapat</button>`)}
+
+/* ---------- turnuva ---------- */
+function tourView(){$('#main').innerHTML=`<h2 style="font-size:22px">Büyük Turnuva</h2><p class="muted" style="margin:4px 0 12px">On beş şampiyonu sırayla yen. İlk galibiyet elmas kazandırır; yendiklerinle istediğin kadar yeniden dövüşebilirsin.</p>
+  <div class="ladder">${TOUR.map((t,i)=>{const b=tourBot(i),done=i<S.tour,nx=i===S.tour,lk=i>S.tour;
+   return`<div class="rung ${done?'done':''} ${nx?'next':''} ${lk?'lockd':''}"><div class="pt">${doll(b.look,b.eq,{still:1,vb:'30 -4 100 110'})}</div>
+    <div><h3>${i+1}. ${t[0]}<span class="badge">Sv ${t[2]}</span></h3><div class="muted">${t[1]} · Güç ${power(stats(b.attr,b.eq,b.lvl))}</div></div>
+    ${lk?'<span class="muted">Kilitli</span>':`<button class="btn ${nx?'red':'dim'}" data-fight="t${i}" style="min-height:42px;padding:0 13px">${done?'Tekrar':'Savaş'}</button>`}</div>`}).join('')}</div>
+  ${S.tour>=TOUR.length?'<p class="big" style="font-size:22px;color:var(--gold)">Turnuvanın efsanesi sensin!</p>':''}`}
+
+/* ---------- arena ---------- */
+let OPP=[],BOARD=[],arenaState='idle';
+function crest(i,size=64){const c=LG[i][2];return`<svg class="crest" style="width:${size}px;height:${size}px" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 L58 12 L54 40 Q48 54 32 61 Q16 54 10 40 L6 12Z" fill="${c}" stroke="#000" stroke-opacity=".45" stroke-width="2"/>${i>=5?`<path d="M18 22 L24 12 L32 20 L40 12 L46 22Z" fill="#2a1408" opacity=".85"/>`:''}<path d="M21 28 L43 48 M43 28 L21 48" stroke="#2a1408" stroke-width="4" stroke-linecap="round"/>${Array.from({length:Math.min(i,4)},(_,k)=>`<circle cx="${32+(k-(Math.min(i,4)-1)/2)*7}" cy="55" r="2.2" fill="#2a1408"/>`).join('')}</svg>`}
+const lgBadge=lp=>{const i=lgIdx(lp);return`<span class="badge" style="color:${LG[i][2]}">${LG[i][0]}</span>`};
+function myRank(){const i=BOARD.findIndex(r=>r.me);return i<0?null:i+1}
+function arenaView(){const i=lgIdx(S.lp),[ln,,lc]=LG[i],nx=LG[i+1],lo=LG[i][1],pct=nx?Math.round((S.lp-lo)/(nx[1]-lo)*100):100,rk=myRank();
+  $('#main').innerHTML=`<div class="panel"><div class="league">${crest(i)}
+   <div style="flex:1"><div class="muted">Gladyatör Ligi${rk?` · Sıralaman <b style="color:var(--ink)">#${rk}</b>`:''}</div><h2 style="font-size:23px;color:${lc}">${ln} Ligi</h2>
+   <div><b style="font-size:19px">${S.lp}</b> <span class="muted">lig puanı</span></div></div></div>
+   <div class="xp" style="height:9px;margin-top:10px"><i style="width:${pct}%;background:${lc}"></i></div>
+   <div class="muted" style="font-size:13px;margin-top:5px">${nx?`${nx[0]} Ligi’ne ${nx[1]-S.lp} puan kaldı${i>0?` · ${lo} puanın altına düşersen ${LG[i-1][0]}’a inersin`:''}`:'Zirvedesin! Challenger’da kalmak için kazanmaya devam et.'}</div>
+   <div class="lgs">${LG.map((l,k)=>`<div class="${k===i?'on':''} ${k>i?'off':''}">${crest(k,34)}<small>${l[0]}</small></div>`).join('')}</div></div>
+   <div class="row" style="justify-content:space-between;margin:4px 0 8px"><h2 style="font-size:18px">Rakipler</h2><button class="btn dim" data-go="refresh" style="min-height:40px">Yenile</button></div>
+   <p class="muted" style="margin:-2px 0 10px;font-size:13.5px">Senden yüksek puanlı rakibi yenersen çok puan alırsın; zayıf rakibe yenilirsen çok puan kaybedersin.</p>
+   <div id="opps" class="ladder"></div>
+   <h2 style="font-size:18px;margin:18px 0 8px">Genel sıralama</h2><div id="board" class="panel" style="padding:6px 10px"></div>`;
+  drawOpps();drawBoard();if(arenaState==='idle')loadArena()}
+function lpDelta(op){const E=1/(1+Math.pow(10,(op-S.lp)/300));return{w:clamp(Math.round(8+32*(1-E)),8,40),l:clamp(Math.round(5+25*E),5,30)}}
+function drawOpps(){const el=$('#opps');if(!el)return;
+  if(arenaState==='loading'){el.innerHTML='<p class="muted">Arenadaki gladyatörler aranıyor…</p>';return}
+  el.innerHTML=(OPP.length?'':'<p class="muted">Rakip bulunamadı.</p>')+OPP.map((o,i)=>{const d=lpDelta(o.lp);return`<div class="rung"><div class="pt">${doll(o.look,o.eq,{still:1,vb:'30 -4 100 110'})}</div>
+   <div><h3>${esc(o.name)}${o.bot?'<span class="badge" style="color:var(--mut)">Bot</span>':''}</h3><div class="muted">Sv ${o.lvl} · Güç ${power(stats(o.attr,o.eq,o.lvl))}</div><div style="font-size:13.5px;margin-top:2px">${lgBadge(o.lp)} <span class="muted">${o.lp} puan</span></div><div style="font-size:13px"><span class="up">Kazanırsan +${d.w}</span> <span class="muted">·</span> <span class="dn">Kaybedersen −${d.l}</span></div></div>
+   <button class="btn red" data-fight="a${i}" style="min-height:42px;padding:0 13px">Savaş</button></div>`}).join('')+
+   (OPP.some(o=>o.bot)?`<p class="muted" style="font-size:13px">${DB?'Puanına yakın yeterli gerçek oyuncu yok; boşluklar gezgin botlarla dolduruldu.':'Çevrimdışısın; şimdilik gezgin botlarla dövüşüyorsun. Lig puanın bu cihazda kaydedilir.'}</p>`:'')}
+function drawBoard(){const el=$('#board');if(!el)return;
+  const rows=BOARD.length?BOARD:[{name:S.name,lp:S.lp,lvl:S.lvl,me:1}],top=rows.slice(0,20),mi=rows.findIndex(r=>r.me);
+  const tr=(r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${esc(r.name)} <span class="muted">Sv ${r.lvl}</span></td><td>${lgBadge(r.lp)}</td><td class="n">${r.lp}</td></tr>`;
+  el.innerHTML=`<table><thead><tr><th>#</th><th>Gladyatör</th><th>Lig</th><th style="text-align:right">Puan</th></tr></thead><tbody>${top.map(tr).join('')}${mi>=20?`<tr><td colspan="4" class="muted" style="text-align:center">…</td></tr>`+tr(rows[mi],mi):''}</tbody></table>${BOARD.length>1?'':'<p class="muted" style="font-size:13px">Sıralama, arenaya katılan gerçek oyuncularla dolar.</p>'}`}
+async function loadArena(){arenaState='loading';drawOpps();let real=[];
+  if(DB){try{const list=await Promise.race([DB.listArena(),wait(10000).then(()=>null)]);
+    if(list)for(const d of list){if(d.id===ME)continue;const x=d.data;if(!x||!x.name)continue;
+      real.push({id:d.id,name:String(x.name).slice(0,16),look:cleanLook(x.look),eq:cleanEq(x.eq),attr:cleanAttr(x.attr),lvl:clamp(Math.floor(+x.lvl)||1,1,200),lp:clamp(Math.floor(+x.lp)||0,0,99999),bot:false})}}catch(e){}}
+  BOARD=real.concat([{name:S.name,lp:S.lp,lvl:S.lvl,me:1}]).sort((a,b)=>b.lp-a.lp);
+  real.sort((a,b)=>(Math.abs(a.lp-S.lp)+Math.abs(a.lvl-S.lvl)*15)-(Math.abs(b.lp-S.lp)+Math.abs(b.lvl-S.lvl)*15));
+  OPP=real.slice(0,5);const seed=Date.now()&0xffff,r=rng(seed);
+  for(let i=0;OPP.length<4;i++){const b=randBot(clamp(S.lvl+[-1,0,0,1,1][i%5],1,200),seed+i*31);b.lp=Math.max(0,S.lp+Math.round((r()-.45)*160));OPP.push(b)}
+  OPP.sort((a,b)=>b.lp-a.lp);arenaState='done';drawOpps();drawBoard()}
+
+/* ---------- ses ---------- */
+let AC=null,NB=null;
+function audio(){if(!S||S.snd===false)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return null}return AC}
+function tone(f,d,type='sine',v=.2,f2,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+function noise(d,v=.3,ft='lowpass',f=1000,f2,delay=0,at=.015){const a=audio();if(!a)return;if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+  const t=a.currentTime+delay,s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;fl.type=ft;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl).connect(g).connect(a.destination);s.start(t);s.stop(t+d+.05)}
+const SFX={
+  hit:()=>{noise(.14,.5,'lowpass',1400,300);tone(140,.12,'square',.12,60)},
+  heavy:()=>{noise(.26,.6,'lowpass',900,150);tone(95,.24,'square',.18,40)},
+  crit:()=>{SFX.heavy();tone(880,.2,'triangle',.15,1600,.03)},
+  miss:()=>noise(.22,.28,'bandpass',450,2800),
+  block:()=>{[523,784,1175].forEach((f,i)=>tone(f,.42-i*.08,'triangle',.09));noise(.06,.22,'highpass',3000)},
+  heal:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.28,'sine',.12,null,i*.07)),
+  poison:()=>[0,1,2,3].forEach(i=>tone(260+Math.random()*240,.1,'sine',.12,560,i*.07)),
+  fire:()=>{noise(.55,.5,'lowpass',2600,200);tone(220,.45,'sawtooth',.08,70)},
+  ice:()=>{[1568,2093,2637].forEach((f,i)=>tone(f,.32,'triangle',.07,null,i*.05));noise(.2,.2,'highpass',4000)},
+  thunder:()=>{noise(.7,.7,'lowpass',3200,80);tone(60,.55,'sawtooth',.15,30)},
+  shout:()=>{tone(170,.4,'sawtooth',.12,120);noise(.45,.15,'bandpass',600)},
+  buy:()=>{tone(1320,.09,'triangle',.15);tone(1760,.18,'triangle',.15,null,.08)},
+  equip:()=>{noise(.07,.25,'highpass',2000);tone(330,.1,'triangle',.1,220)},
+  click:()=>tone(660,.04,'triangle',.06),
+  lvl:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'square',.07,null,i*.09)),
+  win:()=>{[392,523,659,784].forEach((f,i)=>tone(f,.38,'square',.07,null,i*.12));SFX.crowd()},
+  lose:()=>[392,330,262,196].forEach((f,i)=>tone(f,.42,'sawtooth',.06,null,i*.18)),
+  crowd:()=>noise(1.7,.22,'bandpass',900,650,0,.5),
+  potion:()=>[0,1,2].forEach(i=>tone(400+i*200,.13,'sine',.1,900+i*200,i*.06))
+};
+function sfx(n){try{SFX[n]&&SFX[n]()}catch(e){}}
+
+/* ---------- savaş ---------- */
+let B=null;
+const PVS=eq=>{const p=new Set();for(const s of SLOTS){const it=eq[s]&&IT[eq[s]];if(it&&it.pv)p.add(it.pv)}return p};
+function mkF(src){const st=stats(src.attr,src.eq,src.lvl);return{name:src.name,look:src.look,eq:src.eq,lvl:src.lvl,st,hp:st.hp,en:30,block:0,dodge:0,counter:0,poison:0,buff:0,stun:0,crip:0,revived:0,crowd:0,sp:spOf(src.eq),pv:PVS(src.eq),shield:!!src.eq.shield}}
+function startBattle(enemy,mode,meta){
+  B={p:mkF({name:S.name,look:S.look,eq:S.eq,attr:S.attr,lvl:S.lvl}),e:mkF(enemy),mode,meta,enemy,over:false,busy:true,tab:'atk'};
+  $('#bw').innerHTML=`<div class="arena"><svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">
+   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1510"/><stop offset="1" stop-color="#6b3a20"/></linearGradient><linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a868"/><stop offset="1" stop-color="#9a6a38"/></linearGradient></defs>
+   <rect width="400" height="300" fill="url(#sky)"/>
+   <path d="M0 40 Q200 20 400 40 L400 175 L0 175Z" fill="#7a4a2e"/>
+   ${Array.from({length:9},(_,i)=>`<path d="M${i*46-6} 175 L${i*46-6} 120 Q${i*46+12} 96 ${i*46+30} 120 L${i*46+30} 175Z" fill="#2a140c"/>`).join('')}
+   ${Array.from({length:70},(_,i)=>`<circle cx="${(i*37)%400+4}" cy="${48+(i*13)%52}" r="3.2" fill="${['#c98d62','#8c2a1e','#e9dcc0','#3b5a7a','#6b4a2e'][i%5]}" opacity=".75"/>`).join('')}
+   <rect y="100" width="400" height="6" fill="#4d2a18"/>
+   <path d="M0 175 L400 175 L400 300 L0 300Z" fill="url(#sand)"/><ellipse cx="200" cy="248" rx="190" ry="34" fill="#000" opacity=".08"/>
+   ${[22,378].map(x=>`<rect x="${x-3}" y="128" width="6" height="48" fill="#3a2214"/><ellipse cx="${x}" cy="124" rx="7" ry="11" fill="#ffb347" opacity=".9"/><ellipse cx="${x}" cy="126" rx="3.5" ry="6" fill="#fff1c2"/>`).join('')}
+  </svg>
+  <div class="hud"><div class="hb" id="hbp"></div><div class="vs">VS</div><div class="hb r" id="hbe"></div></div>
+  <div class="ftr p" id="fp"><div class="flip">${doll(B.p.look,B.p.eq)}</div></div>
+  <div class="ftr e" id="fe"><div class="flip">${doll(B.e.look,B.e.eq)}</div></div>
+  <button class="flee" data-go="flee">Teslim ol</button></div>
+  <div class="log" id="log">${esc(B.e.name)} arenaya çıktı! Kalabalık kükrüyor.</div>
+  <div class="btabs" id="btabs"></div><div class="acts" id="acts"></div>`;
+  $('#battle').classList.add('on');sfx('crowd');hud();acts();setTimeout(()=>turn('p'),700)}
+function hud(){for(const k of['p','e']){const f=B[k];$('#hb'+k).innerHTML=`<div class="n">${esc(f.name)} <span style="font-family:inherit;font-size:11px;color:var(--mut)">Sv ${f.lvl}</span></div>
+  <div class="bar hp"><i style="width:${Math.max(0,f.hp/f.st.hp*100)}%"></i><b>${Math.max(0,f.hp)} / ${f.st.hp}</b></div><div class="bar en"><i style="width:${f.en}%"></i></div>
+  <div class="fx">${[f.block?'Blokta':'',f.dodge?'Sıyrılmada':'',f.counter?'Karşı duruşta':'',f.poison?'Zehirli':'',f.buff?'Öfkeli':'',f.crip?'Yavaş':'',f.stun?'Sersem':''].filter(Boolean).join(' · ')}</div>`;
+  const el=$('#f'+k);let gd=el.querySelector('.guard');const g=f.block||f.counter;if(g&&!gd){gd=document.createElement('div');gd.className='guard';el.appendChild(gd)}if(!g&&gd)gd.remove()}}
+const ag=F=>F.st.agi-(F.crip?8:0);
+function hitC(base,A,D){return clamp(base+(ag(A)-ag(D))*.012,.15,.97)}
+const COST={combo:20,cripple:15,counter:10,bash:25,special:50};
+function canDo(a){const p=B.p;if(COST[a]&&p.en<COST[a])return false;if(a==='bash'&&!p.shield)return false;
+  if(a==='hpot')return S.pot.hp>0&&p.hp<p.st.hp;if(a==='rpot')return S.pot.rage>0&&p.en<100;if(a==='crowd')return p.crowd<3;return true}
+function acts(){if(!B)return;const p=B.p,e=B.e,lock=B.busy||B.over,sp=SP[p.sp],pc=b=>Math.round(hitC(b,p,e)*100);
+  const L={atk:[['quick','q','Hızlı Saldırı',`%${pc(.92)} isabet · +12 enerji`],['heavy','h','Ağır Vuruş',`%${pc(.6)} isabet · 1.8× hasar`],['combo','q','Üçlü Kombo','3 × 0.45 vuruş · 20 enerji'],['cripple','h','Sakatlayıcı Darbe','Rakip 3 tur yavaşlar · 15 enerji']],
+    def:[['block','b','Blok','Hasar −%65 · +28 enerji'],['dodge','b','Sıyrıl','Sonraki saldırıdan kaçış şansı · +18 enerji'],['counter','b','Karşı Saldırı','Hasar yarıya iner, karşılık verirsin · 10 enerji'],['bash','h','Kalkan Darbesi',p.shield?'0.8× · %40 sersemletme · 25 enerji':'Kalkan kuşanman gerekir']],
+    sp:[['special','s',sp[0],p.en<50?`Enerji ${p.en}/50`:sp[1]],['hpot','b','Can İksiri',`×${S.pot.hp} · %40 can`],['rpot','q','Öfke İksiri',`×${S.pot.rage} · +50 enerji`],['crowd','s','Seyirciyi Coştur',`+15 enerji · +%10 altın (${p.crowd}/3)`]]}[B.tab];
+  $('#btabs').innerHTML=[['atk','Saldırı'],['def','Savunma'],['sp','Özel']].map(([k,l])=>`<button data-btab="${k}" class="${B.tab===k?'on':''}">${l}${k==='sp'&&p.en>=50?' ✦':''}</button>`).join('');
+  $('#acts').innerHTML=L.map(([a,c,t,d])=>`<button class="act ${c}" data-act="${a}" ${lock||!canDo(a)?'disabled':''}><b>${t}</b><small>${d}</small></button>`).join('')}
+function float(side,txt,col){const el=document.createElement('div');el.className='flt';el.textContent=txt;el.style.color=col;$('#f'+side).appendChild(el);setTimeout(()=>el.remove(),1150)}
+function anim(side,cls){const el=$('#f'+side);el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),600)}
+function say(t){$('#log').textContent=t}
+const LUNGE=s=>s==='p'?'lungeR':'lungeL';
+function strike(A,D,ds,mult,o={}){let d=A.st.atk*mult*(.85+Math.random()*.3)*(A.buff?1.4:1);const crit=Math.random()*100<A.st.crit;if(crit)d*=1.6;
+  d*=100/(100+D.st.def*4);if(D.block&&!o.pierce)d*=.35;if(D.counter)d*=.5;d=Math.max(1,Math.round(d));D.hp-=d;anim(ds,'hurt');float(ds,(crit?'KRİTİK ':'')+'-'+d,crit?'#ffd24a':'#ff6a4f');
+  if(!o.silent)sfx(crit?'crit':mult>=1.4?'heavy':'hit');
+  if(crit&&o.as==='p')S.q.c++;
+  if(D.block&&D.pv.has('thorns')&&o.as){const r=Math.max(1,Math.round(d*.4));A.hp-=r;setTimeout(()=>float(o.as,'Diken -'+r,'#c9f27a'),220)}
+  return{d,crit}}
+async function swing(side,base,mult,o={}){const A=B[side],os=side==='p'?'e':'p',D=B[os];let ch=o.sure?1:hitC(base,A,D);const dg=D.dodge&&!o.sure;if(dg)ch*=.35;D.dodge=0;
+  if(Math.random()>=ch){float(os,dg?'SIYRILDI':'ISKA','#e8c68a');sfx('miss');return null}
+  const r=strike(A,D,os,mult,{...o,as:side});
+  if(D.counter&&D.hp>0){D.counter=0;hud();await wait(330);anim(os,LUNGE(os));await wait(220);r.ctr=strike(D,A,side,1,{as:os}).d}
+  return r}
+async function doAct(a,side){const A=B[side],os=side==='p'?'e':'p',D=B[os],n=A.name,en=v=>A.en=clamp(A.en+v,0,100),ctr=r=>r&&r.ctr?` ${D.name} karşılık verdi: ${r.ctr}!`:'';
+  if(COST[a])en(-COST[a]);
+  const quiet=async(t,ms=700)=>{say(t);hud();await wait(ms)};
+  if(a==='block'){A.block=1;en(28);const h=Math.round(A.st.hp*.03);A.hp=Math.min(A.st.hp,A.hp+h);float(side,'+'+h,'#7fcf6a');sfx('block');return quiet(`${n} kalkanını kaldırdı ve nefeslendi.`)}
+  if(a==='dodge'){A.dodge=1;en(18);float(side,'SIYRILMA','#8fe9df');sfx('miss');return quiet(`${n} geri çekildi, bir sonraki saldırıyı kolluyor.`)}
+  if(a==='counter'){A.counter=1;float(side,'KARŞI DURUŞ','#8fe9df');sfx('block');return quiet(`${n} karşı saldırı duruşuna geçti.`)}
+  if(a==='hpot'){S.pot.hp--;const h=Math.round(A.st.hp*.4);A.hp=Math.min(A.st.hp,A.hp+h);float(side,'+'+h,'#7fcf6a');sfx('potion');return quiet(`${n} can iksirini içti: +${h} can.`)}
+  if(a==='rpot'){S.pot.rage--;en(50);float(side,'+50 ENERJİ','#6fe7da');sfx('potion');return quiet(`${n} öfke iksirini içti, damarları kaynıyor!`)}
+  if(a==='crowd'){A.crowd++;en(15);float(side,'SEYİRCİ!','#f2b33d');sfx('crowd');return quiet(`${n} kollarını açtı, tribünler ayağa kalktı!`,800)}
+  if(a==='quick'||a==='heavy'){const[b,m,g]=a==='quick'?[.92,.8,12]:[.6,1.8,5];en(g);anim(side,LUNGE(side));await wait(230);const r=await swing(side,b,m);
+    return quiet(r?`${n} ${a==='quick'?'hızlı bir darbe':'ağır bir vuruş'} indirdi: ${r.d} hasar${r.crit?' (kritik!)':''}.${ctr(r)}`:`${D.name} ${a==='quick'?'darbeden':'ağır vuruştan'} sıyrıldı!`,750)}
+  if(a==='combo'){let t=0;for(let i=0;i<3&&D.hp>0&&A.hp>0;i++){anim(side,LUNGE(side));await wait(200);const r=await swing(side,.82,.45);if(r)t+=r.d;hud();await wait(330)}return quiet(`${n} üçlü kombo yaptı: toplam ${t} hasar.`,350)}
+  if(a==='cripple'||a==='bash'){anim(side,LUNGE(side));await wait(230);const r=await swing(side,.85,a==='bash'?.8:.6);let t=`${D.name} darbeyi savuşturdu!`;
+    if(r){if(a==='cripple'){D.crip=3;t=`${n} bacağına vurdu: ${r.d} hasar, ${D.name} 3 tur yavaşladı.`}else if(Math.random()<.4){D.stun=1;t=`${n} kalkanıyla çarptı: ${r.d} hasar, ${D.name} sersemledi!`}else t=`${n} kalkanıyla çarptı: ${r.d} hasar.`;t+=ctr(r)}
+    return quiet(t,750)}
+  // özel yetenek
+  const sp=A.sp;if(side==='p')S.q.s++;
+  if(sp==='heal'){const h=Math.round(A.st.hp*.3);A.hp=Math.min(A.st.hp,A.hp+h);A.block=1;float(side,'+'+h,'#7fcf6a');sfx('heal');return quiet(`${n} Kutsal Işık ile ${h} can kazandı!`,800)}
+  if(sp==='shout'){A.buff=3;float(side,'ÖFKE!','#ff9a3d');sfx('shout');return quiet(`${n} Savaş Narası attı! Saldırısı güçlendi.`,800)}
+  anim(side,LUNGE(side));await wait(230);let t='';
+  if(sp==='fire'){sfx('fire');const r=strike(A,D,os,2,{pierce:1,as:side,silent:1});t=`${n} Alev Patlaması! ${r.d} yakıcı hasar.`}
+  else if(sp==='leech'){const r=await swing(side,1,1.3,{sure:1});const h=Math.round(r.d*.6);A.hp=Math.min(A.st.hp,A.hp+h);setTimeout(()=>float(side,'+'+h,'#7fcf6a'),250);t=`${n} can çaldı: ${r.d} hasar, ${h} can.${ctr(r)}`}
+  else if(sp==='poison'){const r=await swing(side,.9,1);if(r){D.poison=3;sfx('poison');t=`${n} zehirli bıçağı sapladı: ${r.d} hasar ve zehir!${ctr(r)}`}else t='Zehirli darbe boşa gitti!'}
+  else if(sp==='stun'){const r=await swing(side,.85,1.2);if(r){D.stun=1;t=`${n} sersemletti: ${r.d} hasar, ${D.name} bir tur bekleyecek!${ctr(r)}`}else t='Sersemletme ıskaladı!'}
+  else if(sp==='net'){const r=await swing(side,.95,1);if(r){D.stun=1;D.crip=3;t=`${n} ağını fırlattı: ${r.d} hasar, ${D.name} ağa takıldı!${ctr(r)}`}else t='Ağ boşa düştü!'}
+  else if(sp==='freeze'){sfx('ice');const r=await swing(side,1,1.4,{sure:1});D.en=0;const s=Math.random()<.5;if(s)D.stun=1;t=`${n} Buz Kırıcı! ${r.d} hasar, ${D.name} enerjisini yitirdi${s?' ve dondu':''}.${ctr(r)}`}
+  else if(sp==='thunder'){sfx('thunder');let tot=0;for(let i=0;i<3&&D.hp>0;i++){const r=await swing(side,1,.7,{sure:1,silent:i>0});tot+=r.d;hud();await wait(260)}t=`${n} Şimşek Yağmuru! Toplam ${tot} hasar.`}
+  return quiet(t,800)}
+function ai(){const e=B.e,p=B.p,r=Math.random(),low=e.hp<e.st.hp*.35;
+  if(e.en>=50&&(r<.6||low))return'special';
+  if(low&&r<.3)return Math.random()<.5?'block':'dodge';
+  if(p.buff&&e.en>=10&&r<.35)return'counter';
+  const o=[['quick',30],['heavy',25],['block',10],['dodge',8]];if(e.en>=20)o.push(['combo',14]);if(e.en>=15)o.push(['cripple',8]);if(e.en>=10)o.push(['counter',7]);if(e.shield&&e.en>=25)o.push(['bash',10]);
+  let x=Math.random()*o.reduce((s,a)=>s+a[1],0);for(const[a,w]of o){if((x-=w)<0)return a}return'quick'}
+async function turn(side){if(!B||B.over)return;const A=B[side],other=side==='p'?'e':'p';A.block=0;A.dodge=0;A.counter=0;if(A.buff)A.buff--;if(A.crip)A.crip--;
+  if(A.poison){const d=Math.max(1,Math.round(A.st.hp*.06));A.hp-=d;A.poison--;float(side,'-'+d,'#9be36b');sfx('poison');say(`${A.name} zehirden ${d} hasar aldı.`);hud();await wait(650);if(check())return}
+  if(A.stun){A.stun=0;say(`${A.name} sersemlemiş, turunu kaçırdı!`);hud();await wait(900);return turn(other)}
+  hud();if(side==='p'){B.busy=false;acts();return}
+  B.busy=true;acts();await wait(450);await doAct(ai(),'e');if(check())return;turn('p')}
+function revive(k){const F=B[k];if(F.hp<=0&&F.pv.has('rebirth')&&!F.revived){F.revived=1;F.hp=Math.round(F.st.hp*.35);float(k,'KÜLLERİNDEN DOĞDU','#ff9a3d');sfx('heal');say(`${F.name} Anka Tüyü ile küllerinden doğdu!`);hud()}}
+function check(){revive('p');revive('e');if(B.e.hp<=0){finish(true);return true}if(B.p.hp<=0){finish(false);return true}return false}
+async function playerAct(a){if(!B||B.busy||B.over||!canDo(a))return;B.busy=true;acts();await doAct(a,'p');if(check())return;await wait(250);turn('e')}
+function finish(win){B.over=true;B.busy=true;acts();hud();const lvl=B.enemy.lvl;let gold=0,xp=0,gems=0,lpd=0,note='';
+  if(B.mode==='t'){const i=B.meta;gold=win?40+lvl*28:8+lvl*4;xp=win?30+lvl*18:10+lvl*5;if(win&&i===S.tour){gems=5+i*2;S.tour++;note=i+1<TOUR.length?`Yeni rakip açıldı: ${TOUR[i+1][0]}`:'Turnuvanın tüm şampiyonlarını yendin!'}else if(win)gold=Math.round(gold*.5)}
+  else{gold=win?30+lvl*12:5+lvl*3;xp=win?20+lvl*9:8+lvl*3;const dl=lpDelta(+B.enemy.lp||0),before=lgIdx(S.lp);lpd=win?dl.w:-Math.min(dl.l,S.lp);S.lp+=lpd;const after=lgIdx(S.lp);
+    if(after>before){note=`${LG[after][0]} Ligi’ne yükseldin!`;if(after>S.maxLg){gems+=LG_RW[after];note+=` İlk kez ulaştığın için +${LG_RW[after]} elmas.`;S.maxLg=after}}
+    else if(after<before)note=`${LG[after][0]} Ligi’ne düştün. Geri dönmek için ${LG[before][1]-S.lp} puan kazan.`;
+    const me=BOARD.find(r=>r.me);if(me)me.lp=S.lp;BOARD.sort((a,b)=>b.lp-a.lp);arenaState='idle'}
+  const cb=B.p.crowd;if(cb)gold=Math.round(gold*(1+.1*cb));
+  qCheck();if(win){S.wins++;S.q.w++;if(B.mode==='a')S.q.a++}else S.losses++;
+  const ups=gain(gold,xp,gems);save();sfx(win?'win':'lose');if(ups.length||note.includes('yükseldin'))setTimeout(()=>sfx('lvl'),1100);
+  setTimeout(()=>modal(`<div class="big" style="color:${win?'var(--gold)':'#ff7a62'}">${win?'Zafer!':'Yenilgi'}</div>
+   <p style="text-align:center;margin:0 0 12px" class="muted">${win?`${esc(B.e.name)} kumlara serildi. Kalabalık adını haykırıyor.`:`${esc(B.e.name)} bu sefer üstün geldi. Ekipmanını güçlendir ve geri dön.`}</p>
+   <div class="cmp"><div><span class="muted">Altın</span><b>${money('+'+gold,'g')}</b></div><div><span class="muted">Tecrübe</span><b>+${xp}</b></div>${gems?`<div><span class="muted">Elmas</span><b>${money('+'+gems,'e')}</b></div>`:''}${B.mode==='a'?`<div><span class="muted">Lig puanı</span><b class="${lpd>=0?'up':'dn'}">${lpd>=0?'+':''}${lpd}</b></div>`:''}</div>
+   ${cb?`<p style="text-align:center;margin:0 0 8px" class="muted">Seyirci bonusu: +%${cb*10} altın</p>`:''}
+   ${ups.length?`<p style="text-align:center;color:var(--gold);font-weight:800">Seviye ${S.lvl}! +${ups.length*4} nitelik puanı, +${ups.length*3} elmas</p>`:''}
+   ${note?`<p style="text-align:center;font-weight:700">${esc(note)}</p>`:''}
+   <button class="btn full" data-go="leave">Devam</button>`),900)}
+
+/* ---------- modal ---------- */
+function modal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+
+/* ---------- olaylar ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set]');if(!t){if(e.target.id==='modal'&&!(B&&B.over))closeModal();return}
+  const d=t.dataset;
+  if(d.tab){TAB=d.tab;sfx('click');render();$('#main').scrollTop=0;return}
+  if(d.set){draft[d.set]=d.n?+d.v:d.v;if(d.set==='g'&&d.v==='k')draft.beard='yok';draft.name=$('#nm').value;const sc=$('#main').scrollTop;drawCreate();$('#main').scrollTop=sc;return}
+  if(d.shop){SHOPT=d.shop;sfx('click');shopView();return}
+  if(d.attr){if(S.pts>0){S.attr[d.attr]++;S.pts--;sfx('equip');save();render()}return}
+  if(d.item){if(d.mode==='inv'){const it=IT[d.item];if(S.eq[it.slot]===it.id){if(it.slot==='weapon'){toast('Silahsız arenaya çıkılmaz!');return}delete S.eq[it.slot]}else S.eq[it.slot]=it.id;sfx('equip');save();render()}else{sfx('click');itemModal(d.item)}return}
+  if(d.act){playerAct(d.act);return}
+  if(d.btab){if(B){B.tab=d.btab;sfx('click');acts()}return}
+  if(d.quest){const q=QUESTS.find(x=>x[0]===d.quest);if(q&&S.q[q[0]]>=q[2]&&!S.q.got.includes(q[0])){S.q.got.push(q[0]);if(q[3]==='e')S.gems+=q[4];else S.gold+=q[4];sfx('buy');save();render();toast('Görev ödülü alındı!')}return}
+  if(d.pot){const pt=POTS.find(x=>x[0]===d.pot);if(pt&&S.gold>=pt[3]){S.gold-=pt[3];S.pot[pt[0]]++;sfx('potion');save();render()}return}
+  if(d.fight){const k=d.fight[0],i=+d.fight.slice(1);if(k==='t')startBattle(tourBot(i),'t',i);else if(OPP[i])startBattle(OPP[i],'a',i);return}
+  const go=d.go;if(!go)return;const id=d.id;
+  if(go==='done'){const nm=$('#nm').value.trim().replace(/\s+/g,' ');if(nm.length<2){toast('Gladyatörüne en az 2 harfli bir isim ver.');$('#nm').focus();return}
+    const look=cleanLook(draft);if(editMode){S.name=nm;S.look=look;save();toast('Görünüm kaydedildi')}else{S=fresh(nm,look);save();toast('Hoş geldin, '+nm+'! İlk rakibin Turnuva’da.')}TAB='char';render();$('#main').scrollTop=0}
+  if(go==='cancel'){render()}
+  if(go==='edit'){create(true)}
+  if(go==='daily'){if(S.daily===today())return;S.daily=today();const g=100+S.lvl*20;S.gold+=g;S.gems+=5;sfx('lvl');save();render();modal(`<div class="big" style="color:var(--gold)">Günlük Sandık</div><div class="cmp"><div><span class="muted">Altın</span><b>${money('+'+g,'g')}</b></div><div><span class="muted">Elmas</span><b>${money('+5','e')}</b></div></div><p class="muted" style="text-align:center">Yarın yine gel, sandık yenilenir.</p><button class="btn full" data-go="close">Harika</button>`)}
+  if(go==='buy'){const it=IT[id];const k=it.cur==='e'?'gems':'gold';if(S[k]<it.p||S.lvl<it.lv||S.owned.includes(id))return;S[k]-=it.p;S.owned.push(id);S.eq[it.slot]=id;sfx('buy');save();closeModal();render();toast(it.n+' senin! Kuşandın.')}
+  if(go==='equip'){S.eq[IT[id].slot]=id;sfx('equip');save();closeModal();render()}
+  if(go==='unequip'){const it=IT[id];if(it.slot==='weapon'){toast('Silahsız arenaya çıkılmaz!');return}delete S.eq[it.slot];save();closeModal();render()}
+  if(go==='close')closeModal();
+  if(go==='snd'){S.snd=!S.snd;save();header();if(S.snd)sfx('click')}
+  if(go==='refresh'){arenaState='idle';arenaView()}
+  if(go==='logout'){if(DB&&ME){clearTimeout(cT);NET.signOut()}return}
+  if(go==='authsw'){authMode=authMode==='in'?'up':'in';authView();return}
+  if(go==='reset'){doReset();return}
+  if(go==='offline'){offline();return}
+  if(go==='retry'){location.reload();return}
+  if(go==='flee'){if(B&&!B.over){B.p.hp=0;finish(false)}}
+  if(go==='leave'){closeModal();$('#battle').classList.remove('on');B=null;render();$('#main').scrollTop=0}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='af'){e.preventDefault();doAuth()}});
+document.addEventListener('input',e=>{if(e.target.id==='nm'&&draft)draft.name=e.target.value});
+
+/* ---------- başlat: giriş & sunucu ---------- */
+function shell(on){$('#top').hidden=!on;$('#nav').hidden=!on}
+function splash(msg,btns=''){shell(false);$('#main').innerHTML=`<div class="auth" style="text-align:center"><h1 style="font-size:32px;margin-bottom:10px">Arena Efsanesi</h1><p class="muted">${msg}</p>${btns}</div>`}
+function authView(err=''){shell(false);const up=authMode==='up';
+  $('#main').innerHTML=`<div class="auth"><div class="stage" style="width:min(44vw,165px);aspect-ratio:160/215;margin:0 auto 14px">${doll({g:'e',skin:2,hc:0,hs:'kisa',beard:'gur',top:'tunik',topc:1,bot:'pantolon',botc:4,paint:'kizil'},{weapon:'gladius',head:'galea',shield:'scutum',cape:'kizilpel'})}</div>
+  <h1 style="font-size:32px;text-align:center">Arena Efsanesi</h1><p class="muted" style="text-align:center;margin:6px 0 16px">${up?'Yeni gladyatör hesabı oluştur.':'Gladyatörüne geri dön.'}</p>
+  <form id="af" novalidate><input class="inp" id="em" type="email" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="E-posta">
+  <input class="inp" id="pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="Şifre${up?' (en az 6 karakter)':''}">
+  <div class="err" id="aerr">${esc(err)}</div>
+  <button class="btn full" id="asub" type="submit">${up?'Hesap oluştur':'Giriş yap'}</button></form>
+  <div class="row" style="justify-content:space-between;margin-top:10px;flex-wrap:wrap"><button class="lnk" data-go="authsw">${up?'Hesabım var, giriş yap':'Hesabın yok mu? Kayıt ol'}</button>${up?'':'<button class="lnk" data-go="reset">Şifremi unuttum</button>'}</div></div>`}
+const AERR={'auth/invalid-email':'E-posta adresi geçersiz.','auth/missing-password':'Şifreni yaz.','auth/missing-email':'E-posta adresini yaz.','auth/weak-password':'Şifre en az 6 karakter olmalı.','auth/email-already-in-use':'Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.','auth/invalid-credential':'E-posta ya da şifre yanlış.','auth/invalid-login-credentials':'E-posta ya da şifre yanlış.','auth/wrong-password':'E-posta ya da şifre yanlış.','auth/user-not-found':'Bu e-postayla bir hesap yok.','auth/too-many-requests':'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.','auth/network-request-failed':'İnternet bağlantını kontrol et.','auth/operation-not-allowed':'E-posta ile giriş Firebase’de henüz açılmamış.'};
+async function doAuth(){const em=$('#em').value.trim(),pw=$('#pw').value,btn=$('#asub');btn.disabled=true;$('#aerr').textContent='';
+  try{if(authMode==='up')await NET.signUp(em,pw);else await NET.signIn(em,pw)}catch(e){$('#aerr').textContent=AERR[e.code]||'Bir sorun oldu, tekrar dene.';btn.disabled=false}}
+async function doReset(){const em=$('#em').value.trim();if(!em){$('#aerr').textContent='Önce e-posta adresini yaz.';return}
+  try{await NET.reset(em);$('#aerr').textContent='';toast('Şifre sıfırlama bağlantısı e-postana gönderildi.')}catch(e){$('#aerr').textContent=AERR[e.code]||'Gönderilemedi, adresi kontrol et.'}}
+function readLocal(){try{return migrate(JSON.parse(localStorage.getItem(lkey())))}catch(e){return null}}
+async function onUser(u){clearTimeout(cT);if(B){$('#battle').classList.remove('on');B=null}closeModal();OPP=[];BOARD=[];arenaState='idle';
+  if(!u){ME=null;DB=null;S=null;authMode='in';authView();return}
+  ME=u.uid;DB=null;splash('Gladyatörün getiriliyor…');
+  const loc=readLocal();let cl=null,ok=false;
+  try{const d=await Promise.race([NET.loadSave(ME),wait(12000).then(()=>{throw new Error('zaman aşımı')})]);ok=true;if(d&&d.s)cl=migrate(JSON.parse(d.s))}catch(e){console.warn(e)}
+  S=cl&&(!loc||cl.updated>=loc.updated)?cl:loc;
+  if(ok){DB=NET;if(S)cloudSave()}else toast('Sunucuya ulaşılamadı; ilerlemen şimdilik bu cihazda saklanıyor.');
+  TAB='char';render();$('#main').scrollTop=0}
+function offline(){ME=null;DB=null;S=readLocal();TAB='char';render()}
+let started=false;
+function boot(){if(started)return;started=true;NET.onUser(onUser)}
+splash('Arena kapıları açılıyor…');
+window.addEventListener('net-ready',boot);
+window.addEventListener('net-fail',()=>{if(started)return;started=true;
+  splash(window.NET_ERROR==='config'?'Sunucu ayarları henüz yapılmadı. Şimdilik bu cihazda çevrimdışı oynayabilirsin.':'Sunucuya bağlanılamadı. İnternet bağlantını kontrol et.',
+  `<div class="row" style="justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="btn dim" data-go="retry">Tekrar dene</button><button class="btn" data-go="offline">Çevrimdışı oyna</button></div>`)});
+if(window.NET)boot();
+setTimeout(()=>{if(!started){window.NET_ERROR='load';window.dispatchEvent(new Event('net-fail'))}},15000);
+}
+</script>
+</body>
+</html>

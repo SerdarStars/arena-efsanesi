@@ -1,0 +1,17 @@
+{
+  "name": "Arena Efsanesi",
+  "short_name": "Arena",
+  "description": "Kendi gladyatörünü yarat, giydir ve arenada arkadaşlarınla dövüş.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#170d0a",
+  "theme_color": "#170d0a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
