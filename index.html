@@ -435,7 +435,7 @@ function randBot(lvl,seed){const r=rng(seed),pick=a=>a[Math.floor(r()*a.length)]
 /* ---------- durum & kayıt ---------- */
 const KEY='arena-efsanesi-v1';
 let S=null,DB=null,ME=null,authMode='in',TAB='char',SHOPT='weapon';
-function fresh(name,look){return{v:1,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,friends:[],q:{day:'',w:0,a:0,c:0,s:0,got:[]},updated:Date.now()}}
+function fresh(name,look){return{v:1,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,friends:[],af:{},q:{day:'',w:0,a:0,c:0,s:0,got:[]},updated:Date.now()}}
 function cleanLook(l){l=l&&typeof l==='object'?l:{};const inA=(v,a,d)=>a.some(x=>x[0]===v)?v:d,ix=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
   return{g:l.g==='k'?'k':'e',skin:ix(l.skin,6),hc:ix(l.hc,7),hs:inA(l.hs,HAIRS,'kisa'),beard:inA(l.beard,BEARDS,'yok'),paint:inA(l.paint,PAINTS,'yok'),top:inA(l.top,TOPS,'tunik'),topc:ix(l.topc,6),bot:inA(l.bot,BOTS,'pantolon'),botc:ix(l.botc,6)}}
 function cleanEq(e){const o={};if(e&&typeof e==='object')for(const s of SLOTS){const id=e[s];if(typeof id==='string'&&IT[id]&&IT[id].slot===s)o[s]=id}return o}
@@ -443,7 +443,7 @@ function cleanAttr(a){const o={},n=v=>Number.isFinite(+v)?clamp(Math.floor(+v),0
 function migrate(d){if(!d||typeof d!=='object'||!d.name)return null;const f=fresh(String(d.name).slice(0,16),cleanLook(d.look));
   Object.assign(f,{lvl:clamp(+d.lvl||1,1,200),xp:Math.max(0,+d.xp||0),gold:Math.max(0,+d.gold||0),gems:Math.max(0,+d.gems||0),pts:Math.max(0,+d.pts||0),attr:cleanAttr(d.attr),
     owned:Array.isArray(d.owned)?d.owned.filter(x=>IT[x]):['tahta'],eq:cleanEq(d.eq),tour:clamp(+d.tour||0,0,TOUR.length),lp:Math.max(0,+d.lp||0),week:String(d.week||weekKey()),wins:+d.wins||0,losses:+d.losses||0,daily:String(d.daily||''),updated:+d.updated||0});
-  const ni=v=>Number.isFinite(+v)?clamp(Math.floor(+v),0,999):0;if(d.pot&&typeof d.pot==='object')f.pot={hp:ni(d.pot.hp),rage:ni(d.pot.rage)};f.snd=d.snd!==false;f.maxLg=clamp(Math.floor(+d.maxLg)||lgIdx(f.lp),0,6);f.friends=Array.isArray(d.friends)?d.friends.filter(x=>typeof x==='string'&&x.length<80).slice(0,50):[];
+  const ni=v=>Number.isFinite(+v)?clamp(Math.floor(+v),0,999):0;if(d.pot&&typeof d.pot==='object')f.pot={hp:ni(d.pot.hp),rage:ni(d.pot.rage)};f.snd=d.snd!==false;f.maxLg=clamp(Math.floor(+d.maxLg)||lgIdx(f.lp),0,6);f.af={};if(d.af&&typeof d.af==='object'){const t=Date.now()-864e5;for(const k of Object.keys(d.af).slice(0,200)){const a=Array.isArray(d.af[k])?d.af[k].filter(x=>+x>t).map(Number).slice(-10):[];if(a.length)f.af[k]=a}}f.friends=Array.isArray(d.friends)?d.friends.filter(x=>typeof x==='string'&&x.length<80).slice(0,50):[];
   if(d.q&&typeof d.q==='object')f.q={day:String(d.q.day||''),w:ni(d.q.w),a:ni(d.q.a),c:ni(d.q.c),s:ni(d.q.s),got:Array.isArray(d.q.got)?d.q.got.filter(k=>QUESTS.some(q=>q[0]===k)):[]};
   for(const s in f.eq)if(!f.owned.includes(f.eq[s]))delete f.eq[s];return f}
 function qCheck(){const t=today();if(S.q.day!==t)S.q={day:t,w:0,a:0,c:0,s:0,got:[]}}
@@ -547,15 +547,19 @@ function arenaView(){const i=lgIdx(S.lp),[ln,,lc]=LG[i],nx=LG[i+1],lo=LG[i][1],p
    <div class="muted" style="font-size:13px;margin-top:5px">${nx?`${nx[0]} Ligi’ne ${nx[1]-S.lp} puan kaldı${i>0?` · ${lo} puanın altına düşersen ${LG[i-1][0]}’a inersin`:''}`:'Zirvedesin! Challenger’da kalmak için kazanmaya devam et.'}</div>
    <div class="lgs">${LG.map((l,k)=>`<div class="${k===i?'on':''} ${k>i?'off':''}">${crest(k,34)}<small>${l[0]}</small></div>`).join('')}</div></div>
    <div class="row" style="justify-content:space-between;margin:4px 0 8px"><h2 style="font-size:18px">Rakipler</h2><button class="btn dim" data-go="refresh" style="min-height:40px">Yenile</button></div>
-   <p class="muted" style="margin:-2px 0 10px;font-size:13.5px">Senden yüksek puanlı rakibi yenersen çok puan alırsın; zayıf rakibe yenilirsen çok puan kaybedersin.</p>
+   <p class="muted" style="margin:-2px 0 10px;font-size:13.5px">Kazanacağın puan rakibin hem lig puanına hem gücüne bağlı. Güçlü rakibi yenmek çok puan getirir; zayıfı yenmek az getirir. Aynı oyuncuyu bir günde iki kez yendikten sonra ondan puan alamazsın.</p>
    <div id="opps" class="ladder"></div>
    <h2 style="font-size:18px;margin:18px 0 8px">Genel sıralama</h2><div id="board" class="panel" style="padding:6px 10px"></div>`;
   drawOpps();drawBoard();if(arenaState==='idle')loadArena()}
-function lpDelta(op){const E=1/(1+Math.pow(10,(op-S.lp)/300));return{w:clamp(Math.round(8+32*(1-E)),8,40),l:clamp(Math.round(5+25*E),5,30)}}
+const myPow=()=>power(stats(S.attr,S.eq,S.lvl));
+function rating(o){return(+o.lp||0)+400*Math.log10(Math.max(1,power(stats(o.attr,o.eq,o.lvl))))}
+function farmN(o){if(!o||o.bot||!o.id)return 0;const t=Date.now()-864e5;return((S.af&&S.af[o.id])||[]).filter(x=>x>t).length}
+function lpDelta(o){const E=1/(1+Math.pow(10,(rating(o)-rating({lp:S.lp,attr:S.attr,eq:S.eq,lvl:S.lvl}))/300)),f=[1,.5,0][Math.min(farmN(o),2)];
+  return{w:Math.round(clamp(Math.round(4+36*(1-E)),2,40)*f),l:clamp(Math.round(5+25*E),5,30),f}}
 function drawOpps(){const el=$('#opps');if(!el)return;
   if(arenaState==='loading'){el.innerHTML='<p class="muted">Arenadaki gladyatörler aranıyor…</p>';return}
-  el.innerHTML=(OPP.length?'':'<p class="muted">Rakip bulunamadı.</p>')+OPP.map((o,i)=>{const d=lpDelta(o.lp);return`<div class="rung"><div class="pt">${doll(o.look,o.eq,{still:1,vb:'30 -4 100 110'})}</div>
-   <div><h3>${esc(o.name)}${o.bot?'<span class="badge" style="color:var(--mut)">Bot</span>':''}</h3><div class="muted">Sv ${o.lvl} · Güç ${power(stats(o.attr,o.eq,o.lvl))}</div><div style="font-size:13.5px;margin-top:2px">${lgBadge(o.lp)} <span class="muted">${o.lp} puan</span></div><div style="font-size:13px"><span class="up">Kazanırsan +${d.w}</span> <span class="muted">·</span> <span class="dn">Kaybedersen −${d.l}</span></div></div>
+  el.innerHTML=(OPP.length?'':'<p class="muted">Rakip bulunamadı.</p>')+OPP.map((o,i)=>{const d=lpDelta(o);return`<div class="rung"><div class="pt">${doll(o.look,o.eq,{still:1,vb:'30 -4 100 110'})}</div>
+   <div><h3>${esc(o.name)}${o.bot?'<span class="badge" style="color:var(--mut)">Bot</span>':''}</h3><div class="muted">Sv ${o.lvl} · Güç ${power(stats(o.attr,o.eq,o.lvl))}</div><div style="font-size:13.5px;margin-top:2px">${lgBadge(o.lp)} <span class="muted">${o.lp} puan</span></div><div style="font-size:13px"><span class="up">Kazanırsan +${d.w}${d.f<1?(d.f?' (bugün tekrar)':' (bugün yeterince yendin)'):''}</span> <span class="muted">·</span> <span class="dn">Kaybedersen −${d.l}</span></div></div>
    <button class="btn red" data-fight="a${i}" style="min-height:42px;padding:0 13px">Savaş</button></div>`}).join('')+
    (OPP.some(o=>o.bot)?`<p class="muted" style="font-size:13px">${DB?'Puanına yakın yeterli gerçek oyuncu yok; boşluklar gezgin botlarla dolduruldu.':'Çevrimdışısın; şimdilik gezgin botlarla dövüşüyorsun. Lig puanın bu cihazda kaydedilir.'}</p>`:'')}
 function drawBoard(){const el=$('#board');if(!el)return;
@@ -567,8 +571,10 @@ async function loadArena(){arenaState='loading';drawOpps();let real=[];
     if(list)for(const d of list){if(d.id===ME)continue;const x=d.data;if(!x||!x.name)continue;
       real.push({id:d.id,name:String(x.name).slice(0,16),look:cleanLook(x.look),eq:cleanEq(x.eq),attr:cleanAttr(x.attr),lvl:clamp(Math.floor(+x.lvl)||1,1,200),lp:clamp(Math.floor(+x.lp)||0,0,99999),bot:false})}}catch(e){}}
   BOARD=real.concat([{name:S.name,lp:S.lp,lvl:S.lvl,me:1}]).sort((a,b)=>b.lp-a.lp);
-  real.sort((a,b)=>(Math.abs(a.lp-S.lp)+Math.abs(a.lvl-S.lvl)*15)-(Math.abs(b.lp-S.lp)+Math.abs(b.lvl-S.lvl)*15));
-  OPP=real.slice(0,5);const seed=Date.now()&0xffff,r=rng(seed);
+  const mp=myPow(),pw=o=>power(stats(o.attr,o.eq,o.lvl)),fresh30=o=>!((S.af&&S.af[o.id])||[]).some(x=>Date.now()-x<18e5);
+  real=real.filter(o=>{const q=pw(o)/mp;return q>=.65&&q<=1.6&&farmN(o)<2&&fresh30(o)});
+  real.sort((a,b)=>Math.abs(Math.log(pw(a)/mp))*300+Math.abs(a.lp-S.lp)-(Math.abs(Math.log(pw(b)/mp))*300+Math.abs(b.lp-S.lp)));
+  OPP=real.slice(0,3);const seed=Date.now()&0xffff,r=rng(seed);
   for(let i=0;OPP.length<4;i++){const b=randBot(clamp(S.lvl+[-1,0,0,1,1][i%5],1,200),seed+i*31);b.lp=Math.max(0,S.lp+Math.round((r()-.45)*160));OPP.push(b)}
   OPP.sort((a,b)=>b.lp-a.lp);arenaState='done';drawOpps();drawBoard()}
 
@@ -786,7 +792,7 @@ async function playerAct(a){if(!B||B.busy||B.over||!canDo(a))return;B.busy=true;
 function finish(win){B.over=true;B.busy=true;acts();hud();if(B.live){const L=B.live;if(!B.remoteEnd)liveSend(true).then(()=>liveStop(L));else liveStop(L)}const lvl=B.enemy.lvl;let gold=0,xp=0,gems=0,lpd=0,note='';
   if(B.mode==='t'){const i=B.meta;gold=win?40+lvl*28:8+lvl*4;xp=win?30+lvl*18:10+lvl*5;if(win&&i===S.tour){gems=5+i*2;S.tour++;note=i+1<TOUR.length?`Yeni rakip açıldı: ${TOUR[i+1][0]}`:'Turnuvanın tüm şampiyonlarını yendin!'}else if(win)gold=Math.round(gold*.5)}
   else if(B.mode!=='a'){const l=B.mode==='l';gold=win?(l?50:25)+lvl*(l?12:10):5+lvl*3;xp=win?(l?40:20)+lvl*9:8+lvl*3;note=l?'Canlı düello: lig puanı değişmez.':'Dostluk maçı: lig puanı değişmez.'}
-  else{gold=win?30+lvl*12:5+lvl*3;xp=win?20+lvl*9:8+lvl*3;const dl=lpDelta(+B.enemy.lp||0),before=lgIdx(S.lp);lpd=win?dl.w:-Math.min(dl.l,S.lp);S.lp+=lpd;const after=lgIdx(S.lp);
+  else{gold=win?30+lvl*12:5+lvl*3;xp=win?20+lvl*9:8+lvl*3;const dl=lpDelta(B.enemy),before=lgIdx(S.lp);lpd=win?dl.w:-Math.min(dl.l,S.lp);if(win&&B.enemy.id&&!B.enemy.bot){S.af=S.af||{};(S.af[B.enemy.id]=S.af[B.enemy.id]||[]).push(Date.now())}if(win&&dl.f<1)note=dl.f?'Bu rakibi bugün tekrar yendiğin için yarım puan aldın.':'Bu rakibi bugün yeterince yendin; puan verilmedi.';S.lp+=lpd;const after=lgIdx(S.lp);
     if(after>before){note=`${LG[after][0]} Ligi’ne yükseldin!`;if(after>S.maxLg){gems+=LG_RW[after];note+=` İlk kez ulaştığın için +${LG_RW[after]} elmas.`;S.maxLg=after}}
     else if(after<before)note=`${LG[after][0]} Ligi’ne düştün. Geri dönmek için ${LG[before][1]-S.lp} puan kazan.`;
     const me=BOARD.find(r=>r.me);if(me)me.lp=S.lp;BOARD.sort((a,b)=>b.lp-a.lp);arenaState='idle'}
