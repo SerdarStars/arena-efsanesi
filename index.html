@@ -765,7 +765,7 @@ function rlNew(){G={k:'rl',chip:Math.min(50,maxBet()),bets:{},rot:0,hist:[],msg:
 const rlTotal=()=>Object.values(G.bets).reduce((a,b)=>a+b,0);
 function rlDraw(){const r=G,chips=[10,50,100,500].filter(c=>c<=maxBet()),tot=rlTotal(),chip=(k)=>r.bets[k]?`<i class="chp">${r.bets[k]}</i>`:'';
   const wheel=RORD.map((n,i)=>{const a0=(i*360/37-90-180/37)*Math.PI/180,a1=((i+1)*360/37-90-180/37)*Math.PI/180;return`<path d="M0 0 L${(100*Math.cos(a0)).toFixed(2)} ${(100*Math.sin(a0)).toFixed(2)} A100 100 0 0 1 ${(100*Math.cos(a1)).toFixed(2)} ${(100*Math.sin(a1)).toFixed(2)}Z" fill="${rCol(n)}" stroke="#c98a1c" stroke-width=".6"/><text transform="rotate(${i*360/37}) translate(0 -86)" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">${n}</text>`}).join('');
-  $('#gw').innerHTML=gTop('Klasik Rulet')+`<div class="rwheel"><svg viewBox="-112 -112 224 224"><g id="rw" style="transform:rotate(${r.rot}deg)">${wheel}<circle r="70" fill="#3a2016" stroke="#c98a1c" stroke-width="3"/>${Array.from({length:8},(_,i)=>`<path d="M0 0 L${(66*Math.cos(i*Math.PI/4)).toFixed(1)} ${(66*Math.sin(i*Math.PI/4)).toFixed(1)}" stroke="#c98a1c" stroke-width="3"/>`).join('')}<circle r="14" fill="#c98a1c"/></g><circle r="102" fill="none" stroke="#6b4423" stroke-width="6"/><path d="M-8 -112 L8 -112 L0 -96Z" fill="#fff" stroke="#2a160d"/></svg>
+  $('#gw').innerHTML=gTop('Klasik Rulet')+`<div class="rwheel"><svg viewBox="-112 -112 224 224"><g id="rw" transform="rotate(${r.rot})">${wheel}<circle r="70" fill="#3a2016" stroke="#c98a1c" stroke-width="3"/>${Array.from({length:8},(_,i)=>`<path d="M0 0 L${(66*Math.cos(i*Math.PI/4)).toFixed(1)} ${(66*Math.sin(i*Math.PI/4)).toFixed(1)}" stroke="#c98a1c" stroke-width="3"/>`).join('')}<circle r="14" fill="#c98a1c"/></g><circle r="102" fill="none" stroke="#6b4423" stroke-width="6"/><g id="rbg" transform="rotate(0)"><circle id="rbl" cx="0" cy="-78" r="5.5" fill="#fff" stroke="#8a8a8a" stroke-width="1" opacity="${r.ballOn?1:0}"/></g><path d="M-8 -112 L8 -112 L0 -96Z" fill="#fff" stroke="#2a160d"/></svg>
    <div class="rhist">${r.hist.map(n=>`<span style="background:${rCol(n)}">${n}</span>`).join('')}</div></div>
    <div class="gmsg cz">${esc(r.msg)}</div>
    <div class="rtab"><button class="rz" data-rb="n0" style="background:${rCol(0)}">0${chip('n0')}</button>${Array.from({length:36},(_,i)=>i+1).map(n=>`<button data-rb="n${n}" style="background:${rCol(n)}">${n}${chip('n'+n)}</button>`).join('')}</div>
@@ -776,10 +776,13 @@ function rlDraw(){const r=G,chips=[10,50,100,500].filter(c=>c<=maxBet()),tot=rlT
 function rlBet(k){const r=G;if(!r||r.k!=='rl'||r.spin)return;if(r.last){r.bets={};r.last=0}const t=rlTotal();if(t+r.chip>maxBet())return toast('Masa sınırına ulaştın.');if(t+r.chip>S.gold)return toast('Yeterli altının yok.');
   r.bets[k]=(r.bets[k]||0)+r.chip;tone(1500,.05,'triangle',.08);rlDraw()}
 async function rlSpin(){const r=G,tot=rlTotal();if(r.spin||!tot||tot>S.gold)return;r.spin=1;r.lock=1;S.gold-=tot;save();r.msg='Rien ne va plus…';
-  const n=Math.floor(Math.random()*37),idx=RORD.indexOf(n);r.rot=r.rot-(r.rot%360)+360*5+(360-idx*360/37);rlDraw();
-  const g=$('#rw');g.style.transition='none';g.style.transform=`rotate(${r.rot-360*5}deg)`;void g.offsetWidth;g.style.transition='transform 4.5s cubic-bezier(.12,.7,.1,1)';g.style.transform=`rotate(${r.rot}deg)`;
-  for(let i=0;i<26;i++)setTimeout(()=>tone(1100+Math.random()*300,.025,'square',.04),i*i*6.5);
-  await wait(4700);let win=0;for(const[k,v]of Object.entries(r.bets))win+=v*rlWin(k,n);r.hist=[n,...r.hist].slice(0,10);r.spin=0;r.lock=0;r.last=1;
+  const n=Math.floor(Math.random()*37),idx=RORD.indexOf(n),from=r.rot,to=from-(from%360)+360*5+(360-idx*360/37);r.ballOn=1;rlDraw();try{$('#game').scrollTo({top:0,behavior:'smooth'})}catch(e){$('#game').scrollTop=0}
+  const w=$('#rw'),bg=$('#rbg'),bl=$('#rbl'),D=4800,t0=performance.now();
+  for(let i=0;i<26;i++)setTimeout(()=>tone(1100+Math.random()*300,.025,'square',.04),i*i*7);
+  const frame=k=>{const e=1-Math.pow(1-k,4),eb=1-Math.pow(1-k,3);w.setAttribute('transform',`rotate(${(from+(to-from)*e).toFixed(2)})`);bg.setAttribute('transform',`rotate(${(-2880*(1-eb)).toFixed(2)})`);
+    const fall=k<.72?0:Math.min(1,(k-.72)/.22);bl.setAttribute('cy',(-101+23*fall-(fall>0&&fall<1?Math.abs(Math.sin(fall*14))*5*(1-fall):0)).toFixed(2))};
+  await Promise.race([new Promise(res=>{const f=t=>{const k=Math.min(1,(t-t0)/D);frame(k);if(k<1)requestAnimationFrame(f);else res()};requestAnimationFrame(f)}),wait(D+400)]);
+  frame(1);r.rot=to;await wait(250);let win=0;for(const[k,v]of Object.entries(r.bets))win+=v*rlWin(k,n);r.hist=[n,...r.hist].slice(0,10);r.spin=0;r.lock=0;r.last=1;
   r.msg=payout(win>tot?1:win?0:-1,win,`${n} ${n===0?'yeşil':REDS.has(n)?'kırmızı':'siyah'} · ${win>tot?`Kazandın! +${win-tot} altın`:win?`${win} altın geri aldın`:`Kaybettin. −${tot} altın`}`);rlDraw()}
 /* ===== PİŞTİ ===== */
 const psPts=cs=>cs.reduce((a,c)=>a+(c.r==='A'||c.r==='J'?1:c.r==='2'&&c.s==='♣'?2:c.r==='10'&&c.s==='♦'?3:0),0);
