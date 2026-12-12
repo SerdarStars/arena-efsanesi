@@ -374,6 +374,10 @@ const IT={};
 ['incikolye','neck','İnci Kolye','neck','#f4efe4','#c9ccd1',500,'g',3,1,{hp:15,agi:3}],
 ['kelebek','wings','Kelebek Kanatları','feather','#ff8ac2','#7b5cff',180,'e',7,3,{agi:10,crit:4}],
 ['gulaura','aura','Gül Aurası','aura','#ff6fae','',120,'e',4,3,{hp:25}],
+['crkanat','wings','Yakut Kanatlar','demon','#7a0f1f','#ff4d6d',0,'e',1,3,{atk:9,crit:6}],
+['craura','aura','Altın Fırtına','aura','#ffe066','',0,'e',1,3,{atk:5,agi:5}],
+['crmig','head','Fırtına Miğferi','dragon','#3b4a7a','#7fb8ff',0,'e',1,3,{def:12,hp:25}],
+['crpel','cape','Gece Yarısı Pelerini','cape','#0d1b3a','#7fb8ff',0,'e',1,3,{agi:9,crit:7}],
 ['szaura','aura','Sezon Alevi','aura','#ffd36b','',0,'e',1,3,{atk:4,crit:4}],
 ['szkanat','wings','Şampiyon Kanatları','feather','#fff1b8','#ff5fd8',0,'e',1,3,{atk:8,agi:8,hp:20}],
 ].forEach(([id,slot,n,st,c1,c2,p,cur,lv,r,s,sp,pv])=>IT[id]={id,slot,n,st,c1,c2,p,cur,lv,r,s,sp,pv});
@@ -544,14 +548,14 @@ function tourBot(i){const[n,t,l,eq,look]=TOUR[i];return{name:n,title:t,lvl:l,eq,
 function randBot(lvl,seed){const r=rng(seed),pick=a=>a[Math.floor(r()*a.length)];
   const look={g:r()<.5?'e':'k',skin:Math.floor(r()*6),hc:Math.floor(r()*7),hs:pick(HAIRS)[0],beard:'yok',top:pick(TOPS)[0],topc:Math.floor(r()*6),bot:pick(BOTS)[0],botc:Math.floor(r()*6)};
   if(look.g==='e')look.beard=pick(BEARDS)[0];
-  const eq={};for(const s of SLOTS){const c=Object.values(IT).filter(x=>x.slot===s&&x.lv<=lvl&&x.id.slice(0,2)!=='sz'&&(x.cur==='g'||r()<.25));if(c.length&&(s==='weapon'||r()<.6))eq[s]=pick(c).id}
+  const eq={};for(const s of SLOTS){const c=Object.values(IT).filter(x=>x.slot===s&&x.lv<=lvl&&!/^(sz|cr)/.test(x.id)&&(x.cur==='g'||r()<.25));if(c.length&&(s==='weapon'||r()<.6))eq[s]=pick(c).id}
   return{name:pick(BOTNAMES),title:'Gezgin gladyatör',lvl,eq,look,attr:botAttr(lvl,seed),bot:true}}
 
 /* ---------- durum & kayıt ---------- */
 const KEY='arena-efsanesi-v1';
 let INTRO=false,ISANON=false,adoptMode=false,MOREOPEN=false;
 let S=null,DB=null,ME=null,authMode='in',TAB='char',SHOPT='weapon';
-function fresh(name,look){return{v:1,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,tut:null,friends:[],af:{},tav:{day:'',expN:0,wheel:false,diceN:0,offers:null,exp:null},q:{day:'',w:0,a:0,c:0,s:0,u:0,got:[]},up:{},ore:0,lgs:0,st:{crit:0,aw:0},ach:[],title:'',ss:0,sPeak:0,stit:[],updated:Date.now()}}
+function fresh(name,look){return{v:1,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,tut:null,friends:[],af:{},tav:{day:'',expN:0,wheel:false,diceN:0,offers:null,exp:null},q:{day:'',w:0,a:0,c:0,s:0,u:0,got:[]},up:{},ore:0,lgs:0,st:{crit:0,aw:0},ach:[],title:'',ss:0,sPeak:0,stit:[],wh:{day:'',p:0,n:0},updated:Date.now()}}
 function cleanLook(l){l=l&&typeof l==='object'?l:{};const inA=(v,a,d)=>a.some(x=>x[0]===v)?v:d,ix=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
   return{g:l.g==='k'?'k':'e',skin:ix(l.skin,6),hc:ix(l.hc,7),hs:inA(l.hs,HAIRS,'kisa'),beard:inA(l.beard,BEARDS,'yok'),paint:inA(l.paint,PAINTS,'yok'),top:inA(l.top,TOPS,'tunik'),topc:ix(l.topc,6),bot:inA(l.bot,BOTS,'pantolon'),botc:ix(l.botc,6)}}
 function cleanEq(e){const o={};if(e&&typeof e==='object')for(const s of SLOTS){const id=e[s];if(typeof id==='string'&&IT[id]&&IT[id].slot===s)o[s]=id}return o}
@@ -572,6 +576,7 @@ function migrate(d){if(!d||typeof d!=='object'||!d.name)return null;const f=fres
   f.stit=Array.isArray(d.stit)?[...new Set(d.stit.filter(x=>typeof x==='string'&&/^S\d{1,4}-[2-6]$/.test(x)))].slice(0,100):[];
   f.title=typeof d.title==='string'&&(f.ach.includes(d.title)||f.stit.includes(d.title))?d.title:'';
   f.ss=nn(d.ss);f.sPeak=clamp(nn(d.sPeak),0,6);
+  if(d.wh&&typeof d.wh==='object')f.wh={day:String(d.wh.day||''),p:Math.min(nn(d.wh.p),99),n:nn(d.wh.n)};
   for(const s in f.eq)if(!f.owned.includes(f.eq[s]))delete f.eq[s];return f}
 function qCheck(){const t=today();if(S.q.day!==t)S.q={day:t,w:0,a:0,c:0,s:0,u:0,got:[]}}
 function cleanUp(u){const o={};if(u&&typeof u==='object')for(const k of Object.keys(u).slice(0,300))if(IT[k]){const n=Math.floor(+u[k]);if(n>0)o[k]=Math.min(n,10)}return o}
@@ -658,7 +663,7 @@ const prog=()=>!S||!S.tut?99:S.wins,tabOn=k=>prog()>=(TAB_W[k]||0),moveOn=a=>pro
 function unlockNote(p0,p1){if(p0>=p1)return'';const t=Object.keys(TAB_W).filter(k=>TAB_W[k]>p0&&TAB_W[k]<=p1).map(k=>TABN[k]),m=Object.keys(MOVE_W).filter(k=>MOVE_W[k]>p0&&MOVE_W[k]<=p1&&MOVEN[k]).map(k=>MOVEN[k]);
   return[t.length?`Yeni bölüm açıldı: ${t.join(', ')}`:'',m.length?`Yeni hamleler: ${m.join(', ')}`:''].filter(Boolean).join(' · ')}
 function accBanner(){if(!S||!window.NET||!(ISANON||!ME)||S.wins<2)return'';return`<div class="panel accb"><b style="font-size:16px">İlerlemeni kaybetme</b><div class="muted" style="margin-top:4px">Misafir olarak oynuyorsun. Hesabını kaydedersen gladyatörün her cihazda seninle olur ve arkadaşlarınla oynayabilirsin.</div><button class="btn full" data-go="savacc" style="margin-top:10px">Hesabını kaydet</button></div>`}
-function nav(){const n=$('#nav');n.hidden=false;n.innerHTML=[['char','Karakter'],['shop','Mağaza'],['tour','Turnuva'],['arena','Arena'],['tavern','Taverna'],['friends','Dostlar']].filter(([k])=>tabOn(k)).map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}${(k==='tavern'&&S&&S.tav&&S.tav.exp&&Date.now()>=S.tav.exp.end)||(k==='char'&&S&&!S.tut&&(S.daily!==today()||achReady()||QUESTS.some(q=>S.q[q[0]]>=q[2]&&!S.q.got.includes(q[0]))))?'<i class="dot"></i>':''}</button>`).join('');n.style.gridTemplateColumns=`repeat(${n.children.length},minmax(0,1fr))`}
+function nav(){const n=$('#nav');n.hidden=false;n.innerHTML=[['char','Karakter'],['shop','Mağaza'],['tour','Turnuva'],['arena','Arena'],['tavern','Taverna'],['friends','Dostlar']].filter(([k])=>tabOn(k)).map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}${(k==='tavern'&&S&&((S.tav&&S.tav.exp&&Date.now()>=S.tav.exp.end)||(!S.tut&&S.wh&&S.wh.day!==today())))||(k==='char'&&S&&!S.tut&&(S.daily!==today()||achReady()||QUESTS.some(q=>S.q[q[0]]>=q[2]&&!S.q.got.includes(q[0]))))?'<i class="dot"></i>':''}</button>`).join('');n.style.gridTemplateColumns=`repeat(${n.children.length},minmax(0,1fr))`}
 /* ---------- isim filtresi ---------- */
 const BADW=['yarra','yarak','yarram','dalyarak','siktir','sikis','sikerim','sikim','sikik','amina','aminak','amcik','orospu','orosbu','pezevenk','yavsak','kahpe','ibne','gotveren','gavat','tasak','surtuk','kaltak','kancik','fuck','shit','bitch','dick','pussy','whore','nigga','nigger','penis','vajina','porno','seks'];
 const BADS=['sik','amk','amq','aq','oc','pic','got','sex'];
@@ -794,8 +799,8 @@ const EXPN=[['Liman haydutları'],['Kervan muhafızlığı'],['Kayıp gladyatör
 function legacyExp(){const e=S&&S.tav&&S.tav.exp;if(!e)return;const rw=e.rw||{};S.tav.exp=null;if(rw.item&&IT[rw.item]&&!S.owned.includes(rw.item))S.owned.push(rw.item);gain(+rw.gold||0,+rw.xp||0,+rw.gems||0);save();toast('Seferdeki gladyatörün döndü ve ödülünü getirdi!')}
 const maxBet=()=>Math.min(5000,100+S.lvl*50);
 let G=null; // açık oyun
-const GAMES=[['bj','Blackjack','21’e en yakın olan kazanır. Krupiyeye karşı oyna.',1],['rl','Klasik Rulet','Sayına, rengine bahis koy, çarkı çevir.',1],['tv','Tavla','Pullarını topla, bilgisayarı yen. Mars iki kat öder.',0],['ps','Pişti','Kartları topla, pişti yap, en çok puanı al.',0]];
-function gIcon(k){return{bj:'<rect x="8" y="10" width="26" height="36" rx="4" fill="#f6ead6" transform="rotate(-12 21 28)"/><rect x="22" y="8" width="26" height="36" rx="4" fill="#fff"/><text x="35" y="33" font-size="16" font-weight="800" text-anchor="middle" fill="#c2321f">A♥</text>',
+const GAMES=[['sc','Şans Çarkı','Günde 1 bedava çevirme. Altın, elmas, demir ve özel eşyalar.',0],['bj','Blackjack','21’e en yakın olan kazanır. Krupiyeye karşı oyna.',1],['rl','Klasik Rulet','Sayına, rengine bahis koy, çarkı çevir.',1],['tv','Tavla','Pullarını topla, bilgisayarı yen. Mars iki kat öder.',0],['ps','Pişti','Kartları topla, pişti yap, en çok puanı al.',0]];
+function gIcon(k){return{sc:'<circle cx="28" cy="30" r="22" fill="#2a1408" stroke="#f2b33d" stroke-width="3"/>'+Array.from({length:8},(_,i)=>`<path d="M28 30 L${(28+20*Math.cos(i*Math.PI/4)).toFixed(1)} ${(30+20*Math.sin(i*Math.PI/4)).toFixed(1)} A20 20 0 0 1 ${(28+20*Math.cos((i+1)*Math.PI/4)).toFixed(1)} ${(30+20*Math.sin((i+1)*Math.PI/4)).toFixed(1)}Z" fill="${WCOL[i]}"/>`).join('')+'<circle cx="28" cy="30" r="6" fill="#f2b33d"/><path d="M22 3 L34 3 L28 13Z" fill="#fff" stroke="#2a160d"/>',bj:'<rect x="8" y="10" width="26" height="36" rx="4" fill="#f6ead6" transform="rotate(-12 21 28)"/><rect x="22" y="8" width="26" height="36" rx="4" fill="#fff"/><text x="35" y="33" font-size="16" font-weight="800" text-anchor="middle" fill="#c2321f">A♥</text>',
   rl:'<circle cx="28" cy="28" r="22" fill="#2a1408" stroke="#c98a1c" stroke-width="3"/>'+Array.from({length:12},(_,i)=>`<path d="M28 28 L${(28+20*Math.cos(i*Math.PI/6)).toFixed(1)} ${(28+20*Math.sin(i*Math.PI/6)).toFixed(1)} A20 20 0 0 1 ${(28+20*Math.cos((i+1)*Math.PI/6)).toFixed(1)} ${(28+20*Math.sin((i+1)*Math.PI/6)).toFixed(1)}Z" fill="${i%2?'#111':'#b3231b'}"/>`).join('')+'<circle cx="28" cy="28" r="7" fill="#c98a1c"/><circle cx="40" cy="14" r="3" fill="#fff"/>',
   tv:'<rect x="4" y="8" width="48" height="40" rx="4" fill="#6b4423" stroke="#2a160d" stroke-width="2"/>'+[0,1,2,3,4,5].map(i=>`<path d="M${7+i*7.5} 11 l3.6 15 l3.6 -15Z" fill="${i%2?'#e8d9b0':'#8c2a1e'}"/><path d="M${7+i*7.5} 45 l3.6 -15 l3.6 15Z" fill="${i%2?'#8c2a1e':'#e8d9b0'}"/>`).join('')+'<circle cx="18" cy="38" r="4.5" fill="#f6ead6"/><circle cx="38" cy="18" r="4.5" fill="#222"/>',
   ps:'<rect x="6" y="14" width="24" height="34" rx="4" fill="#fff" transform="rotate(-15 18 31)"/><rect x="18" y="10" width="24" height="34" rx="4" fill="#fff"/><text x="30" y="33" font-size="15" font-weight="800" text-anchor="middle" fill="#111">J♣</text><rect x="30" y="16" width="22" height="32" rx="4" fill="#8c1c1c" stroke="#e8c68a" transform="rotate(14 41 32)"/>'}[k]}
@@ -806,10 +811,10 @@ function tavernView(){legacyExp();
    ${[40,300].map(x=>`<ellipse cx="${x}" cy="72" rx="22" ry="30" fill="#6b4423" stroke="#2a160d" stroke-width="2"/><path d="M${x-22} 60 Q${x} 66 ${x+22} 60 M${x-22} 84 Q${x} 90 ${x+22} 84" stroke="#2a160d" stroke-width="3" fill="none"/>`).join('')}
    <rect x="0" y="96" width="360" height="24" fill="#1f5a3a"/><rect x="0" y="94" width="360" height="5" fill="#7a4a2a"/>
    ${[120,150,180,210,240].map((x,i)=>`<rect x="${x}" y="99" width="20" height="15" rx="2" fill="${i%2?'#fff':'#f6ead6'}" transform="rotate(${(i-2)*8} ${x+10} 106)"/>`).join('')}
-   </svg><div><h2 style="font-size:26px">Taverna</h2><div class="muted">Kart, zar ve çark. Yalnızca altınla.</div></div></div>
+   </svg><div><h2 style="font-size:26px">Taverna</h2><div class="muted">Kart, tavla ve Şans Çarkı.</div></div></div>
   <div class="ggrid">${GAMES.filter(g=>CASINO_ON||!g[3]).map(([k,n,d])=>`<button class="gcard" data-game="${k}"><svg viewBox="0 0 56 56" aria-hidden="true">${gIcon(k)}</svg><b>${n}</b><span class="muted">${d}</span></button>`).join('')}</div>
-  <p class="muted" style="font-size:13px">En yüksek bahis seviyene göre artar: şu an ${money(maxBet(),'g')}. Elmasla oynanmaz.</p>`}
-function openGame(k){G={k};$('#game').classList.add('on');sfx('click');({bj:bjNew,rl:rlNew,tv:tvNew,ps:psNew})[k]()}
+  <p class="muted" style="font-size:13px">Kart ve masa oyunları yalnızca altınla oynanır. En yüksek bahis seviyene göre artar: şu an ${money(maxBet(),'g')}.</p>`}
+function openGame(k){G={k};$('#game').classList.add('on');sfx('click');({sc:scNew,bj:bjNew,rl:rlNew,tv:tvNew,ps:psNew})[k]()}
 function closeGame(){if(G&&G.lock)return toast('Önce bu eli bitir.');G=null;$('#game').classList.remove('on');header();if(TAB==='tavern')tavernView()}
 function gTop(title){return`<div class="gtop"><button class="lnk" data-go="gback" style="color:var(--sand)">← Taverna</button><b class="cz">${title}</b><span>${money(S.gold,'g')}</span></div>`}
 function betRow(cur,disabled){const mx=Math.min(maxBet(),S.gold);const opts=[50,100,250,500,1000,2500,5000].filter(b=>b<=maxBet());
@@ -877,6 +882,42 @@ async function rlSpin(){const r=G,tot=rlTotal();if(r.spin||!tot||tot>S.gold)retu
   await Promise.race([new Promise(res=>{const f=t=>{const k=Math.min(1,(t-t0)/D);frame(k);if(k<1)requestAnimationFrame(f);else res()};requestAnimationFrame(f)}),wait(D+400)]);
   frame(1);r.rot=to;await wait(250);let win=0;for(const[k,v]of Object.entries(r.bets))win+=v*rlWin(k,n);r.hist=[n,...r.hist].slice(0,10);r.spin=0;r.lock=0;r.last=1;
   r.msg=payout(win>tot?1:win?0:-1,win,`${n} ${n===0?'yeşil':REDS.has(n)?'kırmızı':'siyah'} · ${win>tot?`Kazandın! +${win-tot} altın`:win?`${win} altın geri aldın`:`Kaybettin. −${tot} altın`}`);rlDraw()}
+/* ===== ŞANS ÇARKI ===== */
+const WCOL=['#8c2a1e','#3b4048','#1f7a6b','#6b4423','#4a5568','#b8862a','#11766c','#7b2cbf'];
+const WSEG=[['g',300,26,'Altın'],['o',3,20,'Demir'],['hp',2,14,'İksir'],['e',10,12,'Elmas'],['o',8,10,'Demir'],['g',1200,9,'Altın'],['e',30,6,'Elmas'],['it',1,3,'Özel eşya']];
+const WIT=['crkanat','craura','crmig','crpel'],WCOST=15,W10=135,WPITY=40;
+const wGold=v=>Math.round(v*(1+S.lvl*.15)/10)*10;
+function wLabel(sg){return sg[0]==='g'?money(wGold(sg[1]),'g'):sg[0]==='o'?money(sg[1],'o'):sg[0]==='e'?money(sg[1],'e'):sg[0]==='hp'?'2 İksir':'Efsanevi eşya'}
+function wFree(){return S.wh.day!==today()}
+function wPick(){if(S.wh.p>=WPITY-1&&WIT.some(i=>!S.owned.includes(i)))return 7;let r=Math.random()*100;for(let i=0;i<8;i++){r-=WSEG[i][2];if(r<0)return i}return 0}
+function wGive(i){const sg=WSEG[i];let txt='';
+  if(sg[0]==='it'){const left=WIT.filter(x=>!S.owned.includes(x));S.wh.p=0;if(left.length){const id=left[Math.floor(Math.random()*left.length)];S.owned.push(id);txt=`<b style="color:${RC[3]}">${IT[id].n}</b>`}else{S.gems+=100;txt=money(100,'e')+' (tüm özel eşyalar sende)'}}
+  else{S.wh.p++;if(sg[0]==='g'){S.gold+=wGold(sg[1]);txt=money(wGold(sg[1]),'g')}else if(sg[0]==='o'){S.ore+=sg[1];txt=money(sg[1],'o')}else if(sg[0]==='e'){S.gems+=sg[1];txt=money(sg[1],'e')}else{S.pot.hp+=1;S.pot.rage+=1;txt='Can + Öfke iksiri'}}
+  S.wh.n++;return txt}
+function scNew(){G={k:'sc',rot:0,msg:wFree()?'Bugünkü bedava çevirmen hazır!':'Elmasla çevirebilirsin. Yarın yine bedava.',res:null};scDraw()}
+function scDraw(){const g=G,R=100,segs=WSEG.map((sg,i)=>{const a0=(i*45-90-22.5)*Math.PI/180,a1=((i+1)*45-90-22.5)*Math.PI/180;
+  const lab=sg[0]==='g'?wGold(sg[1]):sg[0]==='it'?'ÖZEL':sg[0]==='hp'?'İksir':sg[1];
+  const ic=sg[0]==='g'?'<circle r="7" fill="#ffd54a" stroke="#8a5a0c" stroke-width="1.5"/>':sg[0]==='e'?'<rect x="-6" y="-6" width="12" height="12" fill="#7ff5e6" stroke="#0d5c54" transform="rotate(45)"/>':sg[0]==='o'?'<path d="M-6 -7 L5 -6 L8 2 L3 8 L-6 7 L-8 -1Z" fill="#c9ced6" stroke="#3b4048"/>':sg[0]==='hp'?'<path d="M-3 -9 h6 v4 l5 6 v8 h-16 v-8 l5 -6z" fill="#e0453a" stroke="#2a1408"/>':'<path d="M0 -10 L3 -3 L10 -3 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-10 -3 L-3 -3Z" fill="#ffd36b" stroke="#7a4a0c"/>';
+  return`<path d="M0 0 L${(R*Math.cos(a0)).toFixed(2)} ${(R*Math.sin(a0)).toFixed(2)} A${R} ${R} 0 0 1 ${(R*Math.cos(a1)).toFixed(2)} ${(R*Math.sin(a1)).toFixed(2)}Z" fill="${WCOL[i]}" stroke="#f2b33d" stroke-width="1.5"/><g transform="rotate(${i*45}) translate(0 -68)">${ic}<text y="22" text-anchor="middle" font-size="${String(lab).length>4?10:12}" font-weight="800" fill="#fff">${lab}</text></g>`}).join('');
+  const free=wFree();
+  $('#gw').innerHTML=gTop('Şans Çarkı').replace(money(S.gold,'g'),money(S.gems,'e'))+`<div class="rwheel"><svg viewBox="-112 -116 224 228"><g id="sw" transform="rotate(${g.rot})">${segs}<circle r="20" fill="#2a1408" stroke="#f2b33d" stroke-width="3"/><circle r="8" fill="#f2b33d"/></g>
+   <circle r="103" fill="none" stroke="#6b4423" stroke-width="6"/>${Array.from({length:16},(_,i)=>`<circle cx="${(103*Math.cos(i*Math.PI/8)).toFixed(1)}" cy="${(103*Math.sin(i*Math.PI/8)).toFixed(1)}" r="2.6" fill="#ffe8a8"/>`).join('')}<path d="M-10 -116 L10 -116 L0 -92Z" fill="#fff" stroke="#2a160d" stroke-width="1.5"/></svg></div>
+   <div class="gmsg cz">${g.msg}</div>
+   <div class="gacts">${free?`<button class="btn full" data-go="scspin" data-id="1" ${g.spin?'disabled':''}>Bedava çevir</button>`:`<button class="btn" data-go="scspin" data-id="1" ${g.spin||S.gems<WCOST?'disabled':''}>Çevir · ${money(WCOST,'e')}</button><button class="btn red" data-go="scspin" data-id="10" ${g.spin||S.gems<W10?'disabled':''}>10 kez · ${money(W10,'e')}</button>`}</div>
+   ${g.res?`<div class="panel" style="margin-top:10px"><b>Kazandıkların</b><div style="margin-top:6px;line-height:1.9">${g.res.join(' · ')}</div></div>`:''}
+   <div class="panel" style="margin-top:10px"><div class="row" style="justify-content:space-between"><b>Olasılıklar</b><span class="muted" style="font-size:12.5px">Özel eşya garantisine ${Math.max(1,WPITY-S.wh.p)} çevirme</span></div>
+   <table style="margin-top:6px"><tbody>${WSEG.map(sg=>`<tr><td>${wLabel(sg)}</td><td class="n">%${sg[2]}</td></tr>`).join('')}</tbody></table>
+   <p class="muted" style="font-size:12.5px;margin:8px 0 0">Özel eşyalar yalnızca çarktan çıkar: ${WIT.map(i=>`<b style="color:${S.owned.includes(i)?'var(--mut)':RC[3]}">${IT[i].n}${S.owned.includes(i)?' ✓':''}</b>`).join(', ')}. ${WPITY} çevirmede bir özel eşya garantidir. Çarktan çıkanlar satılamaz, başka oyuncuya verilemez, paraya çevrilemez.</p></div>`}
+async function scSpin(n){const g=G;if(!g||g.k!=='sc'||g.spin)return;const free=wFree();if(free)n=1;const cost=free?0:n===10?W10:WCOST;if(S.gems<cost)return toast('Yeterli elmasın yok.');
+  S.gems-=cost;if(free)S.wh.day=today();const picks=Array.from({length:n},()=>{const i=wPick();return[i,wGive(i)]});save();
+  const best=picks.reduce((a,b)=>WSEG[b[0]][2]<WSEG[a[0]][2]?b:a),idx=best[0];g.spin=1;g.lock=1;g.res=null;g.msg='Çark dönüyor…';scDraw();
+  const w=$('#sw'),from=g.rot,to=from-(from%360)+360*5+(360-idx*45)+(Math.random()*30-15),D=3800,t0=performance.now();
+  for(let i=0;i<24;i++)setTimeout(()=>tone(900+i*25,.03,'square',.04),i*i*6.5);
+  await Promise.race([new Promise(res=>{const f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4);w.setAttribute('transform',`rotate(${(from+(to-from)*e).toFixed(2)})`);if(k<1)requestAnimationFrame(f);else res()};requestAnimationFrame(f)}),wait(D+400)]);
+  w.setAttribute('transform',`rotate(${to.toFixed(2)})`);g.rot=to;g.spin=0;g.lock=0;
+  const gotItem=picks.some(p=>WSEG[p[0]][0]==='it');sfx(gotItem?'lvl':'buy');
+  g.msg=n===1?`Kazandın: ${best[1]}`:(gotItem?'Özel eşya çıktı!':'10 çevirme tamam!');g.res=n>1?picks.map(p=>p[1]):null;header();scDraw();
+  if(gotItem)setTimeout(()=>toast('Yeni eşyan çantanda! Karakter sekmesinden kuşanabilirsin.'),600)}
 /* ===== PİŞTİ ===== */
 const psPts=cs=>cs.reduce((a,c)=>a+(c.r==='A'||c.r==='J'?1:c.r==='2'&&c.s==='♣'?2:c.r==='10'&&c.s==='♦'?3:0),0);
 function psNew(){G={k:'ps',bet:Math.min(100,maxBet()),st:'bet',msg:'Bahsini seç ve oyuna başla.',table:[],hand:[],ai:[],pc:[],ac:[],pp:0,ap:0,d:[]};psDraw()}
@@ -1303,6 +1344,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='savacc'){authMode='link';authView();return}
   if(go==='authback'){if(!S)startIntro();else render();return}
   if(go==='gback'){closeGame();return}
+  if(go==='scspin'){scSpin(+id||1);return}
   if(go==='rlclear'){if(G&&!G.spin){G.bets={};rlDraw()}return}
   if(go==='rlspin'){rlSpin();return}
   if(go==='psstart'){psStart();return}
