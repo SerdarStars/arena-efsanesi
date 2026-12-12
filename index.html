@@ -301,8 +301,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797114250"></script>
-<script type="module" src="net.js?v=1797114250"></script>
+<script src="config.js?v=1797119618"></script>
+<script type="module" src="net.js?v=1797119618"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -697,7 +697,8 @@ function randBot(lvl,seed){const r=rng(seed),pick=a=>a[Math.floor(r()*a.length)]
 const KEY='arena-efsanesi-v1';
 let INTRO=false,ISANON=false,adoptMode=false,MOREOPEN=false;
 let S=null,DB=null,ME=null,authMode='in',TAB='char',SHOPT='weapon';
-function fresh(name,look){return{v:1,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,tut:null,friends:[],af:{},tav:{day:'',expN:0,wheel:false,diceN:0,offers:null,exp:null},q:{day:'',w:0,a:0,c:0,s:0,u:0,got:[]},up:{},ore:0,lgs:0,st:{crit:0,aw:0},ach:[],title:'',ss:0,sPeak:0,stit:[],wh:{day:'',p:0,n:0},dg:{f:0,day:'',k:5},pets:[],pet:'',cl:null,ev:{w:'',p:0,got:[]},ra:{day:'',n:0},rbc:'',cwc:'',sty:0,mnts:[],mnt:'',updated:Date.now()}}
+const EP=2;const epOk=x=>x&&(+x.ep||0)>=EP?x:null;
+function fresh(name,look){return{v:1,ep:EP,an:0,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,tut:null,friends:[],af:{},tav:{day:'',expN:0,wheel:false,diceN:0,offers:null,exp:null},q:{day:'',w:0,a:0,c:0,s:0,u:0,got:[]},up:{},ore:0,lgs:0,st:{crit:0,aw:0},ach:[],title:'',ss:0,sPeak:0,stit:[],wh:{day:'',p:0,n:0},dg:{f:0,day:'',k:5},pets:[],pet:'',cl:null,ev:{w:'',p:0,got:[]},ra:{day:'',n:0},rbc:'',cwc:'',sty:0,mnts:[],mnt:'',updated:Date.now()}}
 function cleanLook(l){l=l&&typeof l==='object'?l:{};const inA=(v,a,d)=>a.some(x=>x[0]===v)?v:d,ix=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
   return{g:l.g==='k'?'k':'e',skin:ix(l.skin,6),hc:ix(l.hc,7),hs:inA(l.hs,HAIRS,'kisa'),beard:inA(l.beard,BEARDS,'yok'),paint:inA(l.paint,PAINTS,'yok'),top:inA(l.top,TOPS,'tunik'),topc:ix(l.topc,6),bot:inA(l.bot,BOTS,'pantolon'),botc:ix(l.botc,6)}}
 function cleanEq(e){const o={};if(e&&typeof e==='object')for(const s of SLOTS){const id=e[s];if(typeof id==='string'&&IT[id]&&IT[id].slot===s)o[s]=id}return o}
@@ -717,7 +718,7 @@ function migrate(d){if(!d||typeof d!=='object'||!d.name)return null;const f=fres
   f.ach=Array.isArray(d.ach)?[...new Set(d.ach.filter(k=>ACH.some(a=>a[0]===k)))]:[];
   f.stit=Array.isArray(d.stit)?[...new Set(d.stit.filter(x=>typeof x==='string'&&/^S\d{1,4}-[2-6]$/.test(x)))].slice(0,100):[];
   f.title=typeof d.title==='string'&&(f.ach.includes(d.title)||f.stit.includes(d.title))?d.title:'';
-  f.ss=nn(d.ss);f.sPeak=clamp(nn(d.sPeak),0,6);
+  f.ss=nn(d.ss);f.ep=nn(d.ep);f.an=nn(d.an);f.sPeak=clamp(nn(d.sPeak),0,6);
   if(d.cl&&typeof d.cl==='object'&&typeof d.cl.id==='string')f.cl={id:d.cl.id.slice(0,60),tag:cleanTag(d.cl.tag),name:String(d.cl.name||'').slice(0,20),n:clamp(nn(d.cl.n),1,20),sc:nn(d.cl.sc)};
   f.sty=clamp(nn(d.sty),0,STORY.length);f.mnts=Array.isArray(d.mnts)?[...new Set(d.mnts.filter(m=>mntOf(m)))]:[];f.mnt=f.mnts.includes(d.mnt)?d.mnt:'';
   if(d.ra&&typeof d.ra==='object')f.ra={day:String(d.ra.day||''),n:Math.min(nn(d.ra.n),9)};f.rbc=String(d.rbc||'').slice(0,40);f.cwc=String(d.cwc||'').slice(0,20);
@@ -803,7 +804,7 @@ const lkey=()=>KEY+(ME?':'+ME:'');
 function save(){S.updated=Date.now();try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}cloudSave()}
 let cT;function cloudSave(){if(!DB||!ME)return;clearTimeout(cT);cT=setTimeout(async()=>{
   if(!S||!DB)return;try{await DB.saveUser(ME,{s:JSON.stringify(S),updated:S.updated})}catch(e){console.warn(e)}
-  if(S.tut&&!S.tut.named)return;try{await DB.saveArena(ME,{name:S.name,look:S.look,eq:S.eq,attr:S.attr,lvl:Math.floor(S.lvl),lp:Math.floor(S.lp),wins:Math.floor(S.wins),code:myCode(),up:upEq(),title:S.title||'',pet:S.pet||'',mnt:S.mnt||'',ctag:S.cl?S.cl.tag:'',ss:seasonNo(),seen:Date.now(),updated:Date.now()})}catch(e){console.warn(e)}
+  if(S.tut&&!S.tut.named)return;try{await DB.saveArena(ME,{name:S.name,look:S.look,eq:S.eq,attr:S.attr,lvl:Math.floor(S.lvl),lp:Math.floor(S.lp),wins:Math.floor(S.wins),code:myCode(),up:upEq(),title:S.title||'',pet:S.pet||'',mnt:S.mnt||'',ctag:S.cl?S.cl.tag:'',ss:seasonNo(),ep:EP,seen:Date.now(),updated:Date.now()})}catch(e){console.warn(e)}
   if(S.cl&&S.cl.sc!==Math.floor(S.lp)&&NET.clanTx){const id=S.cl.id,lp=Math.floor(S.lp);try{await NET.clanTx(id,d=>{if(!d||!d.members.includes(ME))return null;const sc={...(d.sc||{}),[ME]:lp};return{sc,pts:Object.values(sc).reduce((a,b)=>a+(+b||0),0)}});if(S.cl&&S.cl.id===id)S.cl.sc=lp}catch(e){console.warn(e)}}
 },1200)}
 function weekCheck(){S.week=weekKey()}
@@ -828,7 +829,7 @@ function normName(n){return String(n).toLocaleLowerCase('tr').replace(/[çğıö
 function badName(n){const t=normName(n),j=t.replace(/[^a-z]/g,''),c=j.replace(/(.)\1+/g,'$1'),toks=t.split(/[^a-z]+/).filter(Boolean);
   return BADW.some(w=>j.includes(w)||(w.replace(/(.)\1+/g,'$1').length>=5&&c.includes(w.replace(/(.)\1+/g,'$1'))))||BADS.some(w=>j===w||toks.some(k=>k===w||(w==='sik'&&/^sik(?!ayet)/.test(k))))}
 const safeName=n=>badName(n)?'Gladyatör':String(n);
-function render(){if(!S){startIntro();return}if(badName(S.name)){S.name='Gladyatör';save();toast('Gladyatörünün adı uygunsuz bulunduğu için değiştirildi.')}if(S.tut&&!S.tut.named){S.wins>0?create('adopt'):startIntro();return}if(!tabOn(TAB))TAB='tour';legacyExp();weekCheck();qCheck();seasonCheck();evCheck();if(!(TAB==='friends'&&FRT==='clan'))clanUnwatch();header();nav();({char:charView,shop:shopView,tour:tourView,arena:arenaView,friends:friendsView,tavern:tavernView})[TAB]();musSync()}
+function render(){if(!S){startIntro();return}if(badName(S.name)){S.name='Gladyatör';save();toast('Gladyatörünün adı uygunsuz bulunduğu için değiştirildi.')}if(S.tut&&!S.tut.named){S.wins>0?create('adopt'):startIntro();return}if(!tabOn(TAB))TAB='tour';legacyExp();weekCheck();qCheck();seasonCheck();evCheck();annCheck();if(!(TAB==='friends'&&FRT==='clan'))clanUnwatch();header();nav();({char:charView,shop:shopView,tour:tourView,arena:arenaView,friends:friendsView,tavern:tavernView})[TAB]();musSync()}
 
 /* ---------- karakter yaratma ---------- */
 let draft=null,editMode=false;
@@ -955,7 +956,7 @@ function drawBoard(){const el=$('#board');if(!el)return;
   el.innerHTML=`<table><thead><tr><th>#</th><th>Gladyatör</th><th>Lig</th><th style="text-align:right">Puan</th></tr></thead><tbody>${top.map(tr).join('')}${mi>=20?`<tr><td colspan="4" class="muted" style="text-align:center">…</td></tr>`+tr(rows[mi],mi):''}</tbody></table>${BOARD.length>1?'':'<p class="muted" style="font-size:13px">Sıralama, arenaya katılan gerçek oyuncularla dolar.</p>'}`}
 async function loadArena(){arenaState='loading';drawOpps();let real=[];
   if(DB){try{const list=await Promise.race([DB.listArena(),wait(10000).then(()=>null)]);
-    if(list)for(const d of list){if(d.id===ME)continue;const x=d.data;if(!x||!x.name)continue;
+    if(list)for(const d of list){if(d.id===ME)continue;const x=d.data;if(!x||!x.name||!epOk(x))continue;
       real.push({id:d.id,name:safeName(String(x.name).slice(0,16)),look:cleanLook(x.look),eq:cleanEq(x.eq),attr:cleanAttr(x.attr),lvl:clamp(Math.floor(+x.lvl)||1,1,200),up:cleanUp(x.up),title:cleanTitle(x.title),pet:cleanPet(x.pet),mnt:cleanMnt(x.mnt),ctag:badName(cleanTag(x.ctag))?'':cleanTag(x.ctag),lp:decayLp(clamp(Math.floor(+x.lp)||0,0,99999),x.ss),bot:false})}}catch(e){}}
   BOARD=real.concat([{name:S.name,lp:S.lp,lvl:S.lvl,me:1}]).sort((a,b)=>b.lp-a.lp);
   const mp=myPow(),pw=o=>power(stats(o.attr,o.eq,o.lvl,o.up,o.pet,o.mnt)),fresh30=o=>!((S.af&&S.af[o.id])||[]).some(x=>Date.now()-x<18e5);
@@ -1215,7 +1216,7 @@ function emblem(c,tag,w=54){return`<svg class="emb" style="width:${w}px;height:$
 function frTabs(){return`<div class="tabs" style="margin-bottom:10px"><button class="chip ${FRT==='fr'?'on':''}" data-frt="fr">Arkadaşlar</button><button class="chip ${FRT==='clan'?'on':''}" data-frt="clan">Klan${S.cl?` <span class="ctag" style="margin:0 0 0 4px">${esc(S.cl.tag)}</span>`:''}</button></div>`}
 function clanUnwatch(){if(CLW){try{CLW()}catch(e){}CLW=null}}
 async function loadClan(){CLS='loading';clanView();
-  try{CLL=(await Promise.race([NET.listClans(),wait(10000).then(()=>[])])).map(c=>({id:c.id,...c.data}))}catch(e){CLL=[]}
+  try{CLL=(await Promise.race([NET.listClans(),wait(10000).then(()=>[])])).map(c=>({id:c.id,...c.data})).filter(c=>epOk(c))}catch(e){CLL=[]}
   CLD=null;CLM=[];
   if(S.cl){let c=null;try{c=await NET.getClan(S.cl.id)}catch(e){}
     if(!c||!Array.isArray(c.data.members)||!c.data.members.includes(ME)){toast(c?'Klandan çıkarıldın.':'Klanın dağıtılmış.');S.cl=null;save();clanUnwatch()}
@@ -1254,7 +1255,7 @@ async function createClan(){const nm=$('#cn').value.trim().replace(/\s+/g,' '),t
   if(badName(nm)||badName(tg)||ds.split(/\s+/).some(w=>w&&badName(w)))return err('Bu ad veya açıklama kullanılamaz.');
   if(CLL.some(c=>cleanTag(c.tag)===tg))return err('Bu kısaltma başka bir klanda var.');
   err('Kuruluyor…');const lp=Math.floor(S.lp);let id;
-  try{id=await NET.createClan({name:nm,tag:tg,desc:ds,owner:ME,members:[ME],open:true,sc:{[ME]:lp},pts:lp,emb:(window.CEMB|0),created:Date.now()})}catch(e){console.warn(e);return err('Klan kurulamadı. Bağlantını kontrol et.')}
+  try{id=await NET.createClan({name:nm,tag:tg,desc:ds,owner:ME,members:[ME],open:true,sc:{[ME]:lp},pts:lp,emb:(window.CEMB|0),ep:EP,created:Date.now()})}catch(e){console.warn(e);return err('Klan kurulamadı. Bağlantını kontrol et.')}
   S.gold-=1000;S.cl={id,tag:tg,name:nm,n:1,sc:lp};save();sfx('lvl');CLS='idle';clanView();toast(`${nm} klanı kuruldu!`)}
 async function joinClan(id){if(S.cl)return;const lp=Math.floor(S.lp);let c;
   try{c=await NET.clanTx(id,d=>{if(!d)throw new Error('Klan bulunamadı.');if(d.members.includes(ME))return null;if(!d.open)throw new Error('Bu klan şu an üye almıyor.');if(d.members.length>=20)throw new Error('Klan dolu.');const sc={...(d.sc||{}),[ME]:lp};return{members:[...d.members,ME],sc,pts:Object.values(sc).reduce((a,b)=>a+(+b||0),0)}})}catch(e){return toast(e.message&&e.message.length<40?e.message:'Klana katılınamadı.')}
@@ -1338,7 +1339,7 @@ async function loadFriends(){frState='loading';drawFriends();const ids=(S.friend
   frState='done';drawFriends()}
 async function addFriend(){const raw=($('#fc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,''),err=t=>{$('#ferr').textContent=t};
   if(raw.length!==6)return err('Kod 6 karakter olmalı.');if(raw===myCode())return err('Bu senin kendi kodun.');
-  err('Aranıyor…');let r=null;try{r=await NET.findByCode(raw)}catch(e){return err('Bağlantı sorunu, tekrar dene.')}
+  err('Aranıyor…');let r=null;try{r=await NET.findByCode(raw)}catch(e){return err('Bağlantı sorunu, tekrar dene.')}if(r&&!epOk(r.data))r=null;
   if(!r)return err('Bu kodla bir gladyatör bulunamadı.');if(r.id===ME)return err('Bu senin kendi kodun.');
   S.friends=S.friends||[];if(S.friends.includes(r.id))return err('Zaten arkadaşın.');if(S.friends.length>=50)return err('En fazla 50 arkadaş ekleyebilirsin.');
   S.friends.push(r.id);save();sfx('buy');frState='idle';toast(cleanSnap(r.data).name+' arkadaşlarına eklendi!');friendsView()}
@@ -1710,14 +1711,14 @@ async function doAuth(){const em=$('#em').value.trim(),pw=$('#pw').value,btn=$('
     if(authMode==='up'||authMode==='link')await NET.signUp(em,pw);else await NET.signIn(em,pw)}catch(e){$('#aerr').textContent=AERR[e.code]||'Bir sorun oldu, tekrar dene.';btn.disabled=false}}
 async function doReset(){const em=$('#em').value.trim();if(!em){$('#aerr').textContent='Önce e-posta adresini yaz.';return}
   try{await NET.reset(em);$('#aerr').textContent='';toast('Şifre sıfırlama bağlantısı e-postana gönderildi.')}catch(e){$('#aerr').textContent=AERR[e.code]||'Gönderilemedi, adresi kontrol et.'}}
-function readLocal(){try{return migrate(JSON.parse(localStorage.getItem(lkey())))}catch(e){return null}}
-function readKey(k){try{return migrate(JSON.parse(localStorage.getItem(k)))}catch(e){return null}}
+function readLocal(){try{return epOk(migrate(JSON.parse(localStorage.getItem(lkey()))))}catch(e){return null}}
+function readKey(k){try{return epOk(migrate(JSON.parse(localStorage.getItem(k))))}catch(e){return null}}
 const INTRO_LOOKS=[{g:'e',skin:2,hc:0,hs:'kisa',beard:'kirli',paint:'kizil',top:'tunik',topc:1,bot:'pantolon',botc:4},{g:'k',skin:1,hc:4,hs:'uzun',beard:'yok',paint:'yok',top:'tunik',topc:1,bot:'etek',botc:4}];
 function newGuest(){const s=fresh('Gladyatör',cleanLook(INTRO_LOOKS[Math.random()<.5?0:1]));s.owned=['tahta','gladius'];s.eq={weapon:'gladius'};s.tut={named:0};return s}
 function startIntro(){INTRO=true;if(!S||!S.tut)S=newGuest();shell(false);
   $('#main').innerHTML=`<div class="intro"><div class="arena">${bgSVG()}<div class="ftr p ic"><div class="flip">${doll(S.look,S.eq)}</div></div></div>
   <h1>Arena Efsanesi</h1><button class="btn red fightbtn" data-go="introfight"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M15 5h4v4M19 19L5 5M9 5H5v4M4 16l4 4M20 16l-4 4"/></svg>SAVAŞ</button>
-  ${window.NET?'<button class="lnk" data-go="haveacc" style="display:block;margin:16px auto 0">Hesabım var · Giriş yap</button>':''}</div>`}
+  ${window.NET&&!(ME&&!ISANON)?'<button class="lnk" data-go="haveacc" style="display:block;margin:16px auto 0">Hesabım var · Giriş yap</button>':''}</div>`}
 async function onUser(u){
   if(u&&u.isAnonymous&&INTRO){ME=u.uid;ISANON=true;DB=NET;try{localStorage.removeItem(KEY)}catch(e){}if(S)save();startPresence();return}
   clearTimeout(cT);if(B){$('#battle').classList.remove('on');B=null}closeModal();OPP=[];BOARD=[];arenaState='idle';
@@ -1725,7 +1726,7 @@ async function onUser(u){
   if(!u){ME=null;DB=null;ISANON=false;S=readKey(KEY);if(S){INTRO=false;render()}else{S=null;startIntro()}if(NET.signInAnon)NET.signInAnon().catch(()=>{});return}
   ME=u.uid;ISANON=!!u.isAnonymous;INTRO=false;adoptMode=false;DB=null;splash('Gladyatörün getiriliyor…');
   const loc=readLocal(),guest=readKey(KEY);let cl=null,ok=false;
-  try{const d=await Promise.race([NET.loadSave(ME),wait(12000).then(()=>{throw new Error('zaman aşımı')})]);ok=true;if(d&&d.s)cl=migrate(JSON.parse(d.s))}catch(e){console.warn(e)}
+  try{const d=await Promise.race([NET.loadSave(ME),wait(12000).then(()=>{throw new Error('zaman aşımı')})]);ok=true;if(d&&d.s)cl=epOk(migrate(JSON.parse(d.s)))}catch(e){console.warn(e)}
   S=cl&&(!loc||cl.updated>=loc.updated)?cl:loc;let adopted=false;if(!S&&guest){S=guest;adopted=true}
   if(adopted){try{localStorage.removeItem(KEY)}catch(e){}save()}
   if(ok){DB=NET;if(S)cloudSave();startPresence();GSEEN=new Set();giftWatch();adminCheck()}else toast('Sunucuya ulaşılamadı; ilerlemen şimdilik bu cihazda saklanıyor.');
@@ -1784,6 +1785,7 @@ function instGo(){
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
 setTimeout(()=>instShow(false),2500);
+function annCheck(){if(!S||S.tut||S.an>=EP)return;S.an=EP;S.gems+=50;save();setTimeout(()=>modal(`<div class="big" style="color:var(--gold)">Arena Efsanesi resmen açıldı!</div><p style="text-align:center;margin:6px 0">Yeni adresimiz <b>arenaefsanesi.com</b>. Herkes sıfırdan, eşit şartlarla başlıyor. İlk efsane sen ol!</p><div style="text-align:center;font-size:19px;font-weight:800;margin:8px 0">Başlangıç hediyesi: ${money(50,'e')}</div><button class="btn full" data-go="close">Arenaya!</button>`),400)}
 function offline(){ME=null;DB=null;ISANON=false;S=readLocal();TAB=S&&S.tut?'tour':'char';render()}
 let started=false;
 function boot(){if(started)return;started=true;NET.onUser(onUser)}
