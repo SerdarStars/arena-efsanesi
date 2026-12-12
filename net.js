@@ -40,7 +40,7 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
         const s = await F.getDocs(F.query(F.collection(db, 'arena'), F.where('name', '==', name), F.limit(5)));
         return s.docs.map(d => ({ id: d.id, data: d.data() }));
       },
-      isAdmin: async uid => { try { return (await F.getDoc(F.doc(db, 'admins', uid))).exists(); } catch (e) { return false; } },
+      isAdmin: async uid => { try { return (await F.getDoc(F.doc(db, 'admins', uid))).exists() ? 'yes' : 'no'; } catch (e) { return 'err:' + (e && e.code || 'bilinmiyor'); } },
       sendGift: (uid, d) => F.addDoc(F.collection(db, 'gifts', uid, 'items'), d),
       watchGifts: (uid, cb) => F.onSnapshot(F.collection(db, 'gifts', uid, 'items'),
         s => cb(s.docs.map(d => ({ id: d.id, data: d.data() }))), e => console.warn(e)),

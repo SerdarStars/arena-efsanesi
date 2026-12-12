@@ -294,8 +294,8 @@ tr.me td{color:var(--gold)}
 <div id="game"><div id="gw"></div></div>
 <div id="modal"><div id="mbox"></div></div>
 
-<script src="config.js?v=1797111544"></script>
-<script type="module" src="net.js?v=1797111544"></script>
+<script src="config.js?v=1797111892"></script>
+<script type="module" src="net.js?v=1797111892"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -853,7 +853,7 @@ function charView(){const st=stats(S.attr,S.eq,S.lvl,S.up,S.pet,S.mnt),sp=SP[spO
    <div class="stl">${Object.keys(STN).map(k=>`<div class="st"><span>${STN[k]}</span>${st[k]}${k==='crit'?'%':''}</div>`).join('')}
     ${SETS.filter(st=>setN(st,S.eq)>=2).map(st=>`<div class="sp" style="color:var(--gem)">${st[1]} (${setN(st,S.eq)}/4)</div>`).join('')}<div class="sp">Özel yetenek: <b>${sp[0]}</b><br><span class="muted">${sp[1]}</span>${[...new Set(SLOTS.map(s=>S.eq[s]&&IT[S.eq[s]].pv).filter(Boolean))].map(k=>`<br>Pasif: <b>${PVN[k][0]}</b>`).join('')}</div></div></div>
    <div style="margin-top:12px">${accBanner()}</div>${S.tut?'':dailyPanel()+evPanel()}${S.tut?'':`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:4px"><h2 style="font-size:17px">Günlük görevler</h2><span class="muted">Gece yarısı yenilenir</span></div>
-    ${QUESTS.map(([k,t,n,c,v])=>{const x=Math.min(S.q[k],n),got=S.q.got.includes(k);return`<div class="qst"><div><b style="font-size:15px">${t}</b> <span class="muted">${x}/${n}</span><div class="qbar"><i style="width:${x/n*100}%"></i></div></div>${got?'<span class="muted">Alındı</span>':x>=n?`<button class="btn qbtn" data-quest="${k}">${money(v,c)}</button>`:`<span class="muted">${money(v,c)}</span>`}</div>`}).join('')}</div>${achPanel()}${petPanel()}${mntPanel()}${adminPanel()}${DB&&ME&&!ISANON?`<p class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 0;user-select:all">Oyuncu kimliği: ${ME}</p>`:''}`}
+    ${QUESTS.map(([k,t,n,c,v])=>{const x=Math.min(S.q[k],n),got=S.q.got.includes(k);return`<div class="qst"><div><b style="font-size:15px">${t}</b> <span class="muted">${x}/${n}</span><div class="qbar"><i style="width:${x/n*100}%"></i></div></div>${got?'<span class="muted">Alındı</span>':x>=n?`<button class="btn qbtn" data-quest="${k}">${money(v,c)}</button>`:`<span class="muted">${money(v,c)}</span>`}</div>`}).join('')}</div>${achPanel()}${petPanel()}${mntPanel()}${adminPanel()}${DB&&ME&&!ISANON?`<p class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 0;user-select:all">Oyuncu kimliği: ${ME}</p>${ADMST?`<p class="muted" style="font-size:11.5px;text-align:center;margin:4px 0 0">Yönetici kontrolü yapılamadı (${esc(ADMST)}). Firebase kurallarını yeniden yayınla.</p>`:''}`:''}`}
    <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Nitelikler</h2><span class="muted">${S.pts} puan</span></div>
     <div class="attr">${A.map(([k,n,d])=>`<div class="at"><div><b>${n} ${S.attr[k]}</b><small>${d}</small></div><button class="plus" data-attr="${k}" ${S.pts?'':'disabled'} aria-label="${n} artır">+</button></div>`).join('')}</div></div>
    <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Çanta</h2><span class="muted">Dokun: kuşan / çıkar</span></div>
@@ -1728,7 +1728,7 @@ function giftWatch(){giftStop();if(!DB||!ME||!NET.watchGifts)return;const me=ME;
   try{await NET.delGift(me,g.id)}catch(e){GSEEN.delete(g.id);continue}
   const d=g.data||{},gg=Math.max(0,Math.floor(+d.g)||0),e=Math.max(0,Math.floor(+d.e)||0),o=Math.max(0,Math.floor(+d.o)||0);S.gold+=gg;S.gems+=e;S.ore+=o;save();header();sfx('lvl');
   modal(`<div class="big" style="color:var(--gold)">Hediye geldi!</div><div style="text-align:center;font-size:19px;font-weight:800;margin:8px 0">${[gg?money(gg,'g'):'',e?money(e,'e'):'',o?money(o,'o'):''].filter(Boolean).join(' &nbsp; ')}</div>${d.msg?`<p style="text-align:center">${esc(maskBad(String(d.msg).slice(0,120)))}</p>`:''}<button class="btn full" data-go="close">Teşekkürler!</button>`)}})}
-async function adminCheck(){ADMIN=false;if(!DB||!ME||!NET.isAdmin)return;ADMIN=await NET.isAdmin(ME);if(ADMIN&&TAB==='char')render()}
+let ADMST='';async function adminCheck(){ADMIN=false;ADMST='';if(!DB||!ME||!NET.isAdmin)return;const r=await NET.isAdmin(ME);ADMIN=r===true||r==='yes';ADMST=typeof r==='string'&&r.startsWith('err:')?r.slice(4):'';if((ADMIN||ADMST)&&TAB==='char')render()}
 function adminPanel(){if(!ADMIN)return'';return`<div class="panel" style="border-color:#2e5aa8"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: hediye gönder</h2>
   <form id="admf" novalidate style="display:grid;gap:8px;margin-top:8px"><input class="inp" id="adn" placeholder="Oyuncu adı (tam yazılışı)" autocomplete="off">
   <div class="row" style="gap:6px"><input class="inp" id="adg" type="number" min="0" placeholder="Altın" style="flex:1;min-width:0"><input class="inp" id="ade" type="number" min="0" placeholder="Elmas" style="flex:1;min-width:0"><input class="inp" id="ado" type="number" min="0" placeholder="Demir" style="flex:1;min-width:0"></div>
