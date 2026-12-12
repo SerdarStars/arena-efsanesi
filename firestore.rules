@@ -51,6 +51,11 @@ service cloud.firestore {
           && nd().members.size() == od().members.size() - 1 && od().members.hasAll(nd().members))
         // üye kendi puanını günceller
         || (nd().diff(od()).affectedKeys().hasOnly(['sc', 'pts']) && scOnlyMe() && od().members.hasAny([me()]))
+        // üyeler: klan boss'u ve klan savaşı bilgileri
+        || (nd().diff(od()).affectedKeys().hasOnly(['boss', 'war', 'wp', 'wl']) && od().members.hasAny([me()]))
+        // başka klan: haftalık savaş eşleşmesi (haftada bir kez)
+        || (nd().diff(od()).affectedKeys().hasOnly(['war']) && nd().war.w is string && !od().members.hasAny([me()])
+          && (!('war' in od()) || od().war.w != nd().war.w))
       );
       match /msgs/{mid} {
         function member() { return get(/databases/$(database)/documents/clans/$(cid)).data.members.hasAny([request.auth.uid]); }

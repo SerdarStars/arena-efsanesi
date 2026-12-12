@@ -55,6 +55,15 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
         if (out === 'delete') t.delete(r); else if (out) t.update(r, out);
         return s.exists() ? s.data() : null;
       }),
+      warPair: (a, b, w) => F.runTransaction(db, async t => {
+        const ra = F.doc(db, 'clans', a), rb = F.doc(db, 'clans', b);
+        const [sa, sb] = [await t.get(ra), await t.get(rb)];
+        if (!sa.exists() || !sb.exists()) throw new Error('yok');
+        const A = sa.data(), Bd = sb.data();
+        if ((A.war && A.war.w === w) || (Bd.war && Bd.war.w === w)) throw new Error('eşli');
+        t.update(ra, { war: { w, o: b, on: Bd.name, ot: Bd.tag } });
+        t.update(rb, { war: { w, o: a, on: A.name, ot: A.tag } });
+      }),
       watchMsgs: (id, cb) => F.onSnapshot(
         F.query(F.collection(db, 'clans', id, 'msgs'), F.orderBy('ts', 'desc'), F.limit(40)),
         s => cb(s.docs.map(d => d.data())), e => console.warn(e)),
