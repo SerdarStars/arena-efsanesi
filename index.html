@@ -62,6 +62,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .scp{width:58%;max-width:280px;aspect-ratio:160/215;margin-bottom:-8px}.scp.r{align-self:flex-end}.scp.l{align-self:flex-start}.scp svg{width:100%;height:100%}.flipx{transform:scaleX(-1);height:100%}
 .scb{background:var(--p1);border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;position:relative;z-index:2}.scb.nar{border-color:var(--ln);font-style:italic;background:#1a0f0b}
 .scb b{color:var(--gold);font-size:16px}.scb p{margin:6px 0 4px;font-size:17px;line-height:1.45}
+.inst{position:fixed;left:10px;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;background:linear-gradient(135deg,#3d2314,#24140f);border:1.5px solid var(--gold);border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 34px #000c;animation:instIn .45s ease-out;max-width:520px;margin:0 auto}
+.inst.low{bottom:calc(14px + env(safe-area-inset-bottom))}.inst img{width:52px;height:52px;border-radius:12px;flex:none}.inst b{display:block;font-size:15.5px}.inst small{color:var(--mut);font-size:12.5px;line-height:1.3;display:block}
+.inst .x{background:none;border:0;color:var(--mut);font-size:22px;padding:4px 6px;min-height:auto;align-self:flex-start}
+@keyframes instIn{from{transform:translateY(30px);opacity:0}}
+.ios-step{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln);font-size:15.5px}.ios-step i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#2a160d;font-style:normal;font-weight:800;display:grid;place-items:center}
+.ios-arrow{text-align:center;font-size:34px;color:var(--gold);animation:bob 1s ease-in-out infinite}@keyframes bob{50%{transform:translateY(8px)}}
 .setb{background:#10221f;border:1px solid #1f7a6b;border-radius:10px;padding:8px 10px;margin-top:8px}
 .evp{border-color:#8a5a0c;background:linear-gradient(135deg,#2e1a0c,#24140f)}
 .upn{font-family:Cinzel,serif;font-weight:800;font-size:30px;color:var(--gold)}
@@ -294,8 +300,8 @@ tr.me td{color:var(--gold)}
 <div id="game"><div id="gw"></div></div>
 <div id="modal"><div id="mbox"></div></div>
 
-<script src="config.js?v=1797111892"></script>
-<script type="module" src="net.js?v=1797111892"></script>
+<script src="config.js?v=1797114250"></script>
+<script type="module" src="net.js?v=1797114250"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -853,7 +859,7 @@ function charView(){const st=stats(S.attr,S.eq,S.lvl,S.up,S.pet,S.mnt),sp=SP[spO
    <div class="stl">${Object.keys(STN).map(k=>`<div class="st"><span>${STN[k]}</span>${st[k]}${k==='crit'?'%':''}</div>`).join('')}
     ${SETS.filter(st=>setN(st,S.eq)>=2).map(st=>`<div class="sp" style="color:var(--gem)">${st[1]} (${setN(st,S.eq)}/4)</div>`).join('')}<div class="sp">Özel yetenek: <b>${sp[0]}</b><br><span class="muted">${sp[1]}</span>${[...new Set(SLOTS.map(s=>S.eq[s]&&IT[S.eq[s]].pv).filter(Boolean))].map(k=>`<br>Pasif: <b>${PVN[k][0]}</b>`).join('')}</div></div></div>
    <div style="margin-top:12px">${accBanner()}</div>${S.tut?'':dailyPanel()+evPanel()}${S.tut?'':`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:4px"><h2 style="font-size:17px">Günlük görevler</h2><span class="muted">Gece yarısı yenilenir</span></div>
-    ${QUESTS.map(([k,t,n,c,v])=>{const x=Math.min(S.q[k],n),got=S.q.got.includes(k);return`<div class="qst"><div><b style="font-size:15px">${t}</b> <span class="muted">${x}/${n}</span><div class="qbar"><i style="width:${x/n*100}%"></i></div></div>${got?'<span class="muted">Alındı</span>':x>=n?`<button class="btn qbtn" data-quest="${k}">${money(v,c)}</button>`:`<span class="muted">${money(v,c)}</span>`}</div>`}).join('')}</div>${achPanel()}${petPanel()}${mntPanel()}${adminPanel()}${ADMIN?`<p class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 0;user-select:all">Oyuncu kimliği: ${ME}</p>`:''}`}
+    ${QUESTS.map(([k,t,n,c,v])=>{const x=Math.min(S.q[k],n),got=S.q.got.includes(k);return`<div class="qst"><div><b style="font-size:15px">${t}</b> <span class="muted">${x}/${n}</span><div class="qbar"><i style="width:${x/n*100}%"></i></div></div>${got?'<span class="muted">Alındı</span>':x>=n?`<button class="btn qbtn" data-quest="${k}">${money(v,c)}</button>`:`<span class="muted">${money(v,c)}</span>`}</div>`}).join('')}</div>${achPanel()}${petPanel()}${mntPanel()}${STANDALONE()?'':'<button class="btn dim full" data-go="install" style="margin-top:4px">Ana ekrana ekle</button>'}${adminPanel()}${ADMIN?`<p class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 0;user-select:all">Oyuncu kimliği: ${ME}</p>`:''}`}
    <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Nitelikler</h2><span class="muted">${S.pts} puan</span></div>
     <div class="attr">${A.map(([k,n,d])=>`<div class="at"><div><b>${n} ${S.attr[k]}</b><small>${d}</small></div><button class="plus" data-attr="${k}" ${S.pts?'':'disabled'} aria-label="${n} artır">+</button></div>`).join('')}</div></div>
    <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Çanta</h2><span class="muted">Dokun: kuşan / çıkar</span></div>
@@ -1634,6 +1640,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='unequip'){const it=IT[id];if(it.slot==='weapon'){toast('Silahsız arenaya çıkılmaz!');return}delete S.eq[it.slot];save();closeModal();render()}
   if(go==='close')closeModal();
   if(go==='upgrade'){doUpgrade();return}
+  if(go==='install'){instGo();return}
+  if(go==='instx'){try{localStorage.setItem('ae-inst-x',Date.now())}catch(e){}instHide();return}
+  if(go==='copylink'){const u=location.href.split('#')[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link kopyalandı. Safari’ye yapıştır.')).catch(()=>toast(u));return}
   if(go==='scnext'){sceneNext(false);return}
   if(go==='scskip'){sceneNext(true);return}
   if(go==='newboss'){newBoss();return}
@@ -1743,6 +1752,37 @@ async function adminSend(uid){const g=Math.max(0,Math.floor(+$('#adg').value||0)
   if(!g&&!e&&!o)return toast('Altın, elmas ya da demir miktarı yaz.');const x=ADMQ.find(q=>q.id===uid);
   try{await NET.sendGift(uid,{g,e,o,msg,ts:Date.now(),by:ME})}catch(er){console.warn(er);return toast('Gönderilemedi. Firebase kurallarını ve yönetici kaydını kontrol et.')}
   toast(`${x?x.name:'Oyuncu'} adlı oyuncuya gönderildi. Oyunu açıkken anında, değilse ilk girişinde alacak.`)}
+/* ---------- ana ekrana ekle ---------- */
+const UA=navigator.userAgent||'',IS_IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),IS_AND=/Android/.test(UA);
+const IN_APP=/Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Snapchat|Twitter|GSA\//.test(UA);
+const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let DEFER=null,INST_SHOWN=false;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(INST_SHOWN)instShow(true)});
+window.addEventListener('appinstalled',()=>{DEFER=null;instHide();try{localStorage.setItem('ae-installed','1')}catch(e){}toast('Arena Efsanesi ana ekranına eklendi! Artık oradan açabilirsin.')});
+function instDismissed(){try{return Date.now()-(+localStorage.getItem('ae-inst-x')||0)<2*864e5}catch(e){return false}}
+function instHide(){const b=$('#inst');if(b)b.remove()}
+function instShow(force){if(STANDALONE())return;if(!force&&instDismissed())return;INST_SHOWN=true;instHide();
+  const can=IS_IOS||DEFER||IS_AND||IN_APP;if(!can)return;
+  const sub=IN_APP?'Ana ekrana eklemek için oyunu tarayıcıda aç.':IS_IOS?'Uygulama gibi tam ekran açılsın. 2 dokunuşla eklenir.':'Tek dokunuşla telefonuna uygulama olarak yükle.';
+  const b=document.createElement('div');b.id='inst';b.className='inst'+($('nav')&&!$('nav').hidden&&getComputedStyle($('nav')).display!=='none'?'':' low');
+  b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Ana ekrana ekle</b><small>${sub}</small></div><button class="btn" data-go="install" style="min-height:42px;padding:0 14px">${IN_APP?'Nasıl?':IS_IOS?'Ekle':'Yükle'}</button><button class="x" data-go="instx" aria-label="Kapat">×</button>`;
+  document.body.appendChild(b)}
+function instGo(){
+  if(IN_APP){const url=location.href.split('#')[0];
+    if(IS_AND){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
+    return modal(`<div class="big" style="font-size:22px">Safari’de aç</div><p class="muted" style="text-align:center">Instagram ya da WhatsApp içinden açılan sayfalar ana ekrana eklenemez.</p>
+     <div class="ios-step"><i>1</i><span>Sağ üstteki <b>•••</b> düğmesine dokun</span></div><div class="ios-step"><i>2</i><span><b>“Tarayıcıda aç”</b> ya da <b>“Safari’de aç”</b> seç</span></div><div class="ios-step" style="border:0"><i>3</i><span>Açılan sayfada <b>Ekle</b>’ye dokun</span></div>
+     <button class="btn dim full" data-go="copylink" style="margin-top:8px">Linki kopyala</button><button class="btn full" data-go="close" style="margin-top:8px">Tamam</button>`)}
+  if(DEFER){const d=DEFER;DEFER=null;d.prompt();d.userChoice.then(c=>{if(c.outcome==='accepted')instHide()}).catch(()=>{});return}
+  if(IS_IOS)return modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div>
+     <div class="ios-step"><i>1</i><span>Safari’nin alt çubuğundaki <b>Paylaş</b> düğmesine dokun <svg width="20" height="24" viewBox="0 0 20 24" style="vertical-align:-5px"><path d="M10 2v13M5 7l5-5 5 5" stroke="#5aa9ff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M4 11H2v11h16V11h-2" stroke="#5aa9ff" stroke-width="2.2" fill="none"/></svg><br><small class="muted">Görünmüyorsa önce <b>•••</b> düğmesine dokun.</small></span></div>
+     <div class="ios-step"><i>2</i><span>Listeyi aşağı kaydır, <b>“Ana Ekrana Ekle”</b>yi seç</span></div>
+     <div class="ios-step" style="border:0"><i>3</i><span>Sağ üstteki <b>Ekle</b>’ye dokun. Arena Efsanesi ana ekranında!</span></div>
+     <p class="muted" style="font-size:13px;margin:4px 0 0">İpucu: Hesabınla giriş yaparsan ana ekrandaki uygulamada da aynı gladyatörle devam edersin.</p>
+     <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
+  modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
+setTimeout(()=>instShow(false),2500);
 function offline(){ME=null;DB=null;ISANON=false;S=readLocal();TAB=S&&S.tut?'tour':'char';render()}
 let started=false;
 function boot(){if(started)return;started=true;NET.onUser(onUser)}
