@@ -58,6 +58,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .ctag{display:inline-block;font-size:11.5px;font-weight:800;padding:1px 5px;border-radius:5px;background:#2b3a52;color:#cfe0ff;margin-right:4px;vertical-align:1px}
 .emb{width:54px;height:62px;flex:none}
 .odot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-left:4px;vertical-align:1px}
+.scn{width:100%;border:0;color:inherit;font:inherit;text-align:left;min-height:calc(100dvh - 90px);display:flex;flex-direction:column;justify-content:flex-end;padding:10px 4px 20px;cursor:pointer;background:radial-gradient(ellipse at 50% 30%,#4a2816,transparent 70%)}
+.scp{width:58%;max-width:280px;aspect-ratio:160/215;margin-bottom:-8px}.scp.r{align-self:flex-end}.scp.l{align-self:flex-start}.scp svg{width:100%;height:100%}.flipx{transform:scaleX(-1);height:100%}
+.scb{background:var(--p1);border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;position:relative;z-index:2}.scb.nar{border-color:var(--ln);font-style:italic;background:#1a0f0b}
+.scb b{color:var(--gold);font-size:16px}.scb p{margin:6px 0 4px;font-size:17px;line-height:1.45}
 .setb{background:#10221f;border:1px solid #1f7a6b;border-radius:10px;padding:8px 10px;margin-top:8px}
 .evp{border-color:#8a5a0c;background:linear-gradient(135deg,#2e1a0c,#24140f)}
 .upn{font-family:Cinzel,serif;font-weight:800;font-size:30px;color:var(--gold)}
@@ -407,6 +411,9 @@ const IT={};
 ['gizirh','body','Güneş İmparatoru Zırhı','royal','#fff1c2','#ff9a3d',110,'e',10,3,{def:20,hp:45,atk:4}],
 ['gietek','legs','Güneş İmparatoru Eteği','royalskirt','#ff9a3d','#ffd54a',70,'e',10,3,{def:9,hp:20}],
 ['gikilic','weapon','Güneş Kılıcı','glow','#ffd54a','#fff7d6',130,'e',10,3,{atk:30},'fire'],
+['stzincir','neck','Kırık Zincir','neck','#8a93a0','#c2321f',0,'e',1,3,{hp:30,atk:4}],
+['stpel','cape','Kassius’un Pelerini','cape','#3a1a5a','#e2b23c',0,'e',1,3,{agi:8,crit:6,hp:20}],
+['sttac','head','Özgürlük Defnesi','laurel','#9be36b','#e2b23c',0,'e',1,3,{atk:8,hp:40,crit:5}],
 ['evaura1','aura','Altın Yağmuru','aura','#ffe066','',0,'e',1,3,{crit:3,hp:15}],
 ['evaura2','aura','Bilge Işığı','aura','#9be7ff','',0,'e',1,3,{agi:4,hp:15}],
 ['evpel','cape','Zindan Fatihi Pelerini','cape','#2a2a33','#ff5a2a',0,'e',1,3,{atk:4,def:4}],
@@ -575,6 +582,44 @@ const SETOF={};SETS.forEach(st=>st[2].forEach(id=>SETOF[id]=st));
 const bTxt=b=>Object.entries(b).map(([k,v])=>k.endsWith('P')?`${STN[k.slice(0,-1)]} +%${Math.round(v*100)}`:`${STN[k]} +${v}${k==='crit'?'%':''}`).join(', ');
 const setN=(st,eq)=>st[2].filter(id=>Object.values(eq||{}).includes(id)).length;
 function setBox(st,eq){const n=setN(st,eq);return`<div class="setb"><b style="color:var(--gem)">${st[1]}</b> <span class="muted">(${n}/4)</span><div style="font-size:13px;margin-top:3px"><span class="${n>=2?'up':'muted'}">2 parça: ${bTxt(st[3])}</span><br><span class="${n>=4?'up':'muted'}">4 parça: ${bTxt(st[4])}</span></div></div>`}
+/* ---------- hikâye modu ---------- */
+const ACTS=['I. Perde · Zincirler','II. Perde · Kum ve Kan','III. Perde · İmparatorun Oyunu'];
+const NPC={marcus:['Lanista Marcus',{g:'e',skin:2,hc:5,hs:'kisa',beard:'gur',top:'tunik',topc:3,bot:'pantolon',botc:2},{body:'golgecup'}],
+ tullius:['Eğitmen Tullius',{g:'e',skin:4,hc:0,hs:'kel',beard:'gur',top:'yelek',topc:5,bot:'pantolon',botc:4},{weapon:'gladius',body:'derizirh'}],
+ imp:['İmparator',{g:'e',skin:1,hc:2,hs:'kisa',beard:'yok',top:'tunik',topc:0,bot:'pantolon',botc:0},{head:'tac',body:'kralzirh',cape:'imppel'}],
+ kassius:['Kassius',{g:'e',skin:3,hc:0,hs:'uzun',beard:'yok',top:'tunik',topc:2,bot:'pantolon',botc:4},{weapon:'gladius',cape:'golgepel',body:'derizirh'}]};
+const STORY=[
+[0,'Zincirli Yolculuk','Gardiyan Rufus',1,.7,[['n','Kuzeyin ormanlarında köyün yakıldı. Zincirlere vurulup güneye, Capua’ya götürülüyorsun.'],['e','Yürü bakalım! Lanista Marcus seni görmek istiyor… tabii ayakta kalabilirsen.'],['h','Zincirlerimi çöz de kimin ayakta kalacağını görelim.']],[['e','Ah! Bu kuzeyli dövüşmeyi biliyor!'],['n','Gürültüyü duyan Lanista Marcus gülümsüyor. Yeni bir yatırım bulmuştur.']]],
+[0,'Ludus’a Hoş Geldin','Eğitmen Tullius',2,.75,[['marcus','{ad}! Bu ludus artık senin evin. Kurallar basit: kazanırsan yersin, kaybedersen aç yatarsın.'],['tullius','Kılıcını kaldır. Seni tahta bir sopayla devireceğim.'],['h','Dene bakalım.']],[['tullius','Fena değil… hiç fena değil.'],['marcus','Bu gladyatörü arenaya hazırlayın!']]],
+[0,'Kum Çukuru','Kara Lykos',3,.85,[['n','Diğer köleler seni kıskanıyor. Lykos bir gece seni idman çukuruna çağırıyor.'],['e','Marcus’un gözdesi sen misin? Çukurda görelim bakalım.']],[['h','Bir daha arkamdan iş çevirme, Lykos.'],['e','…Haklısın. Saygımı kazandın.']]],
+[0,'İlk Arena','Liman Kasabı',4,1,[['marcus','Capua arenasında ilk dövüşün. Kalabalık kan istiyor; onlara bir gösteri ver.'],['e','Seni balıklara yem edeceğim!']],[['n','Kalabalık adını ilk kez haykırıyor: {ad}! {ad}!']]],
+[0,'Capua’nın Şampiyonu','Veteran Brutus',6,1.1,[['marcus','Capua’nın şampiyonu Brutus seninle dövüşmek istiyor. Onu yenersen Roma’ya gideriz.'],['e','Otuz dövüş, otuz zafer. Sen otuz birincisin.'],['h','Senin sayını burada bitireceğim.']],[['e','Roma… senin olsun. Ama dikkat et, orada herkes yılan.'],['marcus','Toparlan, {ad}. Roma bizi bekliyor!']],'stzincir'],
+[1,'Roma Kapıları','Pretoryen Muhafız',8,1,[['n','Roma. Mermer sütunlar, altın kubbeler ve uçsuz bucaksız bir kalabalık.'],['e','Ludus kafileleri arka kapıdan girer, köle!'],['h','Önüme çıkan her kapıdan geçerim.']],[['n','Muhafız kenara çekiliyor. Roma’ya adım atıyorsun.']]],
+[1,'Yeni Bir Dost','Kassius',10,1,[['kassius','Capua’nın yıldızı sen misin? Ben Kassius. Bir idman dövüşüne ne dersin?'],['h','Kılıcın da dilin kadar hızlıysa, olur.']],[['kassius','Güçlüsün. Birlikte olursak Roma’yı titretiriz, dostum.']],null,'kassius'],
+[1,'Gece Pazarı','Suikastçı Nyx',12,1.05,[['n','Kassius’la geceleyin şehre çıkıyorsunuz. Karanlık bir sokakta biri peşinizde.'],['e','Senatör Varro senin ölmeni istiyor, gladyatör.']],[['h','Varro… Bu adı unutmayacağım.'],['kassius','Bir senatör mü? Bu işte bir bit yeniği var.']]],
+[1,'Ateş Çemberi','Ateşli Draco',14,1.1,[['marcus','Varro arenaya ateş çukurları kazdırmış. Bu dövüş sana kurulmuş bir tuzak.'],['e','Alevler senin mezarın olacak!']],[['n','Alevlerin arasından sağ çıkıyorsun. Locadaki Varro’nun yüzü bembeyaz.']]],
+[1,'İhanet','Kassius',16,1.15,[['n','Arenaya çıktığında karşında… Kassius duruyor.'],['e','Varro bana özgürlüğümü teklif etti, {ad}. Kişisel değil.'],['h','Benim için kişisel, Kassius.']],[['e','Haklıydın… Varro’ya güvenilmezmiş. Pelerinimi al ve onu durdur.']],'stpel','kassius'],
+[2,'Senatörün Adamları','Varro’nun Muhafızı',19,1,[['n','Varro’nun komplosunun izini sürüyorsun. Muhafızları yolunu kesiyor.'],['e','Senatör seni bekliyordu.']],[['n','Muhafızın üzerinden mühürlü bir mektup çıkıyor: Varro, İmparatoru devirmeyi planlıyor!']]],
+[2,'Lejyon Komutanı','Komutan Severus',22,1.05,[['e','İmparatora ulaşmak mı istiyorsun? Önce bana layık olduğunu kanıtla.']],[['e','Layıksın. Mektubu İmparatora ben götüreceğim.']]],
+[2,'Varro’nun Sonu','Senatör Varro',25,1.1,[['e','Bir köle beni mi yargılayacak?! Muhafızlar!… Peki, kendim hallederim.'],['h','Zincir vurduğun her insanın hesabını vereceksin.']],[['n','Varro dizlerinin üstüne çöküyor. İmparatorun askerleri onu zincire vuruyor; bir zamanlar seni vurdukları gibi.']]],
+[2,'Kolezyum’un Kaplanı','Tigris',28,1.1,[['n','Kolezyum’da elli bin kişi. İmparatorun şampiyonu Tigris arenaya çıkıyor.'],['e','Hiç yenilmedim. Bugün de yenilmeyeceğim.']],[['e','Kum… artık senin.']]],
+[2,'Özgürlük','Ölümsüz Aquila',32,1.2,[['imp','Bütün Roma senin adını haykırıyor. Son bir dövüş: kazanırsan, özgürsün.'],['e','Kılıcım hiç kınına boş girmedi.'],['h','Bugün girecek.']],[['imp','{ad}! Bugünden itibaren özgürsün. Al bu defneyi.'],['h','Zincirle geldim, efsane olarak gidiyorum.'],['n','Ve böylece bir köle, Arena Efsanesi oldu… Devamı yakında.']],'sttac']];
+function stFoe(i){const c=STORY[i],f=randBot(c[3],i*313+29),fem=c[2]==='Suikastçı Nyx';f.look={...f.look,g:fem?'k':'e'};if(!fem){if(['uzun','orgu','atkuyrugu'].includes(f.look.hs))f.look.hs=['kisa','kel','mohikan'][i%3];if(f.look.beard==='yok'&&i%2)f.look.beard=BEARDS[1+i%(BEARDS.length-1)][0]}else f.look.beard='yok';if(f.eq.head==='tac'||f.eq.head==='diadem')delete f.eq.head;f.name=c[2];f.lvl=c[3];f.title=ACTS[c[0]];if(c[8]&&NPC[c[8]]){f.look=NPC[c[8]][1];f.eq={...NPC[c[8]][2]}}if(c[4]!==1)f.mod=c[4];return f}
+let SCN=null;
+function sceneOpen(lines,foe,cb){SCN={lines,i:0,foe,cb};G={k:'scene'};$('#game').classList.add('on');sceneDraw()}
+function sceneDraw(){const c=SCN,[who,txt]=c.lines[c.i],npc=NPC[who],nm=who==='h'?S.name:who==='e'?c.foe.name:npc?npc[0]:'',left=who==='h';
+  const portrait=who==='n'?'':`<div class="scp ${left?'l':'r'}"><div class="${left?'':'flipx'}">${who==='h'?doll(S.look,S.eq):who==='e'?doll(c.foe.look,c.foe.eq):doll(npc[1],npc[2])}</div></div>`;
+  $('#gw').innerHTML=`<div class="gtop"><span></span><b class="cz">Hikâye</b><button class="lnk" data-go="scskip" style="color:var(--sand)">Geç ›</button></div>
+   <button class="scn" data-go="scnext">${portrait}<div class="scb ${who==='n'?'nar':''}">${nm?`<b class="cz">${esc(nm)}</b>`:''}<p>${esc(txt.replace(/\{ad\}/g,S.name))}</p><span class="muted" style="font-size:12px">Devam için dokun · ${c.i+1}/${c.lines.length}</span></div></button>`}
+function sceneNext(skip){if(!SCN)return;if(!skip&&SCN.i<SCN.lines.length-1){SCN.i++;sfx('click');sceneDraw();return}const cb=SCN.cb;SCN=null;G=null;$('#game').classList.remove('on');cb&&cb()}
+function storyPlay(i){if(i>S.sty||i>=STORY.length)return;const c=STORY[i],foe=stFoe(i);sceneOpen(c[5],foe,()=>startBattle(foe,'s',i))}
+function storyView(){const n=S.sty;
+  $('#main').innerHTML=`${tourTabs()}<h2 style="font-size:22px">Hikâye: Köleden Efsaneye</h2><p class="muted" style="margin:4px 0 12px">Zincirlerle Capua’ya gelen bir kölenin Roma’nın efsanesine dönüşme hikâyesi. Her bölüm bir sahne ve bir dövüş; perde sonlarında özel eşyalar seni bekliyor.</p>
+  ${ACTS.map((a,k)=>`<h3 style="font-size:16px;margin:14px 0 8px;color:var(--gold)">${a}</h3><div class="ladder">${STORY.map((c,i)=>[c,i]).filter(([c])=>c[0]===k).map(([c,i])=>{const done=i<n,nx=i===n,lk=i>n,f=stFoe(i);
+   return`<div class="rung ${done?'done':''} ${nx?'next':''} ${lk?'lockd':''}"><div class="pt">${lk?'':doll(f.look,f.eq,{still:1,vb:'30 -4 100 110'})}</div><div><h3>${i+1}. ${c[1]}${c[7]?`<span class="badge" style="color:${RC[3]}">Ödül</span>`:''}</h3><div class="muted">${lk?'Kilitli bölüm':`${esc(c[2])} · Sv ${c[3]}`}</div>${c[7]&&!done?`<div style="font-size:12.5px;color:${RC[3]}">${IT[c[7]].n}</div>`:''}</div>
+    ${lk?'<span class="muted">Kilitli</span>':`<button class="btn ${nx?'red':'dim'}" data-story="${i}" style="min-height:42px;padding:0 13px">${done?'Tekrar':'Oyna'}</button>`}</div>`}).join('')}</div>`).join('')}
+  ${n>=STORY.length?'<p class="big" style="font-size:22px;color:var(--gold)">Hikâyeyi bitirdin, Efsane! Yeni perdeler yakında.</p>':''}`}
+let STOUT=null;
 /* ---------- haftalık etkinlik ---------- */
 const EVS=[['gold','Altın Yağmuru','Bu hafta bütün savaşlar %50 fazla altın verir.','evaura1'],['xp','Bilgelik Festivali','Bu hafta bütün savaşlar %50 fazla tecrübe verir.','evaura2'],['dg','Zindan Haftası','Her gün 3 ekstra meşale, zindanda iki kat demir.','evpel'],['blood','Kan Ayı','Kritik vuruşlar %25 daha sert, arenada +%50 lig puanı.','evkanat']];
 const EVT=[[5,{e:10,o:5}],[15,{e:25,o:10}],[30,{it:1,e:40}]];
@@ -624,14 +669,14 @@ function tourBot(i){const[n,t,l,eq,look]=TOUR[i];return{name:n,title:t,lvl:l,eq,
 function randBot(lvl,seed){const r=rng(seed),pick=a=>a[Math.floor(r()*a.length)];
   const look={g:r()<.5?'e':'k',skin:Math.floor(r()*6),hc:Math.floor(r()*7),hs:pick(HAIRS)[0],beard:'yok',top:pick(TOPS)[0],topc:Math.floor(r()*6),bot:pick(BOTS)[0],botc:Math.floor(r()*6)};
   if(look.g==='e')look.beard=pick(BEARDS)[0];
-  const eq={};for(const s of SLOTS){const c=Object.values(IT).filter(x=>x.slot===s&&x.lv<=lvl&&!/^(sz|cr|ev)/.test(x.id)&&!SETOF[x.id]&&(x.cur==='g'||r()<.25));if(c.length&&(s==='weapon'||r()<.6))eq[s]=pick(c).id}
+  const eq={};for(const s of SLOTS){const c=Object.values(IT).filter(x=>x.slot===s&&x.lv<=lvl&&!/^(sz|cr|ev|st)/.test(x.id)&&!SETOF[x.id]&&(x.cur==='g'||r()<.25));if(c.length&&(s==='weapon'||r()<.6))eq[s]=pick(c).id}
   return{name:pick(BOTNAMES),title:'Gezgin gladyatör',lvl,eq,look,attr:botAttr(lvl,seed),bot:true}}
 
 /* ---------- durum & kayıt ---------- */
 const KEY='arena-efsanesi-v1';
 let INTRO=false,ISANON=false,adoptMode=false,MOREOPEN=false;
 let S=null,DB=null,ME=null,authMode='in',TAB='char',SHOPT='weapon';
-function fresh(name,look){return{v:1,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,tut:null,friends:[],af:{},tav:{day:'',expN:0,wheel:false,diceN:0,offers:null,exp:null},q:{day:'',w:0,a:0,c:0,s:0,u:0,got:[]},up:{},ore:0,lgs:0,st:{crit:0,aw:0},ach:[],title:'',ss:0,sPeak:0,stit:[],wh:{day:'',p:0,n:0},dg:{f:0,day:'',k:5},pets:[],pet:'',cl:null,ev:{w:'',p:0,got:[]},ra:{day:'',n:0},rbc:'',cwc:'',updated:Date.now()}}
+function fresh(name,look){return{v:1,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,tut:null,friends:[],af:{},tav:{day:'',expN:0,wheel:false,diceN:0,offers:null,exp:null},q:{day:'',w:0,a:0,c:0,s:0,u:0,got:[]},up:{},ore:0,lgs:0,st:{crit:0,aw:0},ach:[],title:'',ss:0,sPeak:0,stit:[],wh:{day:'',p:0,n:0},dg:{f:0,day:'',k:5},pets:[],pet:'',cl:null,ev:{w:'',p:0,got:[]},ra:{day:'',n:0},rbc:'',cwc:'',sty:0,updated:Date.now()}}
 function cleanLook(l){l=l&&typeof l==='object'?l:{};const inA=(v,a,d)=>a.some(x=>x[0]===v)?v:d,ix=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
   return{g:l.g==='k'?'k':'e',skin:ix(l.skin,6),hc:ix(l.hc,7),hs:inA(l.hs,HAIRS,'kisa'),beard:inA(l.beard,BEARDS,'yok'),paint:inA(l.paint,PAINTS,'yok'),top:inA(l.top,TOPS,'tunik'),topc:ix(l.topc,6),bot:inA(l.bot,BOTS,'pantolon'),botc:ix(l.botc,6)}}
 function cleanEq(e){const o={};if(e&&typeof e==='object')for(const s of SLOTS){const id=e[s];if(typeof id==='string'&&IT[id]&&IT[id].slot===s)o[s]=id}return o}
@@ -653,6 +698,7 @@ function migrate(d){if(!d||typeof d!=='object'||!d.name)return null;const f=fres
   f.title=typeof d.title==='string'&&(f.ach.includes(d.title)||f.stit.includes(d.title))?d.title:'';
   f.ss=nn(d.ss);f.sPeak=clamp(nn(d.sPeak),0,6);
   if(d.cl&&typeof d.cl==='object'&&typeof d.cl.id==='string')f.cl={id:d.cl.id.slice(0,60),tag:cleanTag(d.cl.tag),name:String(d.cl.name||'').slice(0,20),n:clamp(nn(d.cl.n),1,20),sc:nn(d.cl.sc)};
+  f.sty=clamp(nn(d.sty),0,STORY.length);
   if(d.ra&&typeof d.ra==='object')f.ra={day:String(d.ra.day||''),n:Math.min(nn(d.ra.n),9)};f.rbc=String(d.rbc||'').slice(0,40);f.cwc=String(d.cwc||'').slice(0,20);
   if(d.ev&&typeof d.ev==='object')f.ev={w:String(d.ev.w||''),p:nn(d.ev.p),got:Array.isArray(d.ev.got)?d.ev.got.filter(i=>i===0||i===1||i===2):[]};
   if(d.dg&&typeof d.dg==='object')f.dg={f:clamp(nn(d.dg.f),0,DGMAX),day:String(d.dg.day||''),k:Math.min(nn(d.dg.k),99)};
@@ -673,7 +719,7 @@ const ACH=[
 ['g1','Altın Yürek','Altın Ligi’ne yüksel',s=>s.maxLg>=2,10],['g2','Elmas Pençe','Elmas Ligi’ne yüksel',s=>s.maxLg>=4,30],['g3','Challenger','Challenger Ligi’ne yüksel',s=>s.maxLg>=6,100],
 ['r1','Arena Hakimi','Arenada 50 zafer kazan',s=>s.st.aw>=50,40],['c1','Keskin Göz','100 kritik vuruş yap',s=>s.st.crit>=100,20],
 ['u1','Demirci Çırağı','Bir eşyayı +5 yap',s=>Object.values(s.up).some(v=>v>=5),15],['u2','Usta Demirci','Bir eşyayı +10 yap',s=>Object.values(s.up).some(v=>v>=10),50],
-['i1','Koleksiyoncu','20 farklı eşyaya sahip ol',s=>s.owned.length>=20,25],['d1','Sadık Gladyatör','7 gün üst üste giriş yap',s=>s.lgs>=7,20],['f1','Dost Canlısı','3 arkadaş ekle',s=>(s.friends||[]).length>=3,10],['z1','Zindan Kaşifi','Zindanın 10. katını geç',s=>s.dg.f>=10,20],['z2','Karanlığın Fatihi','Zindanın 30. katını geç',s=>s.dg.f>=30,80],['p1','Hayvansever','3 evcil hayvana sahip ol',s=>s.pets.length>=3,20],['k1','Klan Kardeşi','Bir klana katıl ya da klan kur',s=>!!s.cl,10]];
+['i1','Koleksiyoncu','20 farklı eşyaya sahip ol',s=>s.owned.length>=20,25],['d1','Sadık Gladyatör','7 gün üst üste giriş yap',s=>s.lgs>=7,20],['f1','Dost Canlısı','3 arkadaş ekle',s=>(s.friends||[]).length>=3,10],['z1','Zindan Kaşifi','Zindanın 10. katını geç',s=>s.dg.f>=10,20],['z2','Karanlığın Fatihi','Zindanın 30. katını geç',s=>s.dg.f>=30,80],['p1','Hayvansever','3 evcil hayvana sahip ol',s=>s.pets.length>=3,20],['h1','Özgür Gladyatör','Hikâye modunu bitir',s=>s.sty>=STORY.length,60],['k1','Klan Kardeşi','Bir klana katıl ya da klan kur',s=>!!s.cl,10]];
 function titleName(id){if(typeof id!=='string')return'';const a=ACH.find(x=>x[0]===id);if(a)return a[1];const m=/^S(\d{1,4})-([2-6])$/.exec(id);return m?`Sezon ${m[1]} ${LG[+m[2]][0]}`:''}
 const cleanTitle=t=>titleName(t)?t:'';
 const achReady=()=>S&&!S.tut?ACH.filter(a=>!S.ach.includes(a[0])&&a[3](S)).length:0;
@@ -830,7 +876,7 @@ function itemModal(id){const it=IT[id],has=S.owned.includes(id),on=S.eq[it.slot]
 
 /* ---------- turnuva ---------- */
 let TOURT='tour';
-function tourTabs(){return S.tut?'':`<div class="tabs" style="margin-bottom:10px"><button class="chip ${TOURT==='tour'?'on':''}" data-tourt="tour">Turnuva</button><button class="chip ${TOURT==='dg'?'on':''}" data-tourt="dg">Zindan${S.dg.k>0&&S.dg.f<DGMAX?` <span class="badge" style="color:var(--gold)">${S.dg.k}</span>`:''}</button></div>`}
+function tourTabs(){return S.tut?'':`<div class="tabs" style="margin-bottom:10px"><button class="chip ${TOURT==='story'?'on':''}" data-tourt="story">Hikâye${S.sty<STORY.length?` <span class="badge" style="color:var(--gold)">${S.sty+1}</span>`:''}</button><button class="chip ${TOURT==='tour'?'on':''}" data-tourt="tour">Turnuva</button><button class="chip ${TOURT==='dg'?'on':''}" data-tourt="dg">Zindan${S.dg.k>0&&S.dg.f<DGMAX?` <span class="badge" style="color:var(--gold)">${S.dg.k}</span>`:''}</button></div>`}
 function dgView(){dgCheck();const f=Math.min(S.dg.f+1,DGMAX),done=S.dg.f>=DGMAX,b=dgFoe(f),bs=dgBoss(f),ch=DGC[Math.min(2,Math.floor((f-1)/10))],pet=PETS.find(p=>p[4]===f);
   $('#main').innerHTML=`${tourTabs()}<h2 style="font-size:22px">Zindan</h2><p class="muted" style="margin:4px 0 10px">Otuz kat aşağı in. Her 5. katta bir bekçi, bazı bekçilerin yanında bir evcil hayvan yavrusu bekliyor. Her deneme 1 meşale yakar; meşaleler her gece yenilenir.</p>
   <div class="panel"><div class="row" style="justify-content:space-between"><div><span class="muted">Meşaleler</span><div style="margin-top:4px">${Array.from({length:Math.max(DGK,S.dg.k)},(_,i)=>`<i class="torch ${i<S.dg.k?'':'off'}"></i>`).join('')} <b>${S.dg.k}</b></div></div><button class="btn dim qbtn" data-go="dgkey" ${S.gems>=5?'':'disabled'}>+1 meşale · ${money(5,'e')}</button></div>
@@ -841,7 +887,7 @@ function dgView(){dgCheck();const f=Math.min(S.dg.f+1,DGMAX),done=S.dg.f>=DGMAX,
    <div style="font-size:13px;margin-top:3px">Ödül: ${money(dgGold(f),'g')} ${money(dgOre(f),'o')}${bs?' '+money(dgGem(f),'e'):''}${pet?` · <b style="color:var(--gold)">${pet[1]} yavrusu</b>`:''}</div></div>
    <button class="btn red" data-go="dgfight" style="min-height:42px;padding:0 13px" ${S.dg.k>0?'':'disabled'}>İn</button></div>`}`}
 const dgGold=f=>60+f*40,dgOre=f=>2+Math.floor(f/5),dgGem=f=>8+Math.floor(f/2);
-function tourView(){if(TOURT==='dg'&&!S.tut)return dgView();$('#main').innerHTML=`${accBanner()}${tourTabs()}<h2 style="font-size:22px">Büyük Turnuva</h2><p class="muted" style="margin:4px 0 12px">On beş şampiyonu sırayla yen. İlk galibiyet elmas kazandırır; yendiklerinle istediğin kadar yeniden dövüşebilirsin.</p>
+function tourView(){if(TOURT==='dg'&&!S.tut)return dgView();if(TOURT==='story'&&!S.tut)return storyView();$('#main').innerHTML=`${accBanner()}${tourTabs()}<h2 style="font-size:22px">Büyük Turnuva</h2><p class="muted" style="margin:4px 0 12px">On beş şampiyonu sırayla yen. İlk galibiyet elmas kazandırır; yendiklerinle istediğin kadar yeniden dövüşebilirsin.</p>
   <div class="ladder">${TOUR.map((t,i)=>{const b=tourBot(i),done=i<S.tour,nx=i===S.tour,lk=i>S.tour;
    return`<div class="rung ${done?'done':''} ${nx?'next':''} ${lk?'lockd':''}"><div class="pt">${doll(b.look,b.eq,{still:1,vb:'30 -4 100 110'})}</div>
     <div><h3>${i+1}. ${t[0]}<span class="badge">Sv ${t[2]}</span></h3><div class="muted">${t[1]} · Güç ${power(stats(b.attr,b.eq,b.lvl,b.up,b.pet))}</div></div>
@@ -1379,7 +1425,7 @@ function startBattle(enemy,mode,meta){
   <div class="ftr p" id="fp"><div class="flip">${doll(B.p.look,B.p.eq)}${petHTML(B.p.pet)}</div></div>
   <div class="ftr e" id="fe"><div class="flip">${doll(B.e.look,B.e.eq)}${petHTML(B.e.pet)}</div></div>
   ${mode==='i'?'':'<button class="flee" data-go="flee">Teslim ol</button>'}${mode==='l'?'<button class="flee" id="claim" data-go="claim" hidden style="bottom:54px;color:var(--gold)">Rakip yanıt vermiyor · Zaferi al</button>':''}</div>
-  <div class="log" id="log">${mode==='i'?'Saldırmak için aşağıdaki düğmeye dokun!':mode==='r'?`${esc(B.e.name)} kükrüyor! Klanın için elinden gelen en çok hasarı vur. (Toplam can: ${enemy.raid.hp} / ${enemy.raid.max})`:mode==='z'?`${esc(B.e.name)} karanlıktan çıktı! ${dgBoss(meta)?'Bu bir zindan bekçisi, dikkatli ol!':''}`:`${esc(B.e.name)} arenaya çıktı! Kalabalık kükrüyor.`}</div>
+  <div class="log" id="log">${mode==='i'?'Saldırmak için aşağıdaki düğmeye dokun!':mode==='s'?`${esc(B.e.name)} karşında! Hikâye seni izliyor.`:mode==='r'?`${esc(B.e.name)} kükrüyor! Klanın için elinden gelen en çok hasarı vur. (Toplam can: ${enemy.raid.hp} / ${enemy.raid.max})`:mode==='z'?`${esc(B.e.name)} karanlıktan çıktı! ${dgBoss(meta)?'Bu bir zindan bekçisi, dikkatli ol!':''}`:`${esc(B.e.name)} arenaya çıktı! Kalabalık kükrüyor.`}</div>
   <div class="btabs" id="btabs"></div><div class="acts" id="acts"></div>`;
   $('#battle').classList.add('on');sfx('crowd');hud();acts();if(mode==='l')say('Canlı düello başladı! Bağlantı kuruluyor…');else setTimeout(()=>turn('p'),700)}
 function hud(){if(FAST)return rec({t:'h',p:ser(B.p),e:ser(B.e)});hudR(B.p,B.e)}
@@ -1470,6 +1516,8 @@ function finish(win){B.over=true;B.busy=true;acts();hud();if(B.live){const L=B.l
   const p0=prog();
   if(B.mode==='i'){gold=win?60:5;xp=win?40:10}
   else if(B.mode==='t'){const i=B.meta;gold=win?40+lvl*28:8+lvl*4;xp=win?30+lvl*18:10+lvl*5;if(win&&i===S.tour){gems=5+i*2;S.tour++;note=i+1<TOUR.length?`Yeni rakip açıldı: ${TOUR[i+1][0]}`:'Turnuvanın tüm şampiyonlarını yendin!'}else if(win)gold=Math.round(gold*.5)}
+  else if(B.mode==='s'){const i=B.meta,c=STORY[i];gold=win?60+lvl*30:8+lvl*4;xp=win?40+lvl*20:10+lvl*5;
+    if(win&&i===S.sty){S.sty++;gems=c[7]?25:5;if(c[7]&&!S.owned.includes(c[7])){S.owned.push(c[7]);note=`Perde sonu ödülü: ${IT[c[7]].n}! Çantanda.`}else note=S.sty<STORY.length?`Yeni bölüm açıldı: ${STORY[S.sty][1]}`:'Hikâyeyi tamamladın!';if(i===STORY.length-1)gems+=75;STOUT=i}else if(win)gold=Math.round(gold*.5)}
   else if(B.mode==='r'){const t=B.meta,dmg=Math.max(0,B.rs-Math.max(0,B.e.hp));gold=40+t*30+Math.round(dmg/Math.max(1,B.e.st.hp)*300*t);xp=30+t*20;note=`Boss’a ${dmg} hasar vurdun.${win?(B.rk?' Boss’u sen devirdin!':' Bu saldırıyı püskürttün, boss sendeliyor!'):''}`;raidHit(dmg,win)}
   else if(B.mode==='z'){const f=B.meta;gold=win?dgGold(f):10+f*5;xp=win?30+f*20:8+f*4;if(win&&f===S.dg.f+1){S.dg.f=f;if(dgBoss(f))gems=dgGem(f);const pt=PETS.find(p=>p[4]===f);if(pt&&!S.pets.includes(pt[0])){S.pets.push(pt[0]);if(!S.pet)S.pet=pt[0];note=`${pt[1]} yavrusu artık seninle! Karakter ekranından yanına alabilirsin.`}else note=f<DGMAX?`${f+1}. kat açıldı.`:'Zindanın dibine ulaştın!'}}
   else if(B.mode!=='a'){const l=B.mode==='l';gold=win?(l?50:25)+lvl*(l?12:10):5+lvl*3;xp=win?(l?40:20)+lvl*9:8+lvl*3;note=l?'Canlı düello: lig puanı değişmez.':'Dostluk maçı: lig puanı değişmez.'}
@@ -1531,6 +1579,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(d.ckick){const x=CLM.find(m=>m.id===d.ckick);modal(`<p style="text-align:center;font-size:17px">${esc(x?x.name:'Bu üye')} klandan çıkarılsın mı?</p><div class="row"><button class="btn dim full" data-go="close">Vazgeç</button><button class="btn red full" data-go="ckick2" data-id="${esc(d.ckick)}">Çıkar</button></div>`);return}
   if(d.cemb!==undefined){window.CEMB=+d.cemb;document.querySelectorAll('[data-cemb]').forEach(b=>b.style.boxShadow=+b.dataset.cemb===window.CEMB?'0 0 0 2px var(--gold)':'');return}
   if(d.evr!==undefined){evCheck();const i=+d.evr,t=EVT[i],e=evNow();if(t&&S.ev.p>=t[0]&&!S.ev.got.includes(i)){S.ev.got.push(i);const r=t[1];if(r.e)S.gems+=r.e;if(r.o)S.ore+=r.o;let msg='Etkinlik ödülü alındı!';if(r.it){if(!S.owned.includes(e[3])){S.owned.push(e[3]);msg=IT[e[3]].n+' senin! Çantanda.'}else{S.gems+=50;msg='Bu eşya zaten sende: +50 elmas.'}}sfx('lvl');save();render();toast(msg)}return}
+  if(d.story!==undefined){storyPlay(+d.story);return}
   if(d.tourt){TOURT=d.tourt;sfx('click');tourView();$('#main').scrollTop=0;return}
   if(d.petset){const v=d.petset==='-'?'':d.petset;if(!v||S.pets.includes(v)){S.pet=v;sfx('equip');save();render()}return}
   if(d.petbuy){const p=petOf(d.petbuy);if(p&&p[5]&&!S.pets.includes(p[0])&&S.gems>=p[5]){S.gems-=p[5];S.pets.push(p[0]);S.pet=p[0];sfx('buy');save();render();toast(p[1]+' artık seninle!')}return}
@@ -1556,6 +1605,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='unequip'){const it=IT[id];if(it.slot==='weapon'){toast('Silahsız arenaya çıkılmaz!');return}delete S.eq[it.slot];save();closeModal();render()}
   if(go==='close')closeModal();
   if(go==='upgrade'){doUpgrade();return}
+  if(go==='scnext'){sceneNext(false);return}
+  if(go==='scskip'){sceneNext(true);return}
   if(go==='newboss'){newBoss();return}
   if(go==='raid'){raidStart();return}
   if(go==='bossclaim'){const b=CLD&&CLD.boss;if(b&&b.dead&&((b.dmg||{})[ME]|0)>0&&S.rbc!==b.id){S.rbc=b.id;S.gems+=10+b.t*5;S.ore+=5+b.t*2;S.gold+=400*b.t;sfx('lvl');save();header();clanView();toast('Boss ödülü alındı!')}return}
@@ -1596,7 +1647,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='dred'){NET.updateDuel(id,{status:'declined'}).catch(()=>{});closeModal();return}
   if(go==='dcancel'){cancelInvite();return}
   if(go==='claim'){if(B&&B.live&&!B.over){B.e.hp=0;finish(true)}return}
-  if(go==='leave'){const wi=B&&B.mode==='i';if(B&&B.live)liveStop(B.live);closeModal();$('#battle').classList.remove('on');B=null;if(wi){S.wins>0?create('adopt'):startIntro();return}render();$('#main').scrollTop=0}
+  if(go==='leave'){const wi=B&&B.mode==='i';if(STOUT!==null){const i=STOUT;STOUT=null;if(B&&B.live)liveStop(B.live);closeModal();$('#battle').classList.remove('on');const foe=stFoe(i);B=null;render();sceneOpen(STORY[i][6],foe,()=>{render()});return}if(B&&B.live)liveStop(B.live);closeModal();$('#battle').classList.remove('on');B=null;if(wi){S.wins>0?create('adopt'):startIntro();return}render();$('#main').scrollTop=0}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='af'){e.preventDefault();doAuth()}if(e.target.id==='ff'){e.preventDefault();addFriend()}if(e.target.id==='ccf'){e.preventDefault();createClan()}if(e.target.id==='cf'){e.preventDefault();sendMsg()}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('more'))MOREOPEN=e.target.open},true);
