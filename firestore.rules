@@ -18,6 +18,22 @@ service cloud.firestore {
         && request.resource.data.lp is int && request.resource.data.lp >= 0 && request.resource.data.lp < 100000
         && request.resource.data.lvl is int && request.resource.data.lvl >= 1 && request.resource.data.lvl <= 200;
     }
+    // Yöneticiler: yalnızca Firebase konsolundan eklenir; herkes yalnızca kendi kaydını okuyabilir.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    // Hediyeler: yönetici gönderir, oyuncu okuyup alınca siler.
+    match /gifts/{uid}/items/{gid} {
+      function isAdmin() { return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+      allow read, delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create: if isAdmin()
+        && request.resource.data.g is int && request.resource.data.g >= 0 && request.resource.data.g <= 1000000
+        && request.resource.data.e is int && request.resource.data.e >= 0 && request.resource.data.e <= 100000
+        && request.resource.data.o is int && request.resource.data.o >= 0 && request.resource.data.o <= 100000
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 120;
+      allow update: if false;
+    }
     // Klanlar: herkes listeyi görür; üyeler katılır/ayrılır/puanını yazar, lider yönetir.
     match /clans/{cid} {
       function nd() { return request.resource.data; }

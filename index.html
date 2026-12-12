@@ -853,7 +853,7 @@ function charView(){const st=stats(S.attr,S.eq,S.lvl,S.up,S.pet,S.mnt),sp=SP[spO
    <div class="stl">${Object.keys(STN).map(k=>`<div class="st"><span>${STN[k]}</span>${st[k]}${k==='crit'?'%':''}</div>`).join('')}
     ${SETS.filter(st=>setN(st,S.eq)>=2).map(st=>`<div class="sp" style="color:var(--gem)">${st[1]} (${setN(st,S.eq)}/4)</div>`).join('')}<div class="sp">Özel yetenek: <b>${sp[0]}</b><br><span class="muted">${sp[1]}</span>${[...new Set(SLOTS.map(s=>S.eq[s]&&IT[S.eq[s]].pv).filter(Boolean))].map(k=>`<br>Pasif: <b>${PVN[k][0]}</b>`).join('')}</div></div></div>
    <div style="margin-top:12px">${accBanner()}</div>${S.tut?'':dailyPanel()+evPanel()}${S.tut?'':`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:4px"><h2 style="font-size:17px">Günlük görevler</h2><span class="muted">Gece yarısı yenilenir</span></div>
-    ${QUESTS.map(([k,t,n,c,v])=>{const x=Math.min(S.q[k],n),got=S.q.got.includes(k);return`<div class="qst"><div><b style="font-size:15px">${t}</b> <span class="muted">${x}/${n}</span><div class="qbar"><i style="width:${x/n*100}%"></i></div></div>${got?'<span class="muted">Alındı</span>':x>=n?`<button class="btn qbtn" data-quest="${k}">${money(v,c)}</button>`:`<span class="muted">${money(v,c)}</span>`}</div>`}).join('')}</div>${achPanel()}${petPanel()}${mntPanel()}`}
+    ${QUESTS.map(([k,t,n,c,v])=>{const x=Math.min(S.q[k],n),got=S.q.got.includes(k);return`<div class="qst"><div><b style="font-size:15px">${t}</b> <span class="muted">${x}/${n}</span><div class="qbar"><i style="width:${x/n*100}%"></i></div></div>${got?'<span class="muted">Alındı</span>':x>=n?`<button class="btn qbtn" data-quest="${k}">${money(v,c)}</button>`:`<span class="muted">${money(v,c)}</span>`}</div>`}).join('')}</div>${achPanel()}${petPanel()}${mntPanel()}${adminPanel()}${DB&&ME&&!ISANON?`<p class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 0;user-select:all">Oyuncu kimliği: ${ME}</p>`:''}`}
    <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Nitelikler</h2><span class="muted">${S.pts} puan</span></div>
     <div class="attr">${A.map(([k,n,d])=>`<div class="at"><div><b>${n} ${S.attr[k]}</b><small>${d}</small></div><button class="plus" data-attr="${k}" ${S.pts?'':'disabled'} aria-label="${n} artır">+</button></div>`).join('')}</div></div>
    <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Çanta</h2><span class="muted">Dokun: kuşan / çıkar</span></div>
@@ -1602,6 +1602,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(d.duel){invite(+d.duel);return}
   if(d.frt){FRT=d.frt;sfx('click');if(FRT==='clan')CLS='idle';render();$('#main').scrollTop=0;return}
   if(d.cjoin){joinClan(d.cjoin);return}
+  if(d.gift){if(ADMIN)adminSend(d.gift);return}
   if(d.ckick){const x=CLM.find(m=>m.id===d.ckick);modal(`<p style="text-align:center;font-size:17px">${esc(x?x.name:'Bu üye')} klandan çıkarılsın mı?</p><div class="row"><button class="btn dim full" data-go="close">Vazgeç</button><button class="btn red full" data-go="ckick2" data-id="${esc(d.ckick)}">Çıkar</button></div>`);return}
   if(d.cemb!==undefined){window.CEMB=+d.cemb;document.querySelectorAll('[data-cemb]').forEach(b=>b.style.boxShadow=+b.dataset.cemb===window.CEMB?'0 0 0 2px var(--gold)':'');return}
   if(d.evr!==undefined){evCheck();const i=+d.evr,t=EVT[i],e=evNow();if(t&&S.ev.p>=t[0]&&!S.ev.got.includes(i)){S.ev.got.push(i);const r=t[1];if(r.e)S.gems+=r.e;if(r.o)S.ore+=r.o;let msg='Etkinlik ödülü alındı!';if(r.it){if(!S.owned.includes(e[3])){S.owned.push(e[3]);msg=IT[e[3]].n+' senin! Çantanda.'}else{S.gems+=50;msg='Bu eşya zaten sende: +50 elmas.'}}sfx('lvl');save();render();toast(msg)}return}
@@ -1677,7 +1678,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='claim'){if(B&&B.live&&!B.over){B.e.hp=0;finish(true)}return}
   if(go==='leave'){const wi=B&&B.mode==='i';if(STOUT!==null){const i=STOUT;STOUT=null;if(B&&B.live)liveStop(B.live);closeModal();$('#battle').classList.remove('on');const foe=stFoe(i);B=null;render();sceneOpen(STORY[i][6],foe,()=>{render()});return}if(B&&B.live)liveStop(B.live);closeModal();$('#battle').classList.remove('on');B=null;if(wi){S.wins>0?create('adopt'):startIntro();return}render();$('#main').scrollTop=0}
 });
-document.addEventListener('submit',e=>{if(e.target.id==='af'){e.preventDefault();doAuth()}if(e.target.id==='ff'){e.preventDefault();addFriend()}if(e.target.id==='ccf'){e.preventDefault();createClan()}if(e.target.id==='cf'){e.preventDefault();sendMsg()}});
+document.addEventListener('submit',e=>{if(e.target.id==='af'){e.preventDefault();doAuth()}if(e.target.id==='ff'){e.preventDefault();addFriend()}if(e.target.id==='ccf'){e.preventDefault();createClan()}if(e.target.id==='admf'){e.preventDefault();adminFind()}if(e.target.id==='cf'){e.preventDefault();sendMsg()}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('more'))MOREOPEN=e.target.open},true);
 document.addEventListener('input',e=>{if(e.target.id==='nm'&&draft)draft.name=e.target.value});
 
@@ -1710,16 +1711,38 @@ function startIntro(){INTRO=true;if(!S||!S.tut)S=newGuest();shell(false);
 async function onUser(u){
   if(u&&u.isAnonymous&&INTRO){ME=u.uid;ISANON=true;DB=NET;try{localStorage.removeItem(KEY)}catch(e){}if(S)save();startPresence();return}
   clearTimeout(cT);if(B){$('#battle').classList.remove('on');B=null}closeModal();OPP=[];BOARD=[];arenaState='idle';
-  stopPresence();FR=[];frState='idle';
+  stopPresence();giftStop();ADMIN=false;ADMQ=[];FR=[];frState='idle';
   if(!u){ME=null;DB=null;ISANON=false;S=readKey(KEY);if(S){INTRO=false;render()}else{S=null;startIntro()}if(NET.signInAnon)NET.signInAnon().catch(()=>{});return}
   ME=u.uid;ISANON=!!u.isAnonymous;INTRO=false;adoptMode=false;DB=null;splash('Gladyatörün getiriliyor…');
   const loc=readLocal(),guest=readKey(KEY);let cl=null,ok=false;
   try{const d=await Promise.race([NET.loadSave(ME),wait(12000).then(()=>{throw new Error('zaman aşımı')})]);ok=true;if(d&&d.s)cl=migrate(JSON.parse(d.s))}catch(e){console.warn(e)}
   S=cl&&(!loc||cl.updated>=loc.updated)?cl:loc;let adopted=false;if(!S&&guest){S=guest;adopted=true}
   if(adopted){try{localStorage.removeItem(KEY)}catch(e){}save()}
-  if(ok){DB=NET;if(S)cloudSave();startPresence()}else toast('Sunucuya ulaşılamadı; ilerlemen şimdilik bu cihazda saklanıyor.');
+  if(ok){DB=NET;if(S)cloudSave();startPresence();GSEEN=new Set();giftWatch();adminCheck()}else toast('Sunucuya ulaşılamadı; ilerlemen şimdilik bu cihazda saklanıyor.');
   if(adopted&&!ISANON)toast('Hesabın kaydedildi! Gladyatörün artık hesabında.');
   TAB=S&&S.tut?'tour':'char';render();$('#main').scrollTop=0}
+/* ---------- yönetici & hediyeler ---------- */
+let GIFTW=null,ADMIN=false,GSEEN=new Set(),ADMQ=[];
+function giftStop(){if(GIFTW){try{GIFTW()}catch(e){}GIFTW=null}}
+function giftWatch(){giftStop();if(!DB||!ME||!NET.watchGifts)return;const me=ME;GIFTW=NET.watchGifts(me,async list=>{for(const g of list){if(GSEEN.has(g.id)||ME!==me||!S)continue;GSEEN.add(g.id);
+  try{await NET.delGift(me,g.id)}catch(e){GSEEN.delete(g.id);continue}
+  const d=g.data||{},gg=Math.max(0,Math.floor(+d.g)||0),e=Math.max(0,Math.floor(+d.e)||0),o=Math.max(0,Math.floor(+d.o)||0);S.gold+=gg;S.gems+=e;S.ore+=o;save();header();sfx('lvl');
+  modal(`<div class="big" style="color:var(--gold)">Hediye geldi!</div><div style="text-align:center;font-size:19px;font-weight:800;margin:8px 0">${[gg?money(gg,'g'):'',e?money(e,'e'):'',o?money(o,'o'):''].filter(Boolean).join(' &nbsp; ')}</div>${d.msg?`<p style="text-align:center">${esc(maskBad(String(d.msg).slice(0,120)))}</p>`:''}<button class="btn full" data-go="close">Teşekkürler!</button>`)}})}
+async function adminCheck(){ADMIN=false;if(!DB||!ME||!NET.isAdmin)return;ADMIN=await NET.isAdmin(ME);if(ADMIN&&TAB==='char')render()}
+function adminPanel(){if(!ADMIN)return'';return`<div class="panel" style="border-color:#2e5aa8"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: hediye gönder</h2>
+  <form id="admf" novalidate style="display:grid;gap:8px;margin-top:8px"><input class="inp" id="adn" placeholder="Oyuncu adı (tam yazılışı)" autocomplete="off">
+  <div class="row" style="gap:6px"><input class="inp" id="adg" type="number" min="0" placeholder="Altın" style="flex:1;min-width:0"><input class="inp" id="ade" type="number" min="0" placeholder="Elmas" style="flex:1;min-width:0"><input class="inp" id="ado" type="number" min="0" placeholder="Demir" style="flex:1;min-width:0"></div>
+  <input class="inp" id="adm" maxlength="120" placeholder="Mesaj (isteğe bağlı)" autocomplete="off"><div class="err" id="aderr"></div><button class="btn full" type="submit">Oyuncuyu bul</button></form>
+  <div id="adres">${ADMQ.map(x=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--ln)"><div><b>${esc(x.name)}</b><div class="muted" style="font-size:12.5px">Sv ${x.lvl} · ${x.lp} lig puanı · kod ${esc(x.code||'-')}</div></div><button class="btn qbtn" data-gift="${x.id}">Gönder</button></div>`).join('')}</div></div>`}
+async function adminFind(){const n=$('#adn').value.trim(),err=t=>{$('#aderr').textContent=t};if(!n)return err('Bir isim yaz.');err('Aranıyor…');
+  const tries=[...new Set([n,n.charAt(0).toLocaleUpperCase('tr')+n.slice(1),n.toLocaleLowerCase('tr'),n.toLocaleUpperCase('tr'),n.charAt(0).toLocaleUpperCase('tr')+n.slice(1).toLocaleLowerCase('tr')])];let out=[];
+  try{for(const t of tries){const r=await NET.findByName(t);for(const x of r)if(!out.some(o=>o.id===x.id))out.push({id:x.id,name:String(x.data.name||''),lvl:+x.data.lvl||1,lp:+x.data.lp||0,code:x.data.code})}}catch(e){return err('Arama yapılamadı.')}
+  ADMQ=out;const keep={g:$('#adg').value,e:$('#ade').value,o:$('#ado').value,m:$('#adm').value};render();$('#adn').value=n;$('#adg').value=keep.g;$('#ade').value=keep.e;$('#ado').value=keep.o;$('#adm').value=keep.m;
+  $('#aderr').textContent=out.length?`${out.length} oyuncu bulundu.`:'Bu isimde oyuncu bulunamadı. Adı oyundaki gibi yaz.';$('#adres').scrollIntoView({block:'nearest'})}
+async function adminSend(uid){const g=Math.max(0,Math.floor(+$('#adg').value||0)),e=Math.max(0,Math.floor(+$('#ade').value||0)),o=Math.max(0,Math.floor(+$('#ado').value||0)),msg=$('#adm').value.trim().slice(0,120);
+  if(!g&&!e&&!o)return toast('Altın, elmas ya da demir miktarı yaz.');const x=ADMQ.find(q=>q.id===uid);
+  try{await NET.sendGift(uid,{g,e,o,msg,ts:Date.now(),by:ME})}catch(er){console.warn(er);return toast('Gönderilemedi. Firebase kurallarını ve yönetici kaydını kontrol et.')}
+  toast(`${x?x.name:'Oyuncu'} adlı oyuncuya gönderildi. Oyunu açıkken anında, değilse ilk girişinde alacak.`)}
 function offline(){ME=null;DB=null;ISANON=false;S=readLocal();TAB=S&&S.tut?'tour':'char';render()}
 let started=false;
 function boot(){if(started)return;started=true;NET.onUser(onUser)}

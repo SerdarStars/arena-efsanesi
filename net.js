@@ -36,6 +36,15 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
         const s = await F.getDocs(F.query(F.collection(db, 'arena'), F.where('code', '==', code), F.limit(1)));
         return s.empty ? null : { id: s.docs[0].id, data: s.docs[0].data() };
       },
+      findByName: async name => {
+        const s = await F.getDocs(F.query(F.collection(db, 'arena'), F.where('name', '==', name), F.limit(5)));
+        return s.docs.map(d => ({ id: d.id, data: d.data() }));
+      },
+      isAdmin: async uid => { try { return (await F.getDoc(F.doc(db, 'admins', uid))).exists(); } catch (e) { return false; } },
+      sendGift: (uid, d) => F.addDoc(F.collection(db, 'gifts', uid, 'items'), d),
+      watchGifts: (uid, cb) => F.onSnapshot(F.collection(db, 'gifts', uid, 'items'),
+        s => cb(s.docs.map(d => ({ id: d.id, data: d.data() }))), e => console.warn(e)),
+      delGift: (uid, id) => F.deleteDoc(F.doc(db, 'gifts', uid, 'items', id)),
       getArena: async ids => {
         const r = await Promise.all(ids.map(id => F.getDoc(F.doc(db, 'arena', id)).catch(() => null)));
         return r.filter(s => s && s.exists()).map(s => ({ id: s.id, data: s.data() }));
