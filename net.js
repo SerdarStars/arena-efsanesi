@@ -41,6 +41,24 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
         return r.filter(s => s && s.exists()).map(s => ({ id: s.id, data: s.data() }));
       },
       touch: uid => F.updateDoc(F.doc(db, 'arena', uid), { seen: Date.now() }),
+      // klanlar
+      listClans: async () => {
+        const s = await F.getDocs(F.query(F.collection(db, 'clans'), F.orderBy('pts', 'desc'), F.limit(50)));
+        return s.docs.map(d => ({ id: d.id, data: d.data() }));
+      },
+      getClan: async id => { const s = await F.getDoc(F.doc(db, 'clans', id)); return s.exists() ? { id: s.id, data: s.data() } : null; },
+      createClan: async d => (await F.addDoc(F.collection(db, 'clans'), d)).id,
+      updateClan: (id, d) => F.updateDoc(F.doc(db, 'clans', id), d),
+      clanTx: (id, fn) => F.runTransaction(db, async t => {
+        const r = F.doc(db, 'clans', id), s = await t.get(r);
+        const out = fn(s.exists() ? s.data() : null);
+        if (out === 'delete') t.delete(r); else if (out) t.update(r, out);
+        return s.exists() ? s.data() : null;
+      }),
+      watchMsgs: (id, cb) => F.onSnapshot(
+        F.query(F.collection(db, 'clans', id, 'msgs'), F.orderBy('ts', 'desc'), F.limit(40)),
+        s => cb(s.docs.map(d => d.data())), e => console.warn(e)),
+      sendMsg: (id, d) => F.addDoc(F.collection(db, 'clans', id, 'msgs'), d),
       // canlı düello
       createDuel: async d => (await F.addDoc(F.collection(db, 'duels'), d)).id,
       updateDuel: (id, d) => F.updateDoc(F.doc(db, 'duels', id), d),

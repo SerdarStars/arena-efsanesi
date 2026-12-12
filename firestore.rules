@@ -18,6 +18,49 @@ service cloud.firestore {
         && request.resource.data.lp is int && request.resource.data.lp >= 0 && request.resource.data.lp < 100000
         && request.resource.data.lvl is int && request.resource.data.lvl >= 1 && request.resource.data.lvl <= 200;
     }
+    // Klanlar: herkes listeyi görür; üyeler katılır/ayrılır/puanını yazar, lider yönetir.
+    match /clans/{cid} {
+      function nd() { return request.resource.data; }
+      function od() { return resource.data; }
+      function me() { return request.auth.uid; }
+      function scOnlyMe() { return nd().sc.diff(od().sc).affectedKeys().hasOnly([me()]); }
+      function okPts() { return nd().pts is int && nd().pts >= 0 && nd().pts < 2000000; }
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && nd().owner == me() && nd().members == [me()]
+        && nd().name is string && nd().name.size() >= 3 && nd().name.size() <= 20
+        && nd().tag is string && nd().tag.size() >= 2 && nd().tag.size() <= 4
+        && nd().desc is string && nd().desc.size() <= 120
+        && !nd().name.lower().matches('.*(yarra|yarak|siktir|sikerim|orospu|amcik|amına|amina|pezevenk|yavsak|yavşak|kahpe|ibne|fuck).*')
+        && !nd().tag.lower().matches('.*(yarra|yarak|siktir|sikerim|orospu|amcik|amına|amina|pezevenk|yavsak|yavşak|kahpe|ibne|fuck).*')
+        && !nd().desc.lower().matches('.*(yarra|yarak|siktir|sikerim|orospu|amcik|amına|amina|pezevenk|yavsak|yavşak|kahpe|ibne|fuck).*')
+        && nd().sc.keys().hasOnly([me()]) && okPts() && nd().open is bool;
+      allow delete: if request.auth != null && od().owner == me() && od().members.size() <= 1;
+      allow update: if request.auth != null && okPts() && (
+        // lider: üye çıkarır, kapıyı açar/kapatır, ayrılırken liderliği devreder
+        (od().owner == me() && nd().name == od().name && nd().tag == od().tag
+          && nd().members.size() <= 20 && nd().members.hasAny([nd().owner])
+          && od().members.hasAll(nd().members) && nd().open is bool)
+        // katılma
+        || (nd().diff(od()).affectedKeys().hasOnly(['members', 'sc', 'pts']) && scOnlyMe()
+          && od().open == true && od().members.size() < 20 && !od().members.hasAny([me()])
+          && nd().members.size() == od().members.size() + 1
+          && nd().members.hasAll(od().members) && nd().members.hasAny([me()]))
+        // ayrılma
+        || (nd().diff(od()).affectedKeys().hasOnly(['members', 'sc', 'pts']) && scOnlyMe()
+          && od().members.hasAny([me()]) && !nd().members.hasAny([me()])
+          && nd().members.size() == od().members.size() - 1 && od().members.hasAll(nd().members))
+        // üye kendi puanını günceller
+        || (nd().diff(od()).affectedKeys().hasOnly(['sc', 'pts']) && scOnlyMe() && od().members.hasAny([me()]))
+      );
+      match /msgs/{mid} {
+        function member() { return get(/databases/$(database)/documents/clans/$(cid)).data.members.hasAny([request.auth.uid]); }
+        allow read: if request.auth != null && member();
+        allow create: if request.auth != null && member() && request.resource.data.uid == request.auth.uid
+          && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 200
+          && request.resource.data.n is string && request.resource.data.n.size() <= 16
+          && request.resource.data.ts is int;
+      }
+    }
     // Canlı düellolar: yalnızca iki oyuncu görür ve günceller.
     match /duels/{id} {
       allow read: if request.auth != null && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
