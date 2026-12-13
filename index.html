@@ -183,6 +183,7 @@ nav button.on{color:var(--gold);background:linear-gradient(#2a160f,#140a07)}
 .card .th{aspect-ratio:1;border-radius:8px;background:radial-gradient(circle at 50% 40%,#4a2617,#1c0f0a);overflow:hidden;margin-bottom:5px}
 .card .th svg{width:100%;height:100%}
 .card b{display:block;font-size:13.5px;margin-bottom:3px}
+.card .sl{font-size:11.5px;color:var(--mut);margin:-1px 0 3px;line-height:1.25}
 .card .pr{font-weight:800;font-size:13.5px;white-space:nowrap}
 .card.eq{box-shadow:0 0 0 2px var(--gold) inset}
 .tag{position:absolute;top:6px;left:6px;font-size:11px;font-weight:800;background:#000a;border-radius:6px;padding:2px 6px}
@@ -350,8 +351,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797195583"></script>
-<script type="module" src="net.js?v=1797195583"></script>
+<script src="config.js?v=1797196479"></script>
+<script type="module" src="net.js?v=1797196479"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -682,7 +683,8 @@ function doll(L,eq,o={}){
 const SETS=[['lejyon','Lejyon Seti',['lgmig','lgzirh','lgetek','lgkalkan'],{def:6},{hpP:.10,defP:.10}],
  ['golge','Gölge Avcısı Seti',['gaskuk','gaszirh','gaspant','gashancer'],{agi:6},{crit:6,atkP:.06}],
  ['kuzey','Kuzey Kurdu Seti',['kkmig','kkzirh','kkdiz','kkbalta'],{hp:40},{atkP:.08,hpP:.05}],
- ['gunes','Güneş İmparatoru Seti',['gitac','gizirh','gietek','gikilic'],{atk:8},{atkP:.06,hpP:.06,crit:3}]];
+ ['gunes','Güneş İmparatoru Seti',['gitac','gizirh','gietek','gikilic'],{atk:8},{atkP:.06,hpP:.06,crit:3}],
+ ['talih','Talih Seti · Şans Çarkı',['crmig','crpel','crkanat','craura'],{crit:4,agi:4},{atkP:.07,hpP:.07,crit:4}]];
 const SETOF={};SETS.forEach(st=>st[2].forEach(id=>SETOF[id]=st));
 const bTxt=b=>Object.entries(b).map(([k,v])=>k.endsWith('P')?`${STN[k.slice(0,-1)]} +%${Math.round(v*100)}`:`${STN[k]} +${v}${k==='crit'?'%':''}`).join(', ');
 const setN=(st,eq)=>st[2].filter(id=>Object.values(eq||{}).includes(id)).length;
@@ -767,9 +769,12 @@ function dgFoe(f){const ch=DGC[Math.min(2,Math.floor((f-1)/10))],lvl=Math.round(
   b.look.skin=(ch[1]===8&&f%2)?7:ch[1];b.look.hs=['kel','kisa','kel'][f%3];b.look.beard='yok';b.look.hc=f%2?0:5;
   b.name=bs?ch[3][bs-1]:ch[2][f%4];b.title=`${ch[0]} · ${f}. kat`;b.lvl=lvl;if(bs)b.mod=bs===2?1.3:1.15;b.dg=f;return b}
 /* ---------- hesaplar ---------- */
+const WSC=new Set(['crkanat','craura','crmig','crpel']);
+// eşyanın o seviyedeki değeri: çark eşyaları sahibinin seviyesiyle büyür, güçlendirme her seviyede %10 ekler
+const itS=(it,lvl,L)=>{const o={},m=WSC.has(it.id)?1+(Math.max(1,lvl||1)-1)*.045:1;for(const k in it.s){const b=Math.round(it.s[k]*m);o[k]=b+upB(b,L|0)}return o};
 function stats(attr,eq,lvl,up,pet,mnt){
   const t={atk:10+attr.guc*2,def:0,hp:100+attr.day*12+(lvl-1)*10,agi:5+attr.cev,crit:5+attr.sans};
-  for(const s of SLOTS){const it=eq[s]&&IT[eq[s]];if(it){const L=up?(up[it.id]|0):0;for(const k in it.s)t[k]+=it.s[k]+upB(it.s[k],L)}}
+  for(const s of SLOTS){const it=eq[s]&&IT[eq[s]];if(it){const v=itS(it,lvl,up?(up[it.id]|0):0);for(const k in v)t[k]+=v[k]}}
   const pc={atk:0,hp:0,def:0},add=x=>{for(const k in x){if(k.endsWith('P'))pc[k.slice(0,-1)]+=x[k];else t[k]+=x[k]}};
   for(const st of SETS){const n=setN(st,eq);if(n>=2)add(st[3]);if(n>=4)add(st[4])}
   const pp=pet&&petOf(pet);if(pp)add(pp[3]);const mm=mnt&&mntOf(mnt);if(mm)add(mm[3]);for(const k in pc)if(pc[k])t[k]=Math.round(t[k]*(1+pc[k]));
@@ -890,7 +895,7 @@ function smithView(fx){const items=S.owned.map(id=>IT[id]).sort((a,b)=>(S.eq[b.s
   <div class="tabs">${['smith',...SLOTS,'pot'].map(s=>`<button class="chip ${SHOPT===s?'on':''}" data-shop="${s}">${SLOTN[s]}</button>`).join('')}</div>
   <div class="panel smb ${fx||''}" id="smb"><div class="row" style="justify-content:center;gap:14px"><div class="th" style="width:96px;height:96px">${doll(S.look,{...S.eq,[it.slot]:it.id},{still:1,vb})}</div>
    <div style="text-align:left"><span class="badge" style="color:${RC[it.r]};margin:0">${RN[it.r]} ${SLOTN[it.slot]}</span><h3 style="font-size:18px;margin:6px 0 0">${it.n}</h3><div class="upn">+${n}${max?'':` <span style="font-size:18px;color:var(--mut)">→ +${n+1}</span>`}</div></div></div>
-   <div class="cmp" style="margin:10px 0">${Object.entries(it.s).map(([k,v])=>`<div><span class="muted">${STN[k]}</span><span>${v+upB(v,n)}${max?'':` <span class="up">→ ${v+upB(v,n+1)}</span>`}</span></div>`).join('')}</div>
+   <div class="cmp" style="margin:10px 0">${(()=>{const A=itS(it,S.lvl,n),Bn=itS(it,S.lvl,n+1);return Object.keys(A).map(k=>`<div><span class="muted">${STN[k]}</span><span>${A[k]}${max?'':` <span class="up">→ ${Bn[k]}</span>`}</span></div>`).join('')})()}</div>
    ${max?'<p class="big" style="font-size:20px;color:var(--gold)">Bu eşya ustalaştı!</p>':`
    <div class="muted" style="margin-bottom:8px">Başarı şansı <b style="color:${ch>=80?'var(--ok)':ch>=55?'var(--gold)':'#ff7a62'};font-size:18px">%${ch}</b>${n>=3?' · Başarısız olursan eşya seviyesini korur, harcanan malzeme gider.':''}</div>
    ${n>=3?`<button class="chip ${SMLUCK?'on':''}" data-go="luck" style="margin-bottom:10px">${SMLUCK?'✓ ':''}Şans tılsımı +%15 · ${money(lc,'e')}</button>`:''}
@@ -989,17 +994,21 @@ function questPanel(){return`<div class="panel"><div class="row" style="justify-
     ${QUESTS.map(([k,t,n,c,v])=>{const x=Math.min(S.q[k],n),got=S.q.got.includes(k);return`<div class="qst"><div><b style="font-size:15px">${t}</b> <span class="muted">${x}/${n}</span><div class="qbar"><i style="width:${x/n*100}%"></i></div></div>${got?'<span class="muted">Alındı</span>':x>=n?`<button class="btn qbtn" data-quest="${k}">${money(v,c)}</button>`:`<span class="muted">${money(v,c)}</span>`}</div>`}).join('')}</div>`}
 function bagPanel(A,owned){return`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Nitelikler</h2><span class="muted">${S.pts} puan</span></div>
     <div class="attr">${A.map(([k,n,d])=>`<div class="at"><div><b>${n} ${S.attr[k]}</b><small>${d}</small></div><button class="plus" data-attr="${k}" ${S.pts?'':'disabled'} aria-label="${n} artır">+</button></div>`).join('')}</div></div>
-   <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Çanta</h2><span class="muted">Dokun: kuşan / çıkar</span></div>
-    <div class="grid">${owned.map(it=>card(it,'inv')).join('')}</div></div>
+   <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Çanta <span class="muted" style="font-size:13px;font-weight:400">${owned.length} eşya</span></h2><span class="muted" style="font-size:13px">Dokun: ayrıntı, kuşan, erit</span></div>
+    <div class="tabs" style="margin:0 0 10px">${['all',...SLOTS].filter(k=>k==='all'||owned.some(i=>i.slot===k)).map(k=>`<button class="chip ${BAGF===k?'on':''}" data-bagf="${k}">${k==='all'?'Tümü':SLOTN[k]} <span class="muted">${k==='all'?owned.length:owned.filter(i=>i.slot===k).length}</span></button>`).join('')}</div>
+    <div class="grid">${owned.filter(it=>BAGF==='all'||it.slot===BAGF).sort((a,b)=>(S.eq[b.slot]===b.id)-(S.eq[a.slot]===a.id)||(BAGF==='all'?SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot):0)||itP(b)-itP(a)).map(it=>card(it,'inv')).join('')}</div></div>
    <div class="row"><button class="btn dim full" data-go="edit">Görünümü düzenle</button>${ME&&!ISANON?'<button class="btn dim" data-go="logout">Çıkış</button>':''}</div>`}
-let CHT='canta';
+let CHT='canta',BAGF='all';
+const itP=it=>{const v=itS(it,S.lvl,S.up[it.id]|0);return Math.round((v.atk||0)*3+(v.def||0)*2.4+(v.hp||0)*.5+(v.agi||0)*2+(v.crit||0)*2)};
 function chTabs(){const L=[['canta','Çanta',0],...(fOn('daily')?[['gorev','Görevler',QUESTS.some(q=>S.q[q[0]]>=q[2]&&!S.q.got.includes(q[0]))||(fOn('event')&&S.ev&&S.ev.w===weekKey()&&EVT.some(([n],i)=>S.ev.p>=n&&!S.ev.got.includes(i)))],['basarim','Başarımlar',achReady()>0]]:[]),...(fOn('pets')?[['yoldas','Yoldaşlar',0]]:[])];
   if(!L.some(x=>x[0]===CHT))CHT='canta';return`<div class="tabs" style="margin:4px 0 10px">${L.map(([k,n,d])=>`<button class="chip ${CHT===k?'on':''}" data-cht="${k}" style="position:relative">${n}${d?'<i class="dot" style="position:absolute;top:2px;right:2px"></i>':''}</button>`).join('')}</div>`}
 function pDelta(it){return power(stats(S.attr,{...S.eq,[it.slot]:it.id},S.lvl,S.up,S.pet,S.mnt))-power(stats(S.attr,S.eq,S.lvl,S.up,S.pet,S.mnt))}
 function card(it,mode){const on=S.eq[it.slot]===it.id,has=S.owned.includes(it.id),lock=S.lvl<it.lv,pd=on?0:pDelta(it);
   const eq={...S.eq,[it.slot]:it.id};const vb=it.slot==='shield'?'15 66 70 80':it.slot==='head'?'40 0 80 80':it.slot==='weapon'?'50 0 110 150':it.slot==='neck'?'45 30 80 100':'0 -8 160 215';
-  const pr=mode==='inv'?(on?'<span style="color:var(--gold)">Kuşanıldı</span>':`<span class="muted">${SLOTN[it.slot]}</span>`):has?(on?'<span style="color:var(--gold)">Kuşanıldı</span>':'<span class="muted">Sende</span>'):lock?`<span class="muted">Sv ${it.lv} gerekir</span>`:money(it.p,it.cur);
-  return `<button class="card ${on?'eq':''} ${lock&&!has?'lock':''}" data-item="${it.id}" data-mode="${mode}" style="border-color:${RC[it.r]}"><span class="tag" style="color:${SETOF[it.id]?'var(--gem)':RC[it.r]}">${SETOF[it.id]?'Set':RN[it.r]}</span>${pd>0?`<span class="arr up">▲ ${pd}</span>`:pd<0?`<span class="arr dn">▼ ${-pd}</span>`:''}<div class="th">${doll(S.look,eq,{still:1,vb})}</div><b>${it.n}${S.up[it.id]?` <span class="ttl">+${S.up[it.id]}</span>`:''}</b><div class="pr">${pr}</div></button>`}
+  const pr=mode==='inv'?(on?'<span style="color:var(--gold)">Kuşanıldı</span>':`<span class="muted">${SLOTN[it.slot]}</span>`):has?(on?'<span style="color:var(--gold)">Kuşanıldı</span>':'<span class="muted">Sende</span>'):!(it.p>0)?`<span style="color:#ffd54a">${WSC.has(it.id)?'Çarktan çıkar':'Özel ödül'}</span>`:lock?`<span class="muted">Sv ${it.lv} gerekir</span>`:money(it.p,it.cur);
+  return `<button class="card ${on?'eq':''} ${lock&&!has?'lock':''}" data-item="${it.id}" data-mode="${mode}" style="border-color:${RC[it.r]}"><span class="tag" style="color:${SETOF[it.id]?'var(--gem)':RC[it.r]}">${SETOF[it.id]?'Set':RN[it.r]}</span>${pd>0?`<span class="arr up">▲ ${pd}</span>`:pd<0?`<span class="arr dn">▼ ${-pd}</span>`:''}<div class="th">${doll(S.look,eq,{still:1,vb})}</div><b>${it.n}${S.up[it.id]?` <span class="ttl">+${S.up[it.id]}</span>`:''}</b><div class="sl">${stTxt(it,has?S.up[it.id]|0:0)}</div><div class="pr">${pr}</div></button>`}
+const STS={atk:'Sld',def:'Svn',hp:'Can',agi:'Çvk',crit:'Krt'};
+const stTxt=(it,L)=>Object.entries(itS(it,S.lvl,L)).map(([k,v])=>`${STS[k]} ${v}`).join(' · ');
 
 /* ---------- mağaza ---------- */
 function shopView(){if((SHOPT==='smith'||SHOPT==='set')&&!fOn('smith'))SHOPT='weapon';if(SHOPT==='pot')return potView();if(SHOPT==='set')return setView();if(SHOPT==='smith')return smithView();const list=Object.values(IT).filter(i=>i.slot===SHOPT&&i.p>0).sort((a,b)=>(a.cur<b.cur)-(a.cur>b.cur)||a.lv-b.lv);
@@ -1016,15 +1025,27 @@ function potView(){$('#main').innerHTML=`<h2 style="font-size:22px;margin-bottom
 function itemModal(id){const it=IT[id],has=S.owned.includes(id),on=S.eq[it.slot]===id,eq={...S.eq,[it.slot]:id};
   const a=stats(S.attr,S.eq,S.lvl,S.up,S.pet,S.mnt),b=stats(S.attr,eq,S.lvl,S.up,S.pet,S.mnt),lock=S.lvl<it.lv,afford=(it.cur==='e'?S.gems:S.gold)>=it.p;
   let act;if(has)act=on?(it.slot==='weapon'&&false?'':`<button class="btn dim full" data-go="unequip" data-id="${id}">Çıkar</button>`):`<button class="btn full" data-go="equip" data-id="${id}">Kuşan</button>`;
+  else if(!(it.p>0))act=`<button class="btn full" disabled>${WSC.has(id)?'Yalnızca Şans Çarkı’ndan çıkar':'Satılmıyor · özel ödül'}</button>`;
   else if(lock)act=`<button class="btn full" disabled>Seviye ${it.lv} gerekir</button>`;
   else act=`<button class="btn full ${afford?'':'red'}" data-go="buy" data-id="${id}" ${afford?'':'disabled'}>${afford?'Satın al ve kuşan · ':'Yetersiz · '}${money(it.p,it.cur)}</button>`;
   modal(`<div class="row" style="gap:14px;align-items:flex-start"><div class="stage" style="width:44%;aspect-ratio:160/215;flex:none">${doll(S.look,eq)}</div>
    <div><span class="badge" style="color:${RC[it.r]};margin:0">${RN[it.r]} ${SLOTN[it.slot]}</span><h2 style="font-size:21px;margin:8px 0 6px">${it.n}${S.up[it.id]?` <span class="ttl">+${S.up[it.id]}</span>`:''}</h2>
-   <div class="muted">${Object.entries(it.s).map(([k,v])=>`+${v+upB(v,S.up[it.id]|0)} ${STN[k]}`).join(' · ')}</div>
+   <div class="muted">${Object.entries(itS(it,S.lvl,has?S.up[it.id]|0:0)).map(([k,v])=>`+${v} ${STN[k]}`).join(' · ')}</div>${WSC.has(id)?'<p style="color:#ffd54a;margin:6px 0 0;font-size:13.5px">✨ Çark eşyası: seviyen arttıkça güçlenir.</p>':''}
+   ${!on&&S.eq[it.slot]&&IT[S.eq[it.slot]]?`<p style="margin:8px 0 0;font-size:13.5px"><span class="muted">Şu an kuşandığın:</span> <b style="color:${RC[IT[S.eq[it.slot]].r]}">${IT[S.eq[it.slot]].n}${S.up[S.eq[it.slot]]?' +'+S.up[S.eq[it.slot]]:''}</b><br><span class="muted">${stTxt(IT[S.eq[it.slot]],S.up[S.eq[it.slot]]|0)}</span></p>`:''}
    ${SETOF[it.id]?setBox(SETOF[it.id],eq):''}${it.sp?`<p style="color:#e3b6ff;margin:8px 0 0;font-size:14.5px"><b>${SP[it.sp][0]}:</b> ${SP[it.sp][1]}</p>`:''}${it.pv?`<p style="color:#ffb36b;margin:8px 0 0;font-size:14.5px"><b>Pasif · ${PVN[it.pv][0]}:</b> ${PVN[it.pv][1]}</p>`:''}</div></div>
    <div style="text-align:center;margin:12px 0 2px"><span class="muted">Güç</span> <b class="cz" style="font-size:22px">${power(a)} → ${power(b)}</b> ${power(b)-power(a)?`<b class="${power(b)>power(a)?'up':'dn'}">${power(b)>power(a)?'▲':'▼'} ${Math.abs(power(b)-power(a))}</b>`:''}</div>
    <details><summary class="muted" style="cursor:pointer;min-height:36px;display:flex;align-items:center">Ayrıntılı değerler</summary><div class="cmp">${Object.keys(STN).map(k=>{const d=b[k]-a[k];return`<div><span class="muted">${STN[k]}</span><span>${b[k]} ${d?`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</span></div>`}).join('')}</div></details>
-   ${act}${has&&!S.tut&&fOn('smith')?`<button class="btn dim full" data-go="tosmith" data-id="${id}" style="margin-top:8px">Demircide güçlendir${S.up[id]?' (+'+S.up[id]+')':''}</button>`:''}<button class="btn dim full" data-go="close" style="margin-top:8px">Kapat</button>`)}
+   ${act}${has&&!S.tut&&fOn('smith')?`<button class="btn dim full" data-go="tosmith" data-id="${id}" style="margin-top:8px">Demircide güçlendir${S.up[id]?' (+'+S.up[id]+')':''}</button>`:''}${has&&!on&&!S.tut&&fOn('smith')&&id!=='tahta'?`<button class="btn dim full" data-go="melt" data-id="${id}" style="margin-top:8px">Sat / Erit · ${meltTxt(meltVal(id))}</button>`:''}<button class="btn dim full" data-go="close" style="margin-top:8px">Kapat</button>`)}
+/* ---------- sat / erit ---------- */
+function meltVal(id){const it=IT[id],n=S.up[id]|0;let g=it.cur==='g'?Math.round(it.p*.25/10)*10:0,e=it.cur==='e'&&it.p>0?Math.round(it.p*.2):0,o=[1,2,3,5][it.r]||1;
+  for(let k=0;k<n;k++){const c=upCost(it,k);g+=Math.round(c.g*.4/10)*10;o+=Math.floor(c.o*.5)}return{g,e,o}}
+const meltTxt=v=>[v.g?money(v.g,'g'):'',v.e?money(v.e,'e'):'',v.o?money(v.o,'o'):''].filter(Boolean).join(' ');
+function meltAsk(id){const it=IT[id],v=meltVal(id),rare=!(it.p>0);
+  modal(`<div class="big" style="font-size:22px">${esc(it.n)}${S.up[id]?' +'+S.up[id]:''} eritilsin mi?</div><p class="muted c" style="margin:6px 0">Karşılığında alacakların:</p><p class="c" style="font-size:20px;margin:0 0 10px"><b>${meltTxt(v)}</b></p>
+   ${rare?`<p class="c" style="color:#ff8a7a;font-size:14px;margin:0 0 10px">Bu özel bir ödül; mağazada satılmaz.${WSC.has(id)?' Çarktan yeniden çıkabilir.':' Bir daha elde edemeyebilirsin.'}</p>`:''}${S.up[id]?'<p class="muted c" style="font-size:13.5px;margin:0 0 10px">Güçlendirmeye harcadığın altının %40’ı ve demirin yarısı geri döner.</p>':''}
+   <div class="row"><button class="btn dim" data-go="close">Vazgeç</button><button class="btn red" data-go="meltok" data-id="${id}">Erit</button></div>`)}
+function meltDo(id){const it=IT[id];if(!it||!S.owned.includes(id)||Object.values(S.eq).includes(id)||id==='tahta')return;const v=meltVal(id);
+  S.owned=S.owned.filter(x=>x!==id);delete S.up[id];if(SMI===id)SMI=null;S.gold+=v.g;S.gems+=v.e;S.ore+=v.o;sfx('buy');save();closeModal();render();toast(`${it.n} eritildi: `+[v.g?v.g+' altın':'',v.e?v.e+' elmas':'',v.o?v.o+' demir':''].filter(Boolean).join(', '))}
 
 /* ---------- turnuva ---------- */
 let TOURT='hub';
@@ -1103,10 +1124,20 @@ async function weeklyClaim(){if(!DB||!ME||!S||S.tut)return;const prev=weekKey(Da
   const k=top.findIndex(d=>d.id===ME);S.wkc=prev;
   if(k>=0){const t='W'+(k+1);S.gems+=WK_RW[k];if(!S.wt.includes(t))S.wt.push(t);if(!S.title)S.title=t;save();header();sfx('lvl');
     modal(`<div class="big" style="color:var(--gold)">Geçen haftanın ${k+1}.’si sensin!</div><p style="text-align:center;margin:6px 0">Haftanın Turnuvası’nı <b>${k+1}. sırada</b> bitirdin.</p><div style="text-align:center;font-size:19px;font-weight:800;margin:8px 0">${money(WK_RW[k],'e')}</div><p style="text-align:center">Yeni unvan: <b class="ttl">${titleName(t)}</b></p><button class="btn full" data-go="close">Harika!</button>`)}else save()}
+function inspOpen(i){const r=BOARD[i];if(!r||r.me||!r.eq)return;sfx('click');const st=stats(r.attr,r.eq,r.lvl,r.up,r.pet,r.mnt),pw=power(st),my=myPow(),pt=r.pet&&petOf(r.pet),mn=r.mnt&&mntOf(r.mnt);
+  const rows=SLOTS.filter(k=>r.eq[k]&&IT[r.eq[k]]).map(k=>{const it=IT[r.eq[k]],L=(r.up&&r.up[it.id])|0;return`<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff10;font-size:14px"><span class="muted">${SLOTN[k]}</span><b style="color:${RC[it.r]}">${esc(it.n)}${L?` <span class="ttl">+${L}</span>`:''}</b></div>`}).join('');
+  modal(`<div class="row" style="gap:12px;align-items:flex-start"><div class="stage" style="width:42%;aspect-ratio:160/215;flex:none">${doll(r.look,r.eq)}</div><div style="flex:1;min-width:0">
+   <h2 style="font-size:21px;margin:0">${esc(r.name)}</h2>${r.title?`<div style="color:var(--gold);font-size:13.5px">${esc(titleName(r.title)||'')}</div>`:''}<div class="muted" style="margin:4px 0">Sv ${r.lvl} · ${lgBadge(r.lp)} ${r.lp} puan</div>
+   <div style="margin:6px 0"><span class="muted">Güç</span> <b class="cz" style="font-size:22px">${pw}</b> <span class="${pw>my?'dn':'up'}" style="font-size:13px">(sen ${my})</span></div>
+   ${pt?`<div style="font-size:13.5px">🐾 ${esc(pt[1])}</div>`:''}${mn?`<div style="font-size:13.5px">🐎 ${esc(mn[1])}</div>`:''}
+   <div class="muted" style="font-size:12.5px;margin-top:4px">Güç ${r.attr.guc|0} · Dayanıklılık ${r.attr.day|0} · Çeviklik ${r.attr.cev|0} · Şans ${r.attr.sans|0}</div></div></div>
+   <div style="margin:10px 0">${rows||'<p class="muted">Ekipman yok</p>'}</div>
+   <div class="cmp">${Object.keys(STN).map(k=>`<div><span class="muted">${STN[k]}</span><span>${st[k]}</span></div>`).join('')}</div>
+   <button class="btn dim full" data-go="close" style="margin-top:10px">Kapat</button>`)}
 function drawBoard(){const el=$('#board');if(!el)return;
   const rows=BOARD.length?BOARD:[{name:S.name,lp:S.lp,lvl:S.lvl,me:1}],top=rows.slice(0,20),mi=rows.findIndex(r=>r.me);
-  const tr=(r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${esc(r.name)} <span class="muted">Sv ${r.lvl}</span></td><td>${lgBadge(r.lp)}</td><td class="n">${r.lp}</td></tr>`;
-  el.innerHTML=`<table><thead><tr><th>#</th><th>Gladyatör</th><th>Lig</th><th style="text-align:right">Puan</th></tr></thead><tbody>${top.map(tr).join('')}${mi>=20?`<tr><td colspan="4" class="muted" style="text-align:center">…</td></tr>`+tr(rows[mi],mi):''}</tbody></table>${BOARD.length>1?'':'<p class="muted" style="font-size:13px">Sıralama, arenaya katılan gerçek oyuncularla dolar.</p>'}`}
+  const tr=(r,i)=>`<tr class="${r.me?'me':''}" ${r.me||!r.eq?'':`data-insp="${i}" style="cursor:pointer"`}><td>${i+1}</td><td>${esc(r.name)} <span class="muted">Sv ${r.lvl}</span>${r.me||!r.eq?'':' <span style="color:var(--gem);font-size:12px">İncele ›</span>'}</td><td>${lgBadge(r.lp)}</td><td class="n">${r.lp}</td></tr>`;
+  el.innerHTML=`<p class="muted" style="font-size:13px;margin:0 0 6px">Bir oyuncunun ekipmanını ve gücünü görmek için adına dokun.</p><table><thead><tr><th>#</th><th>Gladyatör</th><th>Lig</th><th style="text-align:right">Puan</th></tr></thead><tbody>${top.map(tr).join('')}${mi>=20?`<tr><td colspan="4" class="muted" style="text-align:center">…</td></tr>`+tr(rows[mi],mi):''}</tbody></table>${BOARD.length>1?'':'<p class="muted" style="font-size:13px">Sıralama, arenaya katılan gerçek oyuncularla dolar.</p>'}`}
 async function loadArena(){arenaState='loading';drawOpps();let real=[];
   if(DB){try{const list=await Promise.race([DB.listArena(),wait(10000).then(()=>null)]);
     if(list)for(const d of list){if(d.id===ME)continue;const x=d.data;if(!x||!x.name||!epOk(x))continue;
@@ -1257,7 +1288,7 @@ const WCOL=['#8c2a1e','#3b4048','#1f7a6b','#6b4423','#4a5568','#b8862a','#11766c
 const WSEG=[['g',300,26,'Altın'],['o',3,20,'Demir'],['hp',2,14,'İksir'],['e',10,12,'Elmas'],['o',8,10,'Demir'],['g',1200,9,'Altın'],['e',30,6,'Elmas'],['it',1,3,'Özel eşya']];
 const WIT=['crkanat','craura','crmig','crpel'],WCOST=15,W10=135,WPITY=40;
 const wGold=v=>Math.round(v*(1+S.lvl*.15)/10)*10;
-function wLabel(sg){return sg[0]==='g'?money(wGold(sg[1]),'g'):sg[0]==='o'?money(sg[1],'o'):sg[0]==='e'?money(sg[1],'e'):sg[0]==='hp'?'2 İksir':'Efsanevi eşya'}
+function wLabel(sg){return sg[0]==='g'?money(wGold(sg[1]),'g'):sg[0]==='o'?money(sg[1],'o'):sg[0]==='e'?money(sg[1],'e'):sg[0]==='hp'?'2 İksir':'Talih Seti eşyası'}
 function wFree(){return S.wh.day!==today()}
 function wPick(){if(S.wh.p>=WPITY-1&&WIT.some(i=>!S.owned.includes(i)))return 7;let r=Math.random()*100;for(let i=0;i<8;i++){r-=WSEG[i][2];if(r<0)return i}return 0}
 function wGive(i){const sg=WSEG[i];let txt='';
@@ -1934,13 +1965,15 @@ function modal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
 
 /* ---------- olaylar ---------- */
-document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set],[data-tv],[data-ps],[data-pl]');if(!t){if(e.target.id==='modal'&&!(B&&B.over))closeModal();return}
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set],[data-tv],[data-ps],[data-pl],[data-insp]');if(!t){if(e.target.id==='modal'&&!(B&&B.over))closeModal();return}
   const d=t.dataset;
   if(d.tab){if(d.tab==='tour'&&!(TAB==='tour'&&TOURT!=='hub'))TOURT='hub';else if(d.tab==='tour')TOURT='hub';TAB=d.tab;sfx('click');render();$('#main').scrollTop=0;return}
   if(d.set){draft[d.set]=d.n?+d.v:d.v;if(d.set==='g'&&d.v==='k'){draft.beard='yok';if(draft.hs==='kisa'||draft.hs==='kel')draft.hs='uzun'}draft.name=$('#nm').value;const sc=$('#main').scrollTop;drawCreate();$('#main').scrollTop=sc;return}
   if(d.shop){SHOPT=d.shop;sfx('click');shopView();setTimeout(tipCheck,400);return}
   if(d.attr){if(S.pts>0){S.attr[d.attr]++;S.pts--;sfx('equip');save();render()}return}
-  if(d.item){if(d.mode==='inv'){const it=IT[d.item];if(S.eq[it.slot]===it.id){if(it.slot==='weapon'){toast('Silahsız arenaya çıkılmaz!');return}delete S.eq[it.slot]}else S.eq[it.slot]=it.id;sfx('equip');save();render()}else{sfx('click');itemModal(d.item)}return}
+  if(d.item){if(d.mode==='inv'&&S.tut){const it=IT[d.item];if(S.eq[it.slot]===it.id){if(it.slot==='weapon'){toast('Silahsız arenaya çıkılmaz!');return}delete S.eq[it.slot]}else S.eq[it.slot]=it.id;sfx('equip');save();render()}else{sfx('click');itemModal(d.item)}return}
+  if(d.bagf){BAGF=d.bagf;sfx('click');render();return}
+  if(d.insp!==undefined){inspOpen(+d.insp);return}
   if(d.act){playerAct(d.act);return}
   if(d.btab){if(B){B.tab=d.btab;sfx('click');acts()}return}
   if(d.quest){const q=QUESTS.find(x=>x[0]===d.quest);if(q&&S.q[q[0]]>=q[2]&&!S.q.got.includes(q[0])){S.q.got.push(q[0]);if(q[3]==='e')S.gems+=q[4];else if(q[3]==='o')S.ore+=q[4];else S.gold+=q[4];sfx('buy');save();render();toast('Görev ödülü alındı!')}return}
@@ -1985,7 +2018,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='cancel'){render()}
   if(go==='edit'){create(true)}
   if(go==='daily'){if(S.daily===today())return;S.lgs=S.daily===yday()?S.lgs+1:1;S.daily=today();const r=DAYR[(S.lgs-1)%7];if(r.g)S.gold+=dayG(r.g);if(r.e)S.gems+=r.e;if(r.o)S.ore+=r.o;if(r.hp){S.pot.hp+=r.hp;S.pot.rage+=r.rage||0}sfx('lvl');save();render();modal(`<div class="big" style="color:var(--gold)">${(S.lgs-1)%7+1}. gün ödülü</div><div style="text-align:center;font-size:18px;font-weight:800;margin:6px 0 10px">${rwHtml(r).replace(/<br>/g,' &nbsp; ')}</div>${r.hp?'<p class="muted" style="text-align:center">Can ve öfke iksiri çantana eklendi.</p>':''}<p class="muted" style="text-align:center">Seri: ${S.lgs} gün. Yarın yine gel, ödüller büyüyor!</p><button class="btn full" data-go="close">Harika</button>`)}
-  if(go==='buy'){const it=IT[id];const k=it.cur==='e'?'gems':'gold';if(S[k]<it.p||S.lvl<it.lv||S.owned.includes(id))return;S[k]-=it.p;S.owned.push(id);S.eq[it.slot]=id;sfx('buy');save();closeModal();render();toast(it.n+' senin! Kuşandın.')}
+  if(go==='melt'){meltAsk(id);return}
+  if(go==='meltok'){meltDo(id);return}
+  if(go==='buy'){const it=IT[id];const k=it.cur==='e'?'gems':'gold';if(!(it.p>0)||S[k]<it.p||S.lvl<it.lv||S.owned.includes(id))return;S[k]-=it.p;S.owned.push(id);S.eq[it.slot]=id;sfx('buy');save();closeModal();render();toast(it.n+' senin! Kuşandın.')}
   if(go==='equip'){S.eq[IT[id].slot]=id;sfx('equip');save();closeModal();render()}
   if(go==='unequip'){const it=IT[id];if(it.slot==='weapon'){toast('Silahsız arenaya çıkılmaz!');return}delete S.eq[it.slot];save();closeModal();render()}
   if(go==='close')closeModal();
@@ -2204,7 +2239,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797195583';let UPD_SHOWN=false;
+const APPV='1797196479';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
