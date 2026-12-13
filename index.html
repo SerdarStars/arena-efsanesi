@@ -301,8 +301,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797125055"></script>
-<script type="module" src="net.js?v=1797125055"></script>
+<script src="config.js?v=1797126382"></script>
+<script type="module" src="net.js?v=1797126382"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -698,7 +698,7 @@ const KEY='arena-efsanesi-v1';
 let INTRO=false,ISANON=false,adoptMode=false,MOREOPEN=false;
 let S=null,DB=null,ME=null,authMode='in',TAB='char',SHOPT='weapon';
 const EP=2;const epOk=x=>x&&(+x.ep||0)>=EP?x:null;
-function fresh(name,look){return{v:1,ep:EP,an:0,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,tut:null,friends:[],af:{},tav:{day:'',expN:0,wheel:false,diceN:0,offers:null,exp:null},q:{day:'',w:0,a:0,c:0,s:0,u:0,got:[]},up:{},ore:0,lgs:0,st:{crit:0,aw:0},ach:[],title:'',ss:0,sPeak:0,stit:[],wh:{day:'',p:0,n:0},dg:{f:0,day:'',k:5},pets:[],pet:'',cl:null,ev:{w:'',p:0,got:[]},ra:{day:'',n:0},rbc:'',cwc:'',sty:0,wk:{w:'',p:0},wkl:{w:'',p:0},wkc:'',wt:[],mnts:[],mnt:'',updated:Date.now()}}
+function fresh(name,look){return{v:1,ep:EP,an:0,fg:1,name,look,lvl:1,xp:0,gold:150,gems:25,pts:3,attr:{guc:0,day:0,cev:0,sans:0},owned:['tahta'],eq:{weapon:'tahta'},tour:0,lp:0,week:weekKey(),wins:0,losses:0,daily:'',pot:{hp:2,rage:1},snd:true,maxLg:0,tut:null,friends:[],af:{},tav:{day:'',expN:0,wheel:false,diceN:0,offers:null,exp:null},q:{day:'',w:0,a:0,c:0,s:0,u:0,got:[]},up:{},ore:0,lgs:0,st:{crit:0,aw:0},ach:[],title:'',ss:0,sPeak:0,stit:[],wh:{day:'',p:0,n:0},dg:{f:0,day:'',k:5},pets:[],pet:'',cl:null,ev:{w:'',p:0,got:[]},ra:{day:'',n:0},rbc:'',cwc:'',sty:0,wk:{w:'',p:0},wkl:{w:'',p:0},wkc:'',wt:[],mnts:[],mnt:'',updated:Date.now()}}
 function cleanLook(l){l=l&&typeof l==='object'?l:{};const inA=(v,a,d)=>a.some(x=>x[0]===v)?v:d,ix=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
   return{g:l.g==='k'?'k':'e',skin:ix(l.skin,6),hc:ix(l.hc,7),hs:inA(l.hs,HAIRS,'kisa'),beard:inA(l.beard,BEARDS,'yok'),paint:inA(l.paint,PAINTS,'yok'),top:inA(l.top,TOPS,'tunik'),topc:ix(l.topc,6),bot:inA(l.bot,BOTS,'pantolon'),botc:ix(l.botc,6)}}
 function cleanEq(e){const o={};if(e&&typeof e==='object')for(const s of SLOTS){const id=e[s];if(typeof id==='string'&&IT[id]&&IT[id].slot===s)o[s]=id}return o}
@@ -718,7 +718,7 @@ function migrate(d){if(!d||typeof d!=='object'||!d.name)return null;const f=fres
   f.ach=Array.isArray(d.ach)?[...new Set(d.ach.filter(k=>ACH.some(a=>a[0]===k)))]:[];
   f.stit=Array.isArray(d.stit)?[...new Set(d.stit.filter(x=>typeof x==='string'&&/^S\d{1,4}-[2-6]$/.test(x)))].slice(0,100):[];
   f.title=typeof d.title==='string'&&(f.ach.includes(d.title)||f.stit.includes(d.title)||(Array.isArray(d.wt)&&['W1','W2','W3'].includes(d.title)&&d.wt.includes(d.title)))?d.title:'';
-  f.ss=nn(d.ss);f.ep=nn(d.ep);f.an=nn(d.an);if(d.wk&&typeof d.wk==='object')f.wk={w:String(d.wk.w||'').slice(0,12),p:Math.min(nn(d.wk.p),99999)};if(d.wkl&&typeof d.wkl==='object')f.wkl={w:String(d.wkl.w||'').slice(0,12),p:Math.min(nn(d.wkl.p),99999)};f.wkc=String(d.wkc||'').slice(0,12);f.wt=Array.isArray(d.wt)?[...new Set(d.wt.filter(x=>['W1','W2','W3'].includes(x)))]:[];f.sPeak=clamp(nn(d.sPeak),0,6);
+  f.ss=nn(d.ss);f.ep=nn(d.ep);f.an=nn(d.an);f.fg=d.fg===undefined?0:nn(d.fg);if(d.wk&&typeof d.wk==='object')f.wk={w:String(d.wk.w||'').slice(0,12),p:Math.min(nn(d.wk.p),99999)};if(d.wkl&&typeof d.wkl==='object')f.wkl={w:String(d.wkl.w||'').slice(0,12),p:Math.min(nn(d.wkl.p),99999)};f.wkc=String(d.wkc||'').slice(0,12);f.wt=Array.isArray(d.wt)?[...new Set(d.wt.filter(x=>['W1','W2','W3'].includes(x)))]:[];f.sPeak=clamp(nn(d.sPeak),0,6);
   if(d.cl&&typeof d.cl==='object'&&typeof d.cl.id==='string')f.cl={id:d.cl.id.slice(0,60),tag:cleanTag(d.cl.tag),name:String(d.cl.name||'').slice(0,20),n:clamp(nn(d.cl.n),1,20),sc:nn(d.cl.sc)};
   f.sty=clamp(nn(d.sty),0,STORY.length);f.mnts=Array.isArray(d.mnts)?[...new Set(d.mnts.filter(m=>mntOf(m)))]:[];f.mnt=f.mnts.includes(d.mnt)?d.mnt:'';
   if(d.ra&&typeof d.ra==='object')f.ra={day:String(d.ra.day||''),n:Math.min(nn(d.ra.n),9)};f.rbc=String(d.rbc||'').slice(0,40);f.cwc=String(d.cwc||'').slice(0,20);
@@ -814,14 +814,22 @@ function gain(gold,xp,gems=0){S.gold+=gold;S.xp+=xp;S.gems+=gems;const ups=[];wh
 const ICON={tavern:'<path d="M5 6h11v13a2 2 0 01-2 2H7a2 2 0 01-2-2zM16 9h2a2.5 2.5 0 010 5h-2M5 6c0-2 2-3 3.5-2.5C9.5 2 12 2 13 3.5 15 3 16.5 4.5 16 6"/>',friends:'<path d="M9 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM2.5 20c.7-4 3.2-6 6.5-6s5.8 2 6.5 6M16 4.5a3.2 3.2 0 010 6.3M17.5 14c2.4.6 3.6 2.6 4 6"/>',char:'<path d="M12 3a4 4 0 110 8 4 4 0 010-8zM4 21c1-5 4-7 8-7s7 2 8 7"/>',shop:'<path d="M4 8h16l-1.5 12h-13zM8 8V6a4 4 0 018 0v2"/>',tour:'<path d="M7 4h10v4a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 13v4M8 21h8l-1-4H9z"/>',arena:'<path d="M5 19L19 5M15 5h4v4M19 19L5 5M9 5H5v4M4 16l4 4M20 16l-4 4"/>'};
 function header(){const t=$('#top');t.hidden=false;const p=Math.round(S.xp/need(S.lvl)*100);
   t.innerHTML=`<div class="who"><div class="nm">${esc(S.name)}</div><div class="lv">${S.title&&titleName(S.title)?`<span class="ttl">${esc(titleName(S.title))}</span> · `:''}Sv ${S.lvl} · Güç ${power(stats(S.attr,S.eq,S.lvl,S.up,S.pet,S.mnt))}</div><div class="xp"><i style="width:${p}%"></i></div></div><div class="cur"><span>${money(S.gold,'g')}</span><span>${money(S.gems,'e')}</span></div><button class="snd" data-go="snd" aria-label="${S.snd?'Sesi kapat':'Sesi aç'}"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/>${S.snd?'<path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg></button>`}
-const TAB_W={char:1,tour:1,shop:2,tavern:3,arena:4,friends:4},TABN={char:'Karakter',tour:'Turnuva',shop:'Mağaza',tavern:'Taverna',arena:'Arena',friends:'Dostlar'};
+const TAB_W={char:1,tour:1,shop:2,tavern:4,arena:4,friends:4},TABN={char:'Karakter',tour:'Turnuva',shop:'Mağaza',tavern:'Taverna',arena:'Arena',friends:'Dostlar'};
 const MOVE_W={quick:0,heavy:0,block:1,dodge:1,jump:2,duck:2,combo:2,cripple:2,special:3,hpot:3,rpot:3,crowd:3,counter:3,bash:3};
 const MOVEN={block:'Blok',dodge:'Sıyrıl',jump:'Zıpla',duck:'Eğil',combo:'Üçlü Kombo',cripple:'Sakatlayıcı Darbe',special:'Özel yetenek',hpot:'İksirler',counter:'Karşı Saldırı',bash:'Kalkan Darbesi',crowd:'Seyirciyi Coştur'};
-const prog=()=>!S||!S.tut?99:S.wins,tabOn=k=>prog()>=(TAB_W[k]||0),moveOn=a=>prog()>=(MOVE_W[a]||0);
-function unlockNote(p0,p1){if(p0>=p1)return'';const t=Object.keys(TAB_W).filter(k=>TAB_W[k]>p0&&TAB_W[k]<=p1).map(k=>TABN[k]),m=Object.keys(MOVE_W).filter(k=>MOVE_W[k]>p0&&MOVE_W[k]<=p1&&MOVEN[k]).map(k=>MOVEN[k]);
+const FEAT={arena:[3,'Arena ve Ligler','Gerçek oyunculara karşı dövüş, lig puanı topla, Bronzdan Challenger’a tırman.'],friends:[3,'Dostlar','Arkadaşlarını ekle, canlı düelloya davet et.'],daily:[3,'Günlük ödül, görevler ve başarımlar','Her gün gel, ödülleri topla, başarımlarla unvan kazan.'],
+ dg:[5,'Zindan','30 katlı zindana in, bekçileri yen, evcil hayvan kazan. (Turnuva › Zindan)'],smith:[5,'Demirci ve Setler','Eşyalarını +10’a kadar güçlendir, setleri tamamla. (Mağaza)'],
+ pets:[7,'Yoldaşlar','Evcil hayvanlar ve binekler seninle savaşır. (Karakter › Yoldaşlar)'],tavern:[7,'Taverna','Tavla, pişti ve şans çarkı.'],clan:[8,'Klanlar','Klan kur ya da katıl; klan boss’u ve klan savaşları. (Dostlar › Klan)'],
+ event:[10,'Haftalık etkinlik ve turnuva','Her hafta yeni etkinlik; arenada ilk 3’e özel unvan ve elmas.']};
+const fOn=k=>!S||!S.fg||!FEAT[k]||S.lvl>=FEAT[k][0];
+const featNew=(a,b)=>S&&S.fg?Object.entries(FEAT).filter(([k,f])=>f[0]>a&&f[0]<=b):[];
+let FPEND=[];
+function featModal(list){sfx('lvl');modal(`<div class="big" style="color:var(--gold)">Yeni özellik açıldı!</div>${list.map(([k,f])=>`<div class="panel" style="margin:8px 0"><b style="font-size:17px;color:var(--gold)">${f[1]}</b><div class="muted" style="font-size:14.5px;margin-top:3px">${f[2]}</div></div>`).join('')}<button class="btn full" data-go="close">Keşfet!</button>`)}
+const prog=()=>!S||!S.tut?99:S.wins,tabOn=k=>prog()>=(TAB_W[k]||0)&&fOn(k),moveOn=a=>prog()>=(MOVE_W[a]||0);
+function unlockNote(p0,p1){if(p0>=p1)return'';const t=Object.keys(TAB_W).filter(k=>TAB_W[k]>p0&&TAB_W[k]<=p1&&fOn(k)).map(k=>TABN[k]),m=Object.keys(MOVE_W).filter(k=>MOVE_W[k]>p0&&MOVE_W[k]<=p1&&MOVEN[k]).map(k=>MOVEN[k]);
   return[t.length?`Yeni bölüm açıldı: ${t.join(', ')}`:'',m.length?`Yeni hamleler: ${m.join(', ')}`:''].filter(Boolean).join(' · ')}
 function accBanner(){const mv=/github\.io$/.test(location.hostname);if(!S||!window.NET||!(ISANON||!ME)||(S.wins<2&&!mv))return'';return`<div class="panel accb"><b style="font-size:16px">${mv?'Adresimiz değişiyor!':'İlerlemeni kaybetme'}</b><div class="muted" style="margin-top:4px">${mv?'Oyun yakında <b>arenaefsanesi.com</b> adresine taşınıyor. Misafir ilerlemesi yeni adrese geçmez; gladyatörünü kaybetmemek için hesabını şimdi kaydet.':''}${mv?'':'Misafir olarak oynuyorsun. Hesabını kaydedersen gladyatörün her cihazda seninle olur ve arkadaşlarınla oynayabilirsin.'}</div><button class="btn full" data-go="savacc" style="margin-top:10px">Hesabını kaydet</button></div>`}
-function nav(){const n=$('#nav');n.hidden=false;n.innerHTML=[['char','Karakter'],['shop','Mağaza'],['tour','Turnuva'],['arena','Arena'],['tavern','Taverna'],['friends','Dostlar']].filter(([k])=>tabOn(k)).map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}${(k==='tavern'&&S&&((S.tav&&S.tav.exp&&Date.now()>=S.tav.exp.end)||(!S.tut&&S.wh&&S.wh.day!==today())))||(k==='char'&&S&&!S.tut&&(S.daily!==today()||achReady()||(S.ev&&S.ev.w===weekKey()&&EVT.some(([n],i)=>S.ev.p>=n&&!S.ev.got.includes(i)))||QUESTS.some(q=>S.q[q[0]]>=q[2]&&!S.q.got.includes(q[0]))))?'<i class="dot"></i>':''}</button>`).join('');n.style.gridTemplateColumns=`repeat(${n.children.length},minmax(0,1fr))`}
+function nav(){const n=$('#nav');n.hidden=false;n.innerHTML=[['char','Karakter'],['shop','Mağaza'],['tour','Turnuva'],['arena','Arena'],['tavern','Taverna'],['friends','Dostlar']].filter(([k])=>tabOn(k)).map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}${(k==='tavern'&&S&&((S.tav&&S.tav.exp&&Date.now()>=S.tav.exp.end)||(!S.tut&&S.wh&&S.wh.day!==today())))||(k==='char'&&S&&!S.tut&&fOn('daily')&&(S.daily!==today()||achReady()||(S.ev&&S.ev.w===weekKey()&&EVT.some(([n],i)=>S.ev.p>=n&&!S.ev.got.includes(i)))||QUESTS.some(q=>S.q[q[0]]>=q[2]&&!S.q.got.includes(q[0]))))?'<i class="dot"></i>':''}</button>`).join('');n.style.gridTemplateColumns=`repeat(${n.children.length},minmax(0,1fr))`}
 /* ---------- isim filtresi ---------- */
 const BADW=['yarra','yarak','yarram','dalyarak','siktir','sikis','sikerim','sikim','sikik','amina','aminak','amcik','orospu','orosbu','pezevenk','yavsak','kahpe','ibne','gotveren','gavat','tasak','surtuk','kaltak','kancik','fuck','shit','bitch','dick','pussy','whore','nigga','nigger','penis','vajina','porno','seks'];
 const BADS=['sik','amk','amq','aq','oc','pic','got','sex'];
@@ -860,14 +868,18 @@ function charView(){const st=stats(S.attr,S.eq,S.lvl,S.up,S.pet,S.mnt),sp=SP[spO
   $('#main').innerHTML=`<div class="hero"><div class="stage">${dollM(S.look,S.eq,S.mnt)}${petHTML(S.pet)}</div>
    <div class="stl">${Object.keys(STN).map(k=>`<div class="st"><span>${STN[k]}</span>${st[k]}${k==='crit'?'%':''}</div>`).join('')}
     ${SETS.filter(st=>setN(st,S.eq)>=2).map(st=>`<div class="sp" style="color:var(--gem)">${st[1]} (${setN(st,S.eq)}/4)</div>`).join('')}<div class="sp">Özel yetenek: <b>${sp[0]}</b><br><span class="muted">${sp[1]}</span>${[...new Set(SLOTS.map(s=>S.eq[s]&&IT[S.eq[s]].pv).filter(Boolean))].map(k=>`<br>Pasif: <b>${PVN[k][0]}</b>`).join('')}</div></div></div>
-   <div style="margin-top:12px">${accBanner()}</div>${S.tut?'':dailyPanel()+evPanel()}${S.tut?'':`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:4px"><h2 style="font-size:17px">Günlük görevler</h2><span class="muted">Gece yarısı yenilenir</span></div>
-    ${QUESTS.map(([k,t,n,c,v])=>{const x=Math.min(S.q[k],n),got=S.q.got.includes(k);return`<div class="qst"><div><b style="font-size:15px">${t}</b> <span class="muted">${x}/${n}</span><div class="qbar"><i style="width:${x/n*100}%"></i></div></div>${got?'<span class="muted">Alındı</span>':x>=n?`<button class="btn qbtn" data-quest="${k}">${money(v,c)}</button>`:`<span class="muted">${money(v,c)}</span>`}</div>`}).join('')}</div>${achPanel()}${petPanel()}${mntPanel()}${STANDALONE()?'':'<button class="btn dim full" data-go="install" style="margin-top:4px">Ana ekrana ekle</button>'}${adminPanel()}${ADMIN?`<p class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 0;user-select:all">Oyuncu kimliği: ${ME}</p>`:''}`}
-   <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Nitelikler</h2><span class="muted">${S.pts} puan</span></div>
+   <div style="margin-top:12px">${accBanner()}</div>${!S.tut&&fOn('daily')?dailyPanel():''}${S.tut?'':chTabs()}${!S.tut&&CHT==='gorev'?(fOn('event')?evPanel():'')+questPanel():''}${!S.tut&&CHT==='basarim'?achPanel():''}${!S.tut&&CHT==='yoldas'?petPanel()+mntPanel():''}${S.tut||CHT==='canta'?bagPanel(A,owned):''}${STANDALONE()?'':'<button class="btn dim full" data-go="install" style="margin-top:10px">Ana ekrana ekle</button>'}${adminPanel()}${ADMIN?`<p class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 0;user-select:all">Oyuncu kimliği: ${ME}</p>`:''}
+   <p class="muted" style="text-align:center;margin-top:14px">Galibiyet ${S.wins} · Mağlubiyet ${S.losses} · ${league(S.lp)[0]} Ligi, ${S.lp} puan</p>`}
+function questPanel(){return`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:4px"><h2 style="font-size:17px">Günlük görevler</h2><span class="muted">Gece yarısı yenilenir</span></div>
+    ${QUESTS.map(([k,t,n,c,v])=>{const x=Math.min(S.q[k],n),got=S.q.got.includes(k);return`<div class="qst"><div><b style="font-size:15px">${t}</b> <span class="muted">${x}/${n}</span><div class="qbar"><i style="width:${x/n*100}%"></i></div></div>${got?'<span class="muted">Alındı</span>':x>=n?`<button class="btn qbtn" data-quest="${k}">${money(v,c)}</button>`:`<span class="muted">${money(v,c)}</span>`}</div>`}).join('')}</div>`}
+function bagPanel(A,owned){return`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Nitelikler</h2><span class="muted">${S.pts} puan</span></div>
     <div class="attr">${A.map(([k,n,d])=>`<div class="at"><div><b>${n} ${S.attr[k]}</b><small>${d}</small></div><button class="plus" data-attr="${k}" ${S.pts?'':'disabled'} aria-label="${n} artır">+</button></div>`).join('')}</div></div>
    <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:9px"><h2 style="font-size:17px">Çanta</h2><span class="muted">Dokun: kuşan / çıkar</span></div>
     <div class="grid">${owned.map(it=>card(it,'inv')).join('')}</div></div>
-   <div class="row"><button class="btn dim full" data-go="edit">Görünümü düzenle</button>${ME&&!ISANON?'<button class="btn dim" data-go="logout">Çıkış</button>':''}</div>
-   <p class="muted" style="text-align:center;margin-top:14px">Galibiyet ${S.wins} · Mağlubiyet ${S.losses} · ${league(S.lp)[0]} Ligi, ${S.lp} puan</p>`}
+   <div class="row"><button class="btn dim full" data-go="edit">Görünümü düzenle</button>${ME&&!ISANON?'<button class="btn dim" data-go="logout">Çıkış</button>':''}</div>`}
+let CHT='canta';
+function chTabs(){const L=[['canta','Çanta',0],...(fOn('daily')?[['gorev','Görevler',QUESTS.some(q=>S.q[q[0]]>=q[2]&&!S.q.got.includes(q[0]))||(fOn('event')&&S.ev&&S.ev.w===weekKey()&&EVT.some(([n],i)=>S.ev.p>=n&&!S.ev.got.includes(i)))],['basarim','Başarımlar',achReady()>0]]:[]),...(fOn('pets')?[['yoldas','Yoldaşlar',0]]:[])];
+  if(!L.some(x=>x[0]===CHT))CHT='canta';return`<div class="tabs" style="margin:4px 0 10px">${L.map(([k,n,d])=>`<button class="chip ${CHT===k?'on':''}" data-cht="${k}" style="position:relative">${n}${d?'<i class="dot" style="position:absolute;top:2px;right:2px"></i>':''}</button>`).join('')}</div>`}
 function pDelta(it){return power(stats(S.attr,{...S.eq,[it.slot]:it.id},S.lvl,S.up,S.pet,S.mnt))-power(stats(S.attr,S.eq,S.lvl,S.up,S.pet,S.mnt))}
 function card(it,mode){const on=S.eq[it.slot]===it.id,has=S.owned.includes(it.id),lock=S.lvl<it.lv,pd=on?0:pDelta(it);
   const eq={...S.eq,[it.slot]:it.id};const vb=it.slot==='shield'?'15 66 70 80':it.slot==='head'?'40 0 80 80':it.slot==='weapon'?'50 0 110 150':it.slot==='neck'?'45 30 80 100':'0 -8 160 215';
@@ -875,16 +887,16 @@ function card(it,mode){const on=S.eq[it.slot]===it.id,has=S.owned.includes(it.id
   return `<button class="card ${on?'eq':''} ${lock&&!has?'lock':''}" data-item="${it.id}" data-mode="${mode}" style="border-color:${RC[it.r]}"><span class="tag" style="color:${SETOF[it.id]?'var(--gem)':RC[it.r]}">${SETOF[it.id]?'Set':RN[it.r]}</span>${pd>0?`<span class="arr up">▲ ${pd}</span>`:pd<0?`<span class="arr dn">▼ ${-pd}</span>`:''}<div class="th">${doll(S.look,eq,{still:1,vb})}</div><b>${it.n}${S.up[it.id]?` <span class="ttl">+${S.up[it.id]}</span>`:''}</b><div class="pr">${pr}</div></button>`}
 
 /* ---------- mağaza ---------- */
-function shopView(){if(SHOPT==='pot')return potView();if(SHOPT==='set')return setView();if(SHOPT==='smith')return smithView();const list=Object.values(IT).filter(i=>i.slot===SHOPT&&i.p>0).sort((a,b)=>(a.cur<b.cur)-(a.cur>b.cur)||a.lv-b.lv);
+function shopView(){if((SHOPT==='smith'||SHOPT==='set')&&!fOn('smith'))SHOPT='weapon';if(SHOPT==='pot')return potView();if(SHOPT==='set')return setView();if(SHOPT==='smith')return smithView();const list=Object.values(IT).filter(i=>i.slot===SHOPT&&i.p>0).sort((a,b)=>(a.cur<b.cur)-(a.cur>b.cur)||a.lv-b.lv);
   $('#main').innerHTML=`<h2 style="font-size:22px;margin-bottom:4px">Demirci ve Terzi</h2><p class="muted" style="margin:0 0 10px">Dokunup üzerinde dene, beğenirsen satın al.</p>
-  <div class="tabs">${[...(S.tut?[]:['smith','set']),...SLOTS,'pot'].map(s=>`<button class="chip ${SHOPT===s?'on':''}" data-shop="${s}">${SLOTN[s]}</button>`).join('')}</div>
+  <div class="tabs">${[...(S.tut||!fOn('smith')?[]:['smith','set']),...SLOTS,'pot'].map(s=>`<button class="chip ${SHOPT===s?'on':''}" data-shop="${s}">${SLOTN[s]}</button>`).join('')}</div>
   <div class="grid">${list.map(it=>card(it,'shop')).join('')}</div>
   <p class="muted" style="font-size:13px;margin-top:14px">Elmaslar turnuva ilk galibiyetlerinden, seviye atlamadan ve günlük sandıktan gelir.</p>`}
 function setView(){$('#main').innerHTML=`<h2 style="font-size:22px;margin-bottom:4px">Setler</h2><p class="muted" style="margin:0 0 10px">Aynı setten 2 ve 4 parça giyince ekstra güç kazanırsın.</p>
-  <div class="tabs">${[...(S.tut?[]:['smith','set']),...SLOTS,'pot'].map(s=>`<button class="chip ${SHOPT===s?'on':''}" data-shop="${s}">${SLOTN[s]}</button>`).join('')}</div>
+  <div class="tabs">${[...(S.tut||!fOn('smith')?[]:['smith','set']),...SLOTS,'pot'].map(s=>`<button class="chip ${SHOPT===s?'on':''}" data-shop="${s}">${SLOTN[s]}</button>`).join('')}</div>
   ${SETS.map(st=>`<div class="panel">${setBox(st,S.eq)}<div class="grid" style="margin-top:10px">${st[2].map(id=>card(IT[id],'shop')).join('')}</div></div>`).join('')}`}
 function potView(){$('#main').innerHTML=`<h2 style="font-size:22px;margin-bottom:4px">Simyacı</h2><p class="muted" style="margin:0 0 10px">İksirler savaşta Özel sekmesinden içilir ve kullanılınca tükenir.</p>
-  <div class="tabs">${[...(S.tut?[]:['smith','set']),...SLOTS,'pot'].map(s=>`<button class="chip ${SHOPT===s?'on':''}" data-shop="${s}">${SLOTN[s]}</button>`).join('')}</div>
+  <div class="tabs">${[...(S.tut||!fOn('smith')?[]:['smith','set']),...SLOTS,'pot'].map(s=>`<button class="chip ${SHOPT===s?'on':''}" data-shop="${s}">${SLOTN[s]}</button>`).join('')}</div>
   <div class="grid">${POTS.map(([k,n,d,p,c])=>`<div class="card pot" style="border-color:${c}"><span class="tag">×${S.pot[k]}</span><div class="th"><svg viewBox="0 0 60 60"><rect x="22" y="3" width="16" height="7" rx="2" fill="#8a5a2b"/><path d="M24 9h12v10l10 13v18a6 6 0 01-6 6H20a6 6 0 01-6-6V32l10-13z" fill="${c}" stroke="#2a1408" stroke-width="2"/><ellipse cx="23" cy="38" rx="3.5" ry="8" fill="#fff" opacity=".35"/></svg></div><b>${n}</b><div class="muted" style="font-size:12.5px;margin-bottom:6px">${d}</div><button class="btn qbtn full" data-pot="${k}" ${S.gold>=p?'':'disabled'}>${money(p,'g')}</button></div>`).join('')}</div>`}
 function itemModal(id){const it=IT[id],has=S.owned.includes(id),on=S.eq[it.slot]===id,eq={...S.eq,[it.slot]:id};
   const a=stats(S.attr,S.eq,S.lvl,S.up,S.pet,S.mnt),b=stats(S.attr,eq,S.lvl,S.up,S.pet,S.mnt),lock=S.lvl<it.lv,afford=(it.cur==='e'?S.gems:S.gold)>=it.p;
@@ -897,11 +909,11 @@ function itemModal(id){const it=IT[id],has=S.owned.includes(id),on=S.eq[it.slot]
    ${SETOF[it.id]?setBox(SETOF[it.id],eq):''}${it.sp?`<p style="color:#e3b6ff;margin:8px 0 0;font-size:14.5px"><b>${SP[it.sp][0]}:</b> ${SP[it.sp][1]}</p>`:''}${it.pv?`<p style="color:#ffb36b;margin:8px 0 0;font-size:14.5px"><b>Pasif · ${PVN[it.pv][0]}:</b> ${PVN[it.pv][1]}</p>`:''}</div></div>
    <div style="text-align:center;margin:12px 0 2px"><span class="muted">Güç</span> <b class="cz" style="font-size:22px">${power(a)} → ${power(b)}</b> ${power(b)-power(a)?`<b class="${power(b)>power(a)?'up':'dn'}">${power(b)>power(a)?'▲':'▼'} ${Math.abs(power(b)-power(a))}</b>`:''}</div>
    <details><summary class="muted" style="cursor:pointer;min-height:36px;display:flex;align-items:center">Ayrıntılı değerler</summary><div class="cmp">${Object.keys(STN).map(k=>{const d=b[k]-a[k];return`<div><span class="muted">${STN[k]}</span><span>${b[k]} ${d?`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d}</span>`:''}</span></div>`}).join('')}</div></details>
-   ${act}${has&&!S.tut?`<button class="btn dim full" data-go="tosmith" data-id="${id}" style="margin-top:8px">Demircide güçlendir${S.up[id]?' (+'+S.up[id]+')':''}</button>`:''}<button class="btn dim full" data-go="close" style="margin-top:8px">Kapat</button>`)}
+   ${act}${has&&!S.tut&&fOn('smith')?`<button class="btn dim full" data-go="tosmith" data-id="${id}" style="margin-top:8px">Demircide güçlendir${S.up[id]?' (+'+S.up[id]+')':''}</button>`:''}<button class="btn dim full" data-go="close" style="margin-top:8px">Kapat</button>`)}
 
 /* ---------- turnuva ---------- */
 let TOURT='tour';
-function tourTabs(){return S.tut?'':`<div class="tabs" style="margin-bottom:10px"><button class="chip ${TOURT==='story'?'on':''}" data-tourt="story">Hikâye${S.sty<STORY.length?` <span class="badge" style="color:var(--gold)">${S.sty+1}</span>`:''}</button><button class="chip ${TOURT==='tour'?'on':''}" data-tourt="tour">Turnuva</button><button class="chip ${TOURT==='dg'?'on':''}" data-tourt="dg">Zindan${S.dg.k>0&&S.dg.f<DGMAX?` <span class="badge" style="color:var(--gold)">${S.dg.k}</span>`:''}</button></div>`}
+function tourTabs(){return S.tut?'':`<div class="tabs" style="margin-bottom:10px"><button class="chip ${TOURT==='story'?'on':''}" data-tourt="story">Hikâye${S.sty<STORY.length?` <span class="badge" style="color:var(--gold)">${S.sty+1}</span>`:''}</button><button class="chip ${TOURT==='tour'?'on':''}" data-tourt="tour">Turnuva</button>${fOn('dg')?`<button class="chip ${TOURT==='dg'?'on':''}" data-tourt="dg">Zindan${S.dg.k>0&&S.dg.f<DGMAX?` <span class="badge" style="color:var(--gold)">${S.dg.k}</span>`:''}</button>`:''}</div>`}
 function dgView(){dgCheck();const f=Math.min(S.dg.f+1,DGMAX),done=S.dg.f>=DGMAX,b=dgFoe(f),bs=dgBoss(f),ch=DGC[Math.min(2,Math.floor((f-1)/10))],pet=PETS.find(p=>p[4]===f);
   $('#main').innerHTML=`${tourTabs()}<h2 style="font-size:22px">Zindan</h2><p class="muted" style="margin:4px 0 10px">Otuz kat aşağı in. Her 5. katta bir bekçi, bazı bekçilerin yanında bir evcil hayvan yavrusu bekliyor. Her deneme 1 meşale yakar; meşaleler her gece yenilenir.</p>
   <div class="panel"><div class="row" style="justify-content:space-between"><div><span class="muted">Meşaleler</span><div style="margin-top:4px">${Array.from({length:Math.max(DGK,S.dg.k)},(_,i)=>`<i class="torch ${i<S.dg.k?'':'off'}"></i>`).join('')} <b>${S.dg.k}</b></div></div><button class="btn dim qbtn" data-go="dgkey" ${S.gems>=5?'':'disabled'}>+1 meşale · ${money(5,'e')}</button></div>
@@ -912,7 +924,7 @@ function dgView(){dgCheck();const f=Math.min(S.dg.f+1,DGMAX),done=S.dg.f>=DGMAX,
    <div style="font-size:13px;margin-top:3px">Ödül: ${money(dgGold(f),'g')} ${money(dgOre(f),'o')}${bs?' '+money(dgGem(f),'e'):''}${pet?` · <b style="color:var(--gold)">${pet[1]} yavrusu</b>`:''}</div></div>
    <button class="btn red" data-go="dgfight" style="min-height:42px;padding:0 13px" ${S.dg.k>0?'':'disabled'}>İn</button></div>`}`}
 const dgGold=f=>60+f*40,dgOre=f=>2+Math.floor(f/5),dgGem=f=>8+Math.floor(f/2);
-function tourView(){if(TOURT==='dg'&&!S.tut)return dgView();if(TOURT==='story'&&!S.tut){storyView();musSync();return}$('#main').innerHTML=`${accBanner()}${tourTabs()}<h2 style="font-size:22px">Büyük Turnuva</h2><p class="muted" style="margin:4px 0 12px">On beş şampiyonu sırayla yen. İlk galibiyet elmas kazandırır; yendiklerinle istediğin kadar yeniden dövüşebilirsin.</p>
+function tourView(){if(TOURT==='dg'&&!fOn('dg'))TOURT='tour';if(TOURT==='dg'&&!S.tut)return dgView();if(TOURT==='story'&&!S.tut){storyView();musSync();return}$('#main').innerHTML=`${accBanner()}${tourTabs()}<h2 style="font-size:22px">Büyük Turnuva</h2><p class="muted" style="margin:4px 0 12px">On beş şampiyonu sırayla yen. İlk galibiyet elmas kazandırır; yendiklerinle istediğin kadar yeniden dövüşebilirsin.</p>
   <div class="ladder">${TOUR.map((t,i)=>{const b=tourBot(i),done=i<S.tour,nx=i===S.tour,lk=i>S.tour;
    return`<div class="rung ${done?'done':''} ${nx?'next':''} ${lk?'lockd':''}"><div class="pt">${doll(b.look,b.eq,{still:1,vb:'30 -4 100 110'})}</div>
     <div><h3>${i+1}. ${t[0]}<span class="badge">Sv ${t[2]}</span></h3><div class="muted">${t[1]} · Güç ${power(stats(b.attr,b.eq,b.lvl,b.up,b.pet,b.mnt))}</div></div>
@@ -934,7 +946,7 @@ function arenaView(){const i=lgIdx(S.lp),[ln,,lc]=LG[i],nx=LG[i+1],lo=LG[i][1],p
    <details style="margin-top:10px"><summary class="row" style="justify-content:space-between;cursor:pointer;min-height:36px"><b>Sezon ${seasonNo()}</b><span class="muted">${leftTxt(seasonEnd()-Date.now())} kaldı ▾</span></summary>
    <p class="muted" style="font-size:13.5px;margin:6px 0">Sezon 15 gün sürer. Sonunda bu sezon ulaştığın <b>en yüksek lige</b> göre ödül alırsın, lig puanın yarıya iner. Bu sezonki zirven: <b style="color:${LG[Math.max(S.sPeak|0,i)][2]}">${LG[Math.max(S.sPeak|0,i)][0]}</b></p>
    <table><tbody>${LG.map((l,k)=>`<tr class="${k===Math.max(S.sPeak|0,i)?'me':''}"><td style="color:${l[2]};font-weight:800">${l[0]}</td><td style="white-space:nowrap">${money(SZ_RW[k][0],'e')} ${money(SZ_RW[k][1],'o')}</td><td class="muted" style="font-size:12.5px">${[k>=2?'Sezon unvanı':'',k>=4?'Sezon Alevi aurası':'',k>=6?'Şampiyon Kanatları':''].filter(Boolean).join(', ')}</td></tr>`).join('')}</tbody></table></details></div>
-   <div id="wkb" class="panel"></div>
+   ${fOn('event')?'<div id="wkb" class="panel"></div>':''}
    <div class="row" style="justify-content:space-between;margin:4px 0 8px"><h2 style="font-size:18px">Rakipler</h2><button class="btn dim" data-go="refresh" style="min-height:40px">Yenile</button></div>
    <p class="muted" style="margin:-2px 0 10px;font-size:13.5px">Kazanacağın puan rakibin hem lig puanına hem gücüne bağlı. Güçlü rakibi yenmek çok puan getirir; zayıfı yenmek az getirir. Aynı oyuncuyu bir günde iki kez yendikten sonra ondan puan alamazsın.</p>
    <div id="opps" class="ladder"></div>
@@ -985,7 +997,7 @@ async function loadArena(){arenaState='loading';drawOpps();let real=[];
   OPP.sort((a,b)=>b.lp-a.lp);arenaState='done';drawOpps();drawBoard()}
 
 /* ---------- taverna ---------- */
-const CASINO_ON=true; // App Store sürümünde blackjack ve ruleti kapatmak için false yap
+const CASINO_ON=false; // App Store sürümünde blackjack ve ruleti kapatmak için false yap
 const EXPN=[['Liman haydutları'],['Kervan muhafızlığı'],['Kayıp gladyatör'],['Senatörün kızı'],['Lağımdaki canavar'],['Ayı avı'],['Tapınak bekçiliği'],['Yeraltı dövüşü'],['Korsan baskını'],['Şarap kaçakçıları'],['Kuzey sınırı'],['Lanetli maden'],['İmparatorun avı'],['Hırsızlar loncası'],['Ejderha dişi']],EXPD=[5,15,30,60];
 function legacyExp(){const e=S&&S.tav&&S.tav.exp;if(!e)return;const rw=e.rw||{};S.tav.exp=null;if(rw.item&&IT[rw.item]&&!S.owned.includes(rw.item))S.owned.push(rw.item);gain(+rw.gold||0,+rw.xp||0,+rw.gems||0);save();toast('Seferdeki gladyatörün döndü ve ödülünü getirdi!')}
 const maxBet=()=>Math.min(5000,100+S.lvl*50);
@@ -1004,7 +1016,7 @@ function tavernView(){legacyExp();
    ${[120,150,180,210,240].map((x,i)=>`<rect x="${x}" y="99" width="20" height="15" rx="2" fill="${i%2?'#fff':'#f6ead6'}" transform="rotate(${(i-2)*8} ${x+10} 106)"/>`).join('')}
    </svg><div><h2 style="font-size:26px">Taverna</h2><div class="muted">Kart, tavla ve Şans Çarkı.</div></div></div>
   <div class="ggrid">${GAMES.filter(g=>CASINO_ON||!g[3]).map(([k,n,d])=>`<button class="gcard" data-game="${k}"><svg viewBox="0 0 56 56" aria-hidden="true">${gIcon(k)}</svg><b>${n}</b><span class="muted">${d}</span></button>`).join('')}</div>
-  <p class="muted" style="font-size:13px">Kart ve masa oyunları yalnızca altınla oynanır. En yüksek bahis seviyene göre artar: şu an ${money(maxBet(),'g')}.</p>`}
+  <p class="muted" style="font-size:13px">Tavla ve pişti yalnızca oyun altınıyla oynanır. En yüksek bahis seviyene göre artar: şu an ${money(maxBet(),'g')}.</p>`}
 function openGame(k){G={k};$('#game').classList.add('on');sfx('click');({sc:scNew,bj:bjNew,rl:rlNew,tv:tvNew,ps:psNew})[k]()}
 function closeGame(){if(G&&G.lock)return toast('Önce bu eli bitir.');G=null;$('#game').classList.remove('on');header();if(TAB==='tavern')tavernView()}
 function gTop(title){return`<div class="gtop"><button class="lnk" data-go="gback" style="color:var(--sand)">← Taverna</button><b class="cz">${title}</b><span>${money(S.gold,'g')}</span></div>`}
@@ -1231,7 +1243,7 @@ const CLC=['#c2321f','#2e5aa8','#1f7a6b','#7b2cbf','#d9a24a','#3b4048'];
 const clanBonus=()=>S&&S.cl?Math.min(8,Math.floor((S.cl.n||1)/5)*2):0;
 function maskBad(t){return String(t).split(/(\s+)/).map(w=>/\S/.test(w)&&badName(w)?'*'.repeat(Math.min(w.length,6)):w).join('')}
 function emblem(c,tag,w=54){return`<svg class="emb" style="width:${w}px;height:${w*1.15}px" viewBox="0 0 54 62" aria-hidden="true"><path d="M27 2 L51 9 L48 36 Q42 52 27 60 Q12 52 6 36 L3 9Z" fill="${CLC[c]||CLC[0]}" stroke="#000" stroke-opacity=".5" stroke-width="2"/><path d="M27 8 L45 13 L43 34 Q38 47 27 53" fill="#fff" opacity=".12"/><text x="27" y="37" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="${tag.length>3?10.5:tag.length>2?13:16}" fill="#fff">${esc(tag)}</text></svg>`}
-function frTabs(){return`<div class="tabs" style="margin-bottom:10px"><button class="chip ${FRT==='fr'?'on':''}" data-frt="fr">Arkadaşlar</button><button class="chip ${FRT==='clan'?'on':''}" data-frt="clan">Klan${S.cl?` <span class="ctag" style="margin:0 0 0 4px">${esc(S.cl.tag)}</span>`:''}</button></div>`}
+function frTabs(){if(!fOn('clan')&&!S.cl)return'';return`<div class="tabs" style="margin-bottom:10px"><button class="chip ${FRT==='fr'?'on':''}" data-frt="fr">Arkadaşlar</button><button class="chip ${FRT==='clan'?'on':''}" data-frt="clan">Klan${S.cl?` <span class="ctag" style="margin:0 0 0 4px">${esc(S.cl.tag)}</span>`:''}</button></div>`}
 function clanUnwatch(){if(CLW){try{CLW()}catch(e){}CLW=null}}
 async function loadClan(){CLS='loading';clanView();
   try{CLL=(await Promise.race([NET.listClans(),wait(10000).then(()=>[])])).map(c=>({id:c.id,...c.data})).filter(c=>epOk(c))}catch(e){CLL=[]}
@@ -1332,7 +1344,7 @@ function warPanel(){const W=WAR_W(),war=CLD.war&&CLD.war.w===W?CLD.war:null,us=C
      :'<p class="muted" style="margin:8px 0">Bu hafta eşleşecek rakip klan bulunamadı. Puan toplamaya devam edin, rakip çıkınca savaş başlar.</p>'}
    <p class="muted" style="font-size:12.5px;margin:0">Üyelerin kazandığı her arena savaşı 2, diğer zaferler 1 savaş puanı getirir. Senin katkın: <b>${mine}</b>. Kazanan klanın üyeleri ${money(30,'e')} ${money(15,'o')} ${money(1000,'g')} alır.</p>
    ${wl&&wl.o&&wl.them!=null?`<div class="setb" style="margin-top:10px">Geçen hafta: <b>${wl.us}</b> – <b>${wl.them}</b> ${esc(safeName(String(wl.on||'').slice(0,20)))} · <b style="color:${won?'var(--ok)':wl.us===wl.them?'var(--gold)':'#ff7a62'}">${won?'Kazandınız!':wl.us===wl.them?'Berabere':'Kaybettiniz'}</b>${claim?`<button class="btn full qbtn" data-go="warclaim" style="margin-top:8px">Savaş ödülünü al</button>`:''}</div>`:''}</div>`}
-function friendsView(){if(FRT==='clan')return clanView();
+function friendsView(){if(FRT==='clan'&&!fOn('clan')&&!S.cl)FRT='fr';if(FRT==='clan')return clanView();
   if(!DB||!ME){$('#main').innerHTML=`${frTabs()}<h2 style="font-size:22px">Arkadaşlar</h2><div class="panel" style="margin-top:12px"><p style="margin:0">Arkadaşlarınla oynamak için internete bağlı olup hesabınla giriş yapman gerekiyor.</p></div>`;return}
   $('#main').innerHTML=`${frTabs()}<h2 style="font-size:22px;margin-bottom:10px">Arkadaşlar</h2>
   <div class="panel" style="text-align:center"><div class="muted">Arkadaş kodun</div><div class="cz" style="font-size:34px;font-weight:800;letter-spacing:.12em;color:var(--gold);margin:4px 0 10px">${myCode()}</div>
@@ -1581,15 +1593,15 @@ function finish(win){B.over=true;B.busy=true;acts();hud();if(B.live){const L=B.l
   if(evOn('gold'))gold=Math.round(gold*1.5);if(evOn('xp'))xp=Math.round(xp*1.5);
   const ore=(win&&!S.tut&&B.mode!=='i'?(B.mode==='z'?dgOre(B.meta):B.mode==='a'?2:1):0)*(evOn('dg')&&B.mode==='z'?2:1);evCheck();if(win&&!S.tut&&B.mode!=='i'){S.ev.p++;if(S.cl)warAdd(B.mode==='a'?2:1)}S.ore+=ore;
   qCheck();if(win){S.wins++;S.q.w++;if(B.mode==='a'){S.q.a++;S.st.aw++}}else if(B.mode!=='r')S.losses++;
-  const unl=S.tut?unlockNote(p0,prog()):'';if(S.tut&&S.tut.named&&S.wins>=4)S.tut=null;
-  const ups=gain(gold,xp,gems);save();sfx(win?'win':'lose');if(ups.length||note.includes('yükseldin'))setTimeout(()=>sfx('lvl'),1100);
+  const wasTut=!!S.tut,unl=S.tut?unlockNote(p0,prog()):'';if(S.tut&&S.tut.named&&S.wins>=4)S.tut=null;
+  const lv0=S.lvl,ups=gain(gold,xp,gems),fu=wasTut?[]:featNew(lv0,S.lvl);if(fu.length)FPEND=FPEND.concat(fu);save();sfx(win?'win':'lose');if(ups.length||note.includes('yükseldin'))setTimeout(()=>sfx('lvl'),1100);
   setTimeout(()=>modal(`<div class="big" style="color:${win?'var(--gold)':'#ff7a62'}">${win?'Zafer!':'Yenilgi'}</div>
    <p style="text-align:center;margin:0 0 12px" class="muted">${win?`${esc(B.e.name)} ${B.mode==='r'?(B.rk?'devrildi! Klanın seninle gurur duyuyor.':'geri çekildi ama henüz ölmedi.'):B.mode==='z'?'karanlığa gömüldü. Daha derine inebilirsin.':'kumlara serildi. Kalabalık adını haykırıyor.'}`:`${esc(B.e.name)} bu sefer üstün geldi. Ekipmanını güçlendir ve geri dön.`}</p>
    <div class="cmp"><div><span class="muted">Altın</span><b>${money('+'+gold,'g')}</b></div><div><span class="muted">Tecrübe</span><b>+${xp}</b></div>${ore?`<div><span class="muted">Demir</span><b>${money('+'+ore,'o')}</b></div>`:''}${gems?`<div><span class="muted">Elmas</span><b>${money('+'+gems,'e')}</b></div>`:''}${B.mode==='a'?`<div><span class="muted">Lig puanı</span><b class="${lpd>=0?'up':'dn'}">${lpd>=0?'+':''}${lpd}</b></div>`:''}</div>
    ${cb?`<p style="text-align:center;margin:0 0 8px" class="muted">Seyirci bonusu: +%${cb*10} altın</p>`:''}${kb?`<p style="text-align:center;margin:0 0 8px" class="muted">Klan bonusu: +%${kb} altın</p>`:''}
    ${ups.length?`<p style="text-align:center;color:var(--gold);font-weight:800">Seviye ${S.lvl}! +${ups.length*4} nitelik puanı, +${ups.length*3} elmas</p>`:''}
    ${note?`<p style="text-align:center;font-weight:700">${esc(note)}</p>`:''}
-   ${unl?`<div class="unl">${esc(unl)}</div>`:''}
+   ${unl?`<div class="unl">${esc(unl)}</div>`:''}${fu.length?`<div class="unl">Yeni özellik açıldı: ${fu.map(f=>f[1][1]).join(', ')}</div>`:''}
    <button class="btn full" data-go="leave">${B.mode==='i'&&win?'Gladyatörünü sahiplen':B.mode==='i'?'Tekrar dene':'Devam'}</button>`),900)}
 
 function dgBG(f){const c=DGC[Math.min(2,Math.floor((f-1)/10))];return`<svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice"><rect width="400" height="300" fill="${c[4]}"/>
@@ -1627,6 +1639,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(d.fight){const k=d.fight[0],i=+d.fight.slice(1);if(k==='t'){const t=tourBot(i);if(S.tut&&i<2)t.mod=i?.5:.42;startBattle(t,'t',i)}else if(k==='f'){if(FR[i])startBattle(FR[i],'f',i)}else if(OPP[i])startBattle(OPP[i],'a',i);return}
   if(d.duel){invite(+d.duel);return}
   if(d.frt){FRT=d.frt;sfx('click');if(FRT==='clan')CLS='idle';render();$('#main').scrollTop=0;return}
+  if(d.cht){CHT=d.cht;sfx('click');render();return}
   if(d.cjoin){joinClan(d.cjoin);return}
   if(d.fbt){FBTYPE=d.fbt;document.querySelectorAll('[data-fbt]').forEach(b=>b.classList.toggle('on',b.dataset.fbt===FBTYPE));return}
   if(d.fbdel){if(ADMIN)NET.delFeedback(d.fbdel).then(()=>{if(Array.isArray(FBLIST))FBLIST=FBLIST.filter(f=>f.id!==d.fbdel);render()}).catch(()=>toast('Silinemedi.'));return}
@@ -1712,6 +1725,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='dred'){NET.updateDuel(id,{status:'declined'}).catch(()=>{});closeModal();return}
   if(go==='dcancel'){cancelInvite();return}
   if(go==='claim'){if(B&&B.live&&!B.over){B.e.hp=0;finish(true)}return}
+  if(go==='leave'&&FPEND.length){const f=FPEND;FPEND=[];setTimeout(()=>featModal(f),450)}
   if(go==='leave'){const wi=B&&B.mode==='i';if(STOUT!==null){const i=STOUT;STOUT=null;if(B&&B.live)liveStop(B.live);closeModal();$('#battle').classList.remove('on');const foe=stFoe(i);B=null;render();sceneOpen(STORY[i][6],foe,()=>{render()});return}if(B&&B.live)liveStop(B.live);closeModal();$('#battle').classList.remove('on');B=null;if(wi){S.wins>0?create('adopt'):startIntro();return}render();$('#main').scrollTop=0}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='af'){e.preventDefault();doAuth()}if(e.target.id==='ff'){e.preventDefault();addFriend()}if(e.target.id==='ccf'){e.preventDefault();createClan()}if(e.target.id==='admf'){e.preventDefault();adminFind()}if(e.target.id==='cf'){e.preventDefault();sendMsg()}});
