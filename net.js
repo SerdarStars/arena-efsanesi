@@ -98,6 +98,19 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
       createDuel: async d => (await F.addDoc(F.collection(db, 'duels'), d)).id,
       updateDuel: (id, d) => F.updateDoc(F.doc(db, 'duels', id), d),
       watchDuel: (id, cb) => F.onSnapshot(F.doc(db, 'duels', id), s => cb(s.exists() ? s.data() : null), e => console.warn(e)),
+      // arkadaşla pişti
+      pCreate: async d => (await F.addDoc(F.collection(db, 'pisti'), d)).id,
+      pTx: (id, fn) => F.runTransaction(db, async t => {
+        const r = F.doc(db, 'pisti', id), s = await t.get(r);
+        const out = fn(s.exists() ? s.data() : null);
+        if (out === 'delete') t.delete(r); else if (out) t.update(r, out);
+        return out || null;
+      }),
+      pWatch: (id, cb) => F.onSnapshot(F.doc(db, 'pisti', id), s => cb(s.exists() ? s.data() : null), e => { console.warn(e); cb(undefined); }),
+      pInv: (uid, cb) => F.onSnapshot(
+        F.query(F.collection(db, 'pisti'), F.where('inv', '==', uid), F.where('st', '==', 'wait')),
+        s => cb(s.docs.map(d => ({ id: d.id, data: d.data() }))), e => console.warn(e)),
+      pDel: id => F.deleteDoc(F.doc(db, 'pisti', id)),
       watchInvites: (uid, cb) => F.onSnapshot(
         F.query(F.collection(db, 'duels'), F.where('b', '==', uid), F.where('status', '==', 'invite')),
         s => cb(s.docs.map(d => ({ id: d.id, data: d.data() }))), e => console.warn(e)),

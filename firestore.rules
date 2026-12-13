@@ -96,6 +96,16 @@ service cloud.firestore {
       }
     }
     // Canlı düellolar: yalnızca iki oyuncu görür ve günceller.
+    // arkadaşla pişti: linki bilen giriş yapmış herkes masayı görebilir; boş koltuğa yalnızca kendisi oturabilir
+    match /pisti/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.a == request.auth.uid
+        && request.resource.data.b == null && request.resource.data.st == 'wait';
+      allow update: if request.auth != null && request.resource.data.a == resource.data.a && (
+        (resource.data.b == null && resource.data.st == 'wait' && request.resource.data.b == request.auth.uid)
+        || ((resource.data.a == request.auth.uid || resource.data.b == request.auth.uid) && request.resource.data.b == resource.data.b));
+      allow delete: if request.auth != null && resource.data.a == request.auth.uid;
+    }
     match /duels/{id} {
       allow read: if request.auth != null && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
       allow create: if request.auth != null && request.resource.data.a == request.auth.uid
