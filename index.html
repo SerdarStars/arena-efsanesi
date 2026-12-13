@@ -76,6 +76,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .tip{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:24;max-width:520px;margin:0 auto;background:linear-gradient(135deg,#f6c453,#d9962a);color:#2a160d;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 30px #000b;animation:instIn .4s ease-out}
 .tip b{display:block;font-family:Cinzel,serif;font-size:15px}.tip span{font-size:15px;line-height:1.3;display:block}.tip .btn{background:#2a160d;color:#ffe4a3;border:0}
 .tip::after{content:'';position:absolute;left:50%;bottom:-8px;width:16px;height:16px;background:#e0a434;transform:translateX(-50%) rotate(45deg)}
+.rpt{width:100%;border-collapse:collapse;font-size:13.5px}.rpt th{text-align:left;color:var(--mut);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--ln)}.rpt td{padding:5px 6px;border-bottom:1px solid #ffffff10;white-space:nowrap}
 .setr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--p2);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin:8px 0;color:inherit;font:inherit}
 .setr b{display:block;font-size:16.5px}.setr small{color:var(--mut);font-size:13px}
 .sw{flex:none;width:52px;height:30px;border-radius:20px;background:#3a2a22;position:relative;transition:background .2s}.sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#cbb89a;transition:transform .2s}
@@ -341,8 +342,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797129247"></script>
-<script type="module" src="net.js?v=1797129247"></script>
+<script src="config.js?v=1797153588"></script>
+<script type="module" src="net.js?v=1797153588"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1755,6 +1756,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='delacc2'){delAcc();return}
   if(go==='reload'){if(B||(G&&G.lock))return toast('Önce bu savaşı ya da eli bitir.');save();location.reload();return}
   if(go==='settings'){setOpen();return}
+  if(go==='rptload'){rptLoad();return}
   if(go==='tipok'){const o=$('#tip');if(o)o.remove();return}
   if(go==='install'){instGo();return}
   if(go==='instx'){try{localStorage.setItem('ae-inst-x',Date.now())}catch(e){}instHide();return}
@@ -1878,7 +1880,33 @@ async function delAcc(){const pw=$('#dpw').value,ok=$('#dok').value.trim().toLoc
   if(S&&S.cl&&NET.clanTx){try{await NET.clanTx(S.cl.id,d=>{if(!d||!d.members.includes(ME))return null;const members=d.members.filter(x=>x!==ME);if(!members.length)return'delete';const sc={...(d.sc||{})};delete sc[ME];const up={members,sc,pts:Object.values(sc).reduce((a,b)=>a+(+b||0),0)};if(d.owner===ME)up.owner=members[0];return up})}catch(e){}}
   const key=lkey();try{await NET.deleteAccount(pw)}catch(e){console.warn(e);const c=e&&e.code||'';return err(c.includes('wrong-password')||c.includes('invalid-credential')?'Şifre yanlış.':c.includes('too-many')?'Çok fazla deneme yaptın, biraz sonra tekrar dene.':'Silinemedi. Biraz sonra tekrar dene ya da Bize yaz bölümünden hesap silme talebi gönder.')}
   try{localStorage.removeItem(key);localStorage.removeItem(KEY)}catch(e){}closeModal();toast('Hesabın silindi. Arena Efsanesi’ne verdiğin emek için teşekkürler.')}
-function adminPanel(){if(!ADMIN)return'';return fbPanel()+`<div class="panel" style="border-color:#2e5aa8"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: hediye gönder</h2>
+let RPT=null;
+async function rptLoad(){if(!ADMIN)return;RPT='loading';render();try{const L=await NET.listUsers();RPT={at:Date.now(),L:L.filter(u=>u.s&&(+u.s.ep||0)>=EP)}}catch(e){console.warn(e);RPT={err:e&&e.code||'hata'}}render()}
+function ago(ms){const m=Math.max(0,Math.round((Date.now()-ms)/60000));return m<60?m+' dk':m<1440?Math.round(m/60)+' sa':Math.round(m/1440)+' gün'}
+function rptPanel(){
+  const hd=`<div class="row" style="justify-content:space-between"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: oyuncu raporu</h2><button class="btn dim qbtn" data-go="rptload">${RPT&&RPT.L?'Yenile':'Raporu yükle'}</button></div>`;
+  if(!RPT)return`<div class="panel" style="border-color:#2e5aa8">${hd}<p class="mut" style="font-size:14px">Oyuncuların nerede bıraktığını gösterir. Yalnızca sen görürsün.</p></div>`;
+  if(RPT==='loading')return`<div class="panel" style="border-color:#2e5aa8">${hd}<p class="mut">Yükleniyor…</p></div>`;
+  if(RPT.err)return`<div class="panel" style="border-color:#2e5aa8">${hd}<p style="color:#ff8a7a;font-size:14px">Rapor okunamadı (${esc(String(RPT.err))}). Firebase’de en son kuralları yayınladığından emin ol.</p></div>`;
+  const L=RPT.L.map(u=>{const x=u.s,f=(+x.wins||0)+(+x.losses||0),st=x.tut?(x.tut.named?1:0):2,lv=+x.lvl||1;
+    return{n:String(x.name||'?'),lv,f,w:+x.wins||0,lp:+x.lp||0,up:u.updated||+x.updated||0,st,ar:(+x.lp||0)>0||(+x.lgs||0)>0}});
+  const N=L.length,c=fn=>L.filter(fn).length,day=864e5,now=Date.now();
+  const steps=[['Kayıt oldu',N],['Karakterine isim verdi',c(u=>u.st>=1)],['Öğreticiyi bitirdi',c(u=>u.st===2)],['3. seviye (Arena açık)',c(u=>u.lv>=3)],['Arena’da dövüştü',c(u=>u.ar)],['5. seviye',c(u=>u.lv>=5)],['10. seviye',c(u=>u.lv>=10)]];
+  const fun=steps.map(([t,v])=>{const p=N?Math.round(v/N*100):0;return`<div style="margin:6px 0"><div class="row" style="justify-content:space-between;font-size:14px"><span>${t}</span><b>${v} <span class="mut">%${p}</span></b></div><div style="height:9px;background:#2a1a14;border-radius:6px;overflow:hidden"><div style="width:${p}%;height:100%;background:linear-gradient(90deg,#3f7be0,#9cc0ff)"></div></div></div>`}).join('');
+  const act=[['Son 1 saat',c(u=>now-u.up<36e5)],['Son 24 saat',c(u=>now-u.up<day)],['1–3 gündür yok',c(u=>now-u.up>=day&&now-u.up<3*day)],['3+ gündür yok',c(u=>now-u.up>=3*day)]];
+  const lvB=[['Sv 1',u=>u.lv===1],['Sv 2',u=>u.lv===2],['Sv 3–4',u=>u.lv>=3&&u.lv<=4],['Sv 5–9',u=>u.lv>=5&&u.lv<=9],['Sv 10+',u=>u.lv>=10]];
+  const fB=[['0',u=>u.f===0],['1–3',u=>u.f>=1&&u.f<=3],['4–10',u=>u.f>=4&&u.f<=10],['11–30',u=>u.f>=11&&u.f<=30],['30+',u=>u.f>30]];
+  const chips=a=>`<div class="row" style="flex-wrap:wrap;gap:6px">${a.map(([t,fn])=>`<span style="font-size:13.5px;background:#2a1a14;border:1px solid var(--ln);border-radius:20px;padding:4px 11px">${t}: <b>${typeof fn==='number'?fn:c(fn)}</b></span>`).join('')}</div>`;
+  const stN=['Öğretici başında','Öğreticide','Oynuyor'],stC=['#ff8a7a','#f2b33d','#7fd18b'];
+  const rows=L.sort((a,b)=>b.up-a.up).slice(0,150).map(u=>`<tr><td>${esc(u.n)}</td><td>${u.lv}</td><td>${u.w}/${u.f}</td><td>${u.lp}</td><td>${ago(u.up)}</td><td style="color:${stC[u.st]}">${stN[u.st]}</td></tr>`).join('');
+  return`<div class="panel" style="border-color:#2e5aa8">${hd}<p class="mut" style="font-size:13px">${N} oyuncu · ${new Date(RPT.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} itibarıyla</p>
+  <h3 style="font-size:14px;margin:10px 0 2px;color:var(--sand)">Huni: oyuncular nereye kadar geldi?</h3>${fun}
+  <h3 style="font-size:14px;margin:12px 0 6px;color:var(--sand)">Son giriş</h3>${chips(act)}
+  <h3 style="font-size:14px;margin:12px 0 6px;color:var(--sand)">Seviye dağılımı</h3>${chips(lvB)}
+  <h3 style="font-size:14px;margin:12px 0 6px;color:var(--sand)">Toplam dövüş sayısı</h3>${chips(fB)}
+  <h3 style="font-size:14px;margin:12px 0 6px;color:var(--sand)">Oyuncular (son girene göre)</h3>
+  <div style="overflow-x:auto"><table class="rpt"><tr><th>Ad</th><th>Sv</th><th>Gal/Döv</th><th>Kupa</th><th>Son</th><th>Durum</th></tr>${rows}</table></div></div>`}
+function adminPanel(){if(!ADMIN)return'';return rptPanel()+fbPanel()+`<div class="panel" style="border-color:#2e5aa8"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: hediye gönder</h2>
   <form id="admf" novalidate style="display:grid;gap:8px;margin-top:8px"><input class="inp" id="adn" placeholder="Oyuncu adı (tam yazılışı)" autocomplete="off">
   <div class="row" style="gap:6px"><input class="inp" id="adg" type="number" min="0" placeholder="Altın" style="flex:1;min-width:0"><input class="inp" id="ade" type="number" min="0" placeholder="Elmas" style="flex:1;min-width:0"><input class="inp" id="ado" type="number" min="0" placeholder="Demir" style="flex:1;min-width:0"></div>
   <input class="inp" id="adm" maxlength="120" placeholder="Mesaj (isteğe bağlı)" autocomplete="off"><div class="err" id="aderr"></div><button class="btn full" type="submit">Oyuncuyu bul</button></form>
@@ -1922,7 +1950,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797129247';let UPD_SHOWN=false;
+const APPV='1797153588';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);

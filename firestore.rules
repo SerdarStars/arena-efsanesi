@@ -4,6 +4,8 @@ service cloud.firestore {
     // Her oyuncunun kayıt dosyası: yalnızca kendisi okur ve yazar.
     match /users/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
+      // yönetici oyuncu raporu için tüm kayıtları okuyabilir (değiştiremez)
+      allow read: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.s is string && request.resource.data.s.size() < 200000;
     }

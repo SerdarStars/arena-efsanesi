@@ -50,6 +50,10 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
         const s = await F.getDocs(F.query(F.collection(db, 'feedback'), F.orderBy('ts', 'desc'), F.limit(50)));
         return s.docs.map(d => ({ id: d.id, data: d.data() }));
       },
+      listUsers: async () => {
+        const s = await F.getDocs(F.query(F.collection(db, 'users'), F.limit(1000)));
+        return s.docs.map(d => { const x = d.data(); let v = null; try { v = JSON.parse(x.s); } catch (e) {} return { id: d.id, s: v, updated: +x.updated || 0 }; });
+      },
       delFeedback: id => F.deleteDoc(F.doc(db, 'feedback', id)),
       deleteAccount: async pw => {
         const u = auth.currentUser; if (!u) throw new Error('no-user');
