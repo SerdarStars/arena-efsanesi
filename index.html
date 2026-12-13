@@ -301,8 +301,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797124726"></script>
-<script type="module" src="net.js?v=1797124726"></script>
+<script src="config.js?v=1797125055"></script>
+<script type="module" src="net.js?v=1797125055"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1770,11 +1770,11 @@ function fbOpen(){FBTYPE='hata';modal(`<div class="big" style="font-size:22px">B
   <div class="tabs" style="flex-wrap:wrap;margin-bottom:8px">${Object.entries(FBT).map(([k,v])=>`<button class="chip ${k===FBTYPE?'on':''}" data-fbt="${k}">${v}</button>`).join('')}</div>
   <textarea class="inp" id="fbm" maxlength="1000" rows="5" placeholder="Ne oldu? Hangi ekranda? Ne bekliyordun?" style="width:100%;resize:vertical;min-height:120px;font:inherit"></textarea>
   <div class="err" id="fberr"></div><button class="btn full" data-go="fbsend" style="margin-top:6px">Gönder</button><button class="btn dim full" data-go="close" style="margin-top:8px">Vazgeç</button>
-  <p class="muted" style="font-size:12.5px;margin:8px 0 0;text-align:center">E-posta: destek@arenaefsanesi.com</p>`);setTimeout(()=>{const t=$('#fbm');t&&t.focus()},200)}
+  <p class="muted" style="font-size:12.5px;margin:8px 0 0;text-align:center">E-posta: arenaefsanesi@gmail.com</p>`);setTimeout(()=>{const t=$('#fbm');t&&t.focus()},200)}
 async function fbSend(){const t=$('#fbm');if(!t)return;const msg=t.value.trim().slice(0,1000),err=x=>{$('#fberr').textContent=x};if(msg.length<3)return err('Biraz daha yaz lütfen.');
   let last=0;try{last=+localStorage.getItem('ae-fb')||0}catch(e){}if(Date.now()-last<60000)return err('Az önce mesaj gönderdin, bir dakika sonra tekrar dene.');
-  if(!DB||!ME){location.href='mailto:destek@arenaefsanesi.com?subject='+encodeURIComponent('Arena Efsanesi · '+FBT[FBTYPE])+'&body='+encodeURIComponent(msg);return}
-  err('Gönderiliyor…');try{await NET.sendFeedback({uid:ME,name:String(S.name).slice(0,16),type:FBTYPE,msg,ts:Date.now(),lvl:S.lvl,ua:navigator.userAgent.slice(0,160)})}catch(e){console.warn(e);return err('Gönderilemedi. İnternet bağlantını kontrol et ya da destek@arenaefsanesi.com adresine yaz.')}
+  if(!DB||!ME){location.href='mailto:arenaefsanesi@gmail.com?subject='+encodeURIComponent('Arena Efsanesi · '+FBT[FBTYPE])+'&body='+encodeURIComponent(msg);return}
+  err('Gönderiliyor…');try{await NET.sendFeedback({uid:ME,name:String(S.name).slice(0,16),type:FBTYPE,msg,ts:Date.now(),lvl:S.lvl,ua:navigator.userAgent.slice(0,160)})}catch(e){console.warn(e);return err('Gönderilemedi. İnternet bağlantını kontrol et ya da arenaefsanesi@gmail.com adresine yaz.')}
   try{localStorage.setItem('ae-fb',Date.now())}catch(e){}closeModal();sfx('buy');toast('Mesajın ulaştı, teşekkürler!')}
 async function fbLoad(){if(!ADMIN)return;FBLIST='loading';render();try{FBLIST=await NET.listFeedback()}catch(e){console.warn(e);FBLIST=[]}render()}
 function fbPanel(){return`<div class="panel" style="border-color:#2e5aa8"><div class="row" style="justify-content:space-between"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: gelen kutusu</h2><button class="btn dim qbtn" data-go="fbload">${FBLIST?'Yenile':'Mesajları yükle'}</button></div>
