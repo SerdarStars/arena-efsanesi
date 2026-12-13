@@ -347,8 +347,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797161091"></script>
-<script type="module" src="net.js?v=1797161091"></script>
+<script src="config.js?v=1797169355"></script>
+<script type="module" src="net.js?v=1797169355"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -947,14 +947,16 @@ function render(){if(!S){startIntro();return}if(badName(S.name)){S.name='Gladyat
 
 /* ---------- karakter yaratma ---------- */
 let draft=null,editMode=false;
-function create(edit){if(edit==='adopt'){adoptMode=true;editMode=false;draft={...S.look,name:''};shell(false);drawCreate();return}adoptMode=false;editMode=!!edit;draft=edit?{...S.look,name:S.name}:{g:'e',skin:1,hc:1,hs:'kisa',beard:'kirli',paint:'yok',top:'tunik',topc:0,bot:'pantolon',botc:4,name:''};
+const GNAMES=['Maximus','Spartaküs','Kassius','Lucius','Atlas','Brutus','Draco','Titus','Marcus','Leonidas','Aurelius','Kaan','Tarkan','Alparslan','Doruk','Kartal','Aslan','Bora','Demir','Yiğit','Nyx','Aurora','Valeria','Livia','Selene','Aylin','Asena','Tomris','Elif','Defne'];
+function create(edit){if(edit==='adopt'){adoptMode=true;editMode=false;const pool=GNAMES.filter((n,i)=>S.look&&S.look.g==='k'?i>=20:i<20);draft={...S.look,name:pool[Math.floor(Math.random()*pool.length)]};shell(false);drawCreate();return}adoptMode=false;editMode=!!edit;draft=edit?{...S.look,name:S.name}:{g:'e',skin:1,hc:1,hs:'kisa',beard:'kirli',paint:'yok',top:'tunik',topc:0,bot:'pantolon',botc:4,name:''};
   $('#top').hidden=!edit;$('#nav').hidden=!edit;drawCreate()}
 function drawCreate(){const d=draft,eq=editMode||adoptMode?S.eq:{weapon:'tahta'};
   const chips=(k,arr)=>`<div class="chips">${arr.map(([v,l])=>`<button class="chip ${d[k]===v?'on':''}" data-set="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   const sws=(k,arr)=>`<div class="chips">${arr.map((c,i)=>`<button class="sw ${d[k]===i?'on':''}" style="background:${c}" data-set="${k}" data-v="${i}" data-n="1" aria-label="Renk ${i+1}"></button>`).join('')}</div>`;
   $('#main').innerHTML=`${adoptMode?`<h1 style="font-size:28px;text-align:center;margin:8px 0 4px">Bu gladyatör artık senin!</h1><p class="muted" style="text-align:center;margin:0 0 12px">Adını koy, istersen görünüşünü değiştir.</p>`:editMode?'':`<h1 style="font-size:30px;text-align:center;margin:6px 0 2px">Arena Efsanesi</h1><p class="muted" style="text-align:center;margin:0 0 12px">Gladyatörünü yarat. Kum seni bekliyor.</p>`}
   <div class="stage" style="width:min(62vw,240px);aspect-ratio:160/215;margin:0 auto">${doll(d,eq)}</div>
-  <div class="opt"><h3>İsim</h3><input class="inp" id="nm" maxlength="16" placeholder="Gladyatör adı" value="${esc(d.name)}"></div>
+  <div class="opt"><h3>İsim${adoptMode?' <span class="muted" style="font-size:13px;font-weight:400">(istersen değiştir)</span>':''}</h3><input class="inp" id="nm" maxlength="16" placeholder="Gladyatör adı" value="${esc(d.name)}"></div>
+  ${adoptMode?`<button class="btn red full" data-go="done" style="margin:4px 0 14px;min-height:54px;font-size:19px">Arenaya dön ⚔️</button><details class="more" ${MOREOPEN?'open':''}><summary>Görünüşü değiştir (isteğe bağlı)</summary>`:''}
   <div class="opt"><h3>Cinsiyet</h3>${chips('g',[['e','Erkek'],['k','Kadın']])}</div>
   <div class="opt"><h3>Ten rengi</h3>${sws('skin',SKIN)}</div>
   <div class="opt"><h3>Saç stili</h3>${chips('hs',HAIRS)}</div>
@@ -963,8 +965,8 @@ function drawCreate(){const d=draft,eq=editMode||adoptMode?S.eq:{weapon:'tahta'}
   ${d.g==='e'?`<div class="opt"><h3>Sakal</h3>${chips('beard',BEARDS)}</div>`:''}
   <div class="opt"><h3>Savaş boyası</h3>${chips('paint',PAINTS)}</div>
   <div class="opt"><h3>Üst giysi</h3>${chips('top',TOPS)}${sws('topc',CLOTH).replace('<div class="chips">','<div class="chips" style="margin-top:8px">')}</div>
-  <div class="opt"><h3>Alt giysi</h3>${chips('bot',BOTS)}${sws('botc',CLOTH).replace('<div class="chips">','<div class="chips" style="margin-top:8px">')}</div>${editMode?'':'</details>'}
-  <div class="row" style="margin-top:16px">${editMode?'<button class="btn dim" data-go="cancel">Vazgeç</button>':''}<button class="btn full" data-go="done">${editMode?'Kaydet':adoptMode?'Arenaya dön':'Arenaya çık'}</button></div>
+  <div class="opt"><h3>Alt giysi</h3>${chips('bot',BOTS)}${sws('botc',CLOTH).replace('<div class="chips">','<div class="chips" style="margin-top:8px">')}</div>${editMode?'':'</details>'}${adoptMode?'</details>':''}
+  <div class="row" style="margin-top:16px">${editMode?'<button class="btn dim" data-go="cancel">Vazgeç</button>':''}${adoptMode?'':`<button class="btn full" data-go="done">${editMode?'Kaydet':'Arenaya çık'}</button>`}</div>
   <p class="muted" style="text-align:center;font-size:13px">Görünüm ücretsiz; istediğin zaman karakter ekranından değiştirebilirsin.</p>`}
 
 /* ---------- karakter ekranı ---------- */
@@ -2070,7 +2072,7 @@ function rptPanel(){
   const L=RPT.L.map(u=>{const x=u.s,f=(+x.wins||0)+(+x.losses||0),st=x.tut?(x.tut.named?1:0):2,lv=+x.lvl||1;
     return{n:String(x.name||'?'),lv,f,w:+x.wins||0,lp:+x.lp||0,up:u.updated||+x.updated||0,st,ar:(+x.lp||0)>0||(+x.lgs||0)>0}});
   const N=L.length,c=fn=>L.filter(fn).length,day=864e5,now=Date.now();
-  const steps=[['Kayıt oldu',N],['Karakterine isim verdi',c(u=>u.st>=1)],['Öğreticiyi bitirdi',c(u=>u.st===2)],['3. seviye (Arena açık)',c(u=>u.lv>=3)],['Arena’da dövüştü',c(u=>u.ar)],['5. seviye',c(u=>u.lv>=5)],['10. seviye',c(u=>u.lv>=10)]];
+  const steps=[['Oyunu açtı',N],['İlk dövüşe girdi',c(u=>u.f>=1||u.st>=1)],['Antrenmanı kazandı',c(u=>u.w>=1||u.st>=1)],['Karakterine isim verdi',c(u=>u.st>=1)],['Öğreticiyi bitirdi',c(u=>u.st===2)],['3. seviye (Arena açık)',c(u=>u.lv>=3)],['Arena’da dövüştü',c(u=>u.ar)],['5. seviye',c(u=>u.lv>=5)],['10. seviye',c(u=>u.lv>=10)]];
   const fun=steps.map(([t,v])=>{const p=N?Math.round(v/N*100):0;return`<div style="margin:6px 0"><div class="row" style="justify-content:space-between;font-size:14px"><span>${t}</span><b>${v} <span class="mut">%${p}</span></b></div><div style="height:9px;background:#2a1a14;border-radius:6px;overflow:hidden"><div style="width:${p}%;height:100%;background:linear-gradient(90deg,#3f7be0,#9cc0ff)"></div></div></div>`}).join('');
   const act=[['Son 1 saat',c(u=>now-u.up<36e5)],['Son 24 saat',c(u=>now-u.up<day)],['1–3 gündür yok',c(u=>now-u.up>=day&&now-u.up<3*day)],['3+ gündür yok',c(u=>now-u.up>=3*day)]];
   const lvB=[['Sv 1',u=>u.lv===1],['Sv 2',u=>u.lv===2],['Sv 3–4',u=>u.lv>=3&&u.lv<=4],['Sv 5–9',u=>u.lv>=5&&u.lv<=9],['Sv 10+',u=>u.lv>=10]];
@@ -2129,7 +2131,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797161091';let UPD_SHOWN=false;
+const APPV='1797169355';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
