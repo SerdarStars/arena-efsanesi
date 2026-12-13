@@ -278,7 +278,17 @@ tr.me td{color:var(--gold)}
 .bets{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 .chipb{width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#f2b33d 0 45%,#8a5a0c 46% 54%,#f2b33d 55%);color:#2a1408;font-weight:900;font-size:12.5px;border:3px dashed #fff8}
 .chipb.on{box-shadow:0 0 0 3px #fff,0 0 14px #ffd24a}.chipb:disabled{opacity:.3}
-.pile{position:relative;height:104px;display:flex;justify-content:center;align-items:center}.pile .pc{position:absolute}
+.pile{position:relative;height:110px;display:flex;justify-content:center;align-items:center}
+.pc.flyp{animation:flyp .42s cubic-bezier(.2,.8,.3,1)}@keyframes flyp{from{transform:translateY(170px) scale(1.15);opacity:.2}}
+.pc.flya{animation:flya .42s cubic-bezier(.2,.8,.3,1)}@keyframes flya{from{transform:translateY(-150px) scale(.8);opacity:.2}}
+.pile.swp .pc{animation:swp .5s ease-in forwards}@keyframes swp{to{transform:translateY(180px) scale(.5);opacity:0}}
+.pile.swa .pc{animation:swa .5s ease-in forwards}@keyframes swa{to{transform:translateY(-160px) scale(.5);opacity:0}}
+.pc.can{box-shadow:0 0 0 3px #ffd54a,0 0 18px #ffd54acc;transform:translateY(-7px)}
+.hand.wait .pc{filter:brightness(.6)}
+.hand.dealt .pc{animation:cin .35s ease both}
+.psb{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;margin:2px 0}
+.pst{padding:3px 10px;border-radius:12px;background:#0004;color:#f1e3cc}.pst.on{background:#ffd54a;color:#2a160d}.pst b{font-size:15px}
+.psr{width:100%;margin-top:10px;background:#0005;border-radius:12px;font-size:14px}.psr td,.psr th{text-align:center;padding:5px}.psr td:first-child{text-align:left}.psr tr.tot td{font-weight:800;color:#ffd54a;font-size:16px;border-top:1px solid #fff3}.pile .pc{position:absolute}
 .pile .cnt{position:absolute;right:16%;top:4px;background:#000a;color:#fff;border-radius:10px;padding:2px 8px;font-style:normal;font-weight:800;font-size:13px}
 .flash{position:absolute;left:0;right:0;text-align:center;font-size:34px;font-weight:800;color:#ffd24a;text-shadow:0 3px 0 #000,0 0 18px #ff9a3d;animation:fl 1s ease;z-index:3}
 @keyframes fl{from{transform:scale(.4);opacity:0}40%{transform:scale(1.15);opacity:1}}
@@ -306,8 +316,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797127035"></script>
-<script type="module" src="net.js?v=1797127035"></script>
+<script src="config.js?v=1797127712"></script>
+<script type="module" src="net.js?v=1797127712"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1013,7 +1023,7 @@ const EXPN=[['Liman haydutları'],['Kervan muhafızlığı'],['Kayıp gladyatör
 function legacyExp(){const e=S&&S.tav&&S.tav.exp;if(!e)return;const rw=e.rw||{};S.tav.exp=null;if(rw.item&&IT[rw.item]&&!S.owned.includes(rw.item))S.owned.push(rw.item);gain(+rw.gold||0,+rw.xp||0,+rw.gems||0);save();toast('Seferdeki gladyatörün döndü ve ödülünü getirdi!')}
 const maxBet=()=>Math.min(5000,100+S.lvl*50);
 let G=null; // açık oyun
-const GAMES=[['sc','Şans Çarkı','Günde 1 bedava çevirme. Altın, elmas, demir ve özel eşyalar.',0],['bj','Blackjack','21’e en yakın olan kazanır. Krupiyeye karşı oyna.',1],['rl','Klasik Rulet','Sayına, rengine bahis koy, çarkı çevir.',1],['tv','Tavla','Pullarını topla, bilgisayarı yen. Mars iki kat öder.',0],['ps','Pişti','Kartları topla, pişti yap, en çok puanı al.',0]];
+const GAMES=[['sc','Şans Çarkı','Günde 1 bedava çevirme. Altın, elmas, demir ve özel eşyalar.',0],['bj','Blackjack','21’e en yakın olan kazanır. Krupiyeye karşı oyna.',1],['rl','Klasik Rulet','Sayına, rengine bahis koy, çarkı çevir.',1],['tv','Tavla','Pullarını topla, bilgisayarı yen. Mars iki kat öder.',2],['ps','Pişti','Kartları topla, pişti yap, en çok puanı al.',0]];
 function gIcon(k){return{sc:'<circle cx="28" cy="30" r="22" fill="#2a1408" stroke="#f2b33d" stroke-width="3"/>'+Array.from({length:8},(_,i)=>`<path d="M28 30 L${(28+20*Math.cos(i*Math.PI/4)).toFixed(1)} ${(30+20*Math.sin(i*Math.PI/4)).toFixed(1)} A20 20 0 0 1 ${(28+20*Math.cos((i+1)*Math.PI/4)).toFixed(1)} ${(30+20*Math.sin((i+1)*Math.PI/4)).toFixed(1)}Z" fill="${WCOL[i]}"/>`).join('')+'<circle cx="28" cy="30" r="6" fill="#f2b33d"/><path d="M22 3 L34 3 L28 13Z" fill="#fff" stroke="#2a160d"/>',bj:'<rect x="8" y="10" width="26" height="36" rx="4" fill="#f6ead6" transform="rotate(-12 21 28)"/><rect x="22" y="8" width="26" height="36" rx="4" fill="#fff"/><text x="35" y="33" font-size="16" font-weight="800" text-anchor="middle" fill="#c2321f">A♥</text>',
   rl:'<circle cx="28" cy="28" r="22" fill="#2a1408" stroke="#c98a1c" stroke-width="3"/>'+Array.from({length:12},(_,i)=>`<path d="M28 28 L${(28+20*Math.cos(i*Math.PI/6)).toFixed(1)} ${(28+20*Math.sin(i*Math.PI/6)).toFixed(1)} A20 20 0 0 1 ${(28+20*Math.cos((i+1)*Math.PI/6)).toFixed(1)} ${(28+20*Math.sin((i+1)*Math.PI/6)).toFixed(1)}Z" fill="${i%2?'#111':'#b3231b'}"/>`).join('')+'<circle cx="28" cy="28" r="7" fill="#c98a1c"/><circle cx="40" cy="14" r="3" fill="#fff"/>',
   tv:'<rect x="4" y="8" width="48" height="40" rx="4" fill="#6b4423" stroke="#2a160d" stroke-width="2"/>'+[0,1,2,3,4,5].map(i=>`<path d="M${7+i*7.5} 11 l3.6 15 l3.6 -15Z" fill="${i%2?'#e8d9b0':'#8c2a1e'}"/><path d="M${7+i*7.5} 45 l3.6 -15 l3.6 15Z" fill="${i%2?'#8c2a1e':'#e8d9b0'}"/>`).join('')+'<circle cx="18" cy="38" r="4.5" fill="#f6ead6"/><circle cx="38" cy="18" r="4.5" fill="#222"/>',
@@ -1025,9 +1035,9 @@ function tavernView(){legacyExp();
    ${[40,300].map(x=>`<ellipse cx="${x}" cy="72" rx="22" ry="30" fill="#6b4423" stroke="#2a160d" stroke-width="2"/><path d="M${x-22} 60 Q${x} 66 ${x+22} 60 M${x-22} 84 Q${x} 90 ${x+22} 84" stroke="#2a160d" stroke-width="3" fill="none"/>`).join('')}
    <rect x="0" y="96" width="360" height="24" fill="#1f5a3a"/><rect x="0" y="94" width="360" height="5" fill="#7a4a2a"/>
    ${[120,150,180,210,240].map((x,i)=>`<rect x="${x}" y="99" width="20" height="15" rx="2" fill="${i%2?'#fff':'#f6ead6'}" transform="rotate(${(i-2)*8} ${x+10} 106)"/>`).join('')}
-   </svg><div><h2 style="font-size:26px">Taverna</h2><div class="muted">Kart, tavla ve Şans Çarkı.</div></div></div>
-  <div class="ggrid">${GAMES.filter(g=>CASINO_ON||!g[3]).map(([k,n,d])=>`<button class="gcard" data-game="${k}"><svg viewBox="0 0 56 56" aria-hidden="true">${gIcon(k)}</svg><b>${n}</b><span class="muted">${d}</span></button>`).join('')}</div>
-  <p class="muted" style="font-size:13px">Tavla ve pişti yalnızca oyun altınıyla oynanır. En yüksek bahis seviyene göre artar: şu an ${money(maxBet(),'g')}.</p>`}
+   </svg><div><h2 style="font-size:26px">Taverna</h2><div class="muted">Pişti ve Şans Çarkı.</div></div></div>
+  <div class="ggrid">${GAMES.filter(g=>g[3]!==2&&(CASINO_ON||!g[3])).map(([k,n,d])=>`<button class="gcard" data-game="${k}"><svg viewBox="0 0 56 56" aria-hidden="true">${gIcon(k)}</svg><b>${n}</b><span class="muted">${d}</span></button>`).join('')}</div>
+  <p class="muted" style="font-size:13px">Pişti yalnızca oyun altınıyla oynanır. En yüksek bahis seviyene göre artar: şu an ${money(maxBet(),'g')}.</p>`}
 function openGame(k){G={k};$('#game').classList.add('on');sfx('click');({sc:scNew,bj:bjNew,rl:rlNew,tv:tvNew,ps:psNew})[k]()}
 function closeGame(){if(G&&G.lock)return toast('Önce bu eli bitir.');G=null;$('#game').classList.remove('on');header();if(TAB==='tavern')tavernView()}
 function gTop(title){return`<div class="gtop"><button class="lnk" data-go="gback" style="color:var(--sand)">← Taverna</button><b class="cz">${title}</b><span>${money(S.gold,'g')}</span></div>`}
@@ -1037,7 +1047,7 @@ function payout(win,amt,txt){if(amt>0){S.gold+=amt}save();header();sfx(win>0?'wi
 /* kartlar */
 const SUITS=['♠','♥','♦','♣'],RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 function deck(n=1){const d=[];for(let k=0;k<n;k++)for(const s of SUITS)for(const r of RANKS)d.push({r,s});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
-function pcard(c,o={}){if(!c||o.back)return`<div class="pc bk${o.cls?' '+o.cls:''}"></div>`;const red=c.s==='♥'||c.s==='♦';
+function pcard(c,o={}){if(!c||o.back)return`<div class="pc bk${o.cls?' '+o.cls:''}"${o.attr||''}></div>`;const red=c.s==='♥'||c.s==='♦';
   return`<div class="pc${red?' r':''}${o.cls?' '+o.cls:''}"${o.attr||''}><span class="tl">${c.r}<br>${c.s}</span><span class="mid">${/[JQK]/.test(c.r)?c.r:c.s}</span></div>`}
 const cardSnd=()=>noise(.06,.25,'highpass',2500);
 /* ===== BLACKJACK ===== */
@@ -1134,38 +1144,49 @@ async function scSpin(n){const g=G;if(!g||g.k!=='sc'||g.spin)return;const free=w
   if(gotItem)setTimeout(()=>toast('Yeni eşyan çantanda! Karakter sekmesinden kuşanabilirsin.'),600)}
 /* ===== PİŞTİ ===== */
 const psPts=cs=>cs.reduce((a,c)=>a+(c.r==='A'||c.r==='J'?1:c.r==='2'&&c.s==='♣'?2:c.r==='10'&&c.s==='♦'?3:0),0);
-function psNew(){G={k:'ps',bet:Math.min(100,maxBet()),st:'bet',msg:'Bahsini seç ve oyuna başla.',table:[],hand:[],ai:[],pc:[],ac:[],pp:0,ap:0,d:[]};psDraw()}
-function psDeal(){const g=G;for(let i=0;i<4;i++){g.hand.push(g.d.pop());g.ai.push(g.d.pop())}}
-function psStart(){const g=G;if(S.gold<g.bet)return;S.gold-=g.bet;save();Object.assign(g,{d:deck(),hand:[],ai:[],pc:[],ac:[],pp:0,ap:0,last:null,st:'play',lock:1,seen:{},turn:'p',flash:''});
-  g.table=g.d.splice(-4);g.seen[g.table[3].r]=1;psDeal();g.msg='Sıra sende. Bir kart oyna.';cardSnd();psDraw()}
-function psDraw(){const g=G,t=g.table,play=g.st==='play',show=t.slice(-4);
+function psNew(){G={k:'ps',bet:Math.min(100,maxBet()),st:'bet',msg:'Bahsini seç ve oyuna başla.',table:[],hand:[],ai:[],pc:[],ac:[],pp:0,ap:0,np:0,na:0,d:[],deal:0};psDraw()}
+function psDeal(){const g=G;for(let i=0;i<4;i++){g.hand.push(g.d.pop());g.ai.push(g.d.pop())}g.deal++;g.dealt=1}
+function psStart(){const g=G;if(S.gold<g.bet)return;S.gold-=g.bet;save();
+  Object.assign(g,{d:deck(),hand:[],ai:[],pc:[],ac:[],pp:0,ap:0,np:0,na:0,last:null,st:'play',lock:1,seen:{},turn:'p',flash:'',fly:'',sweep:'',deal:0,res:null});
+  g.table=g.d.splice(-4).map((c,i)=>({...c,h:i<3}));g.seen[g.table[3].r]=1;psDeal();g.msg='Masada 3 kapalı, 1 açık kart var. Sıra sende!';cardSnd();psDraw()}
+const psCan=(g,c)=>{const t=g.table,top=t[t.length-1];return t.length&&(c.r===top.r||c.r==='J')};
+function psDraw(){const g=G,t=g.table,play=g.st==='play',show=t.slice(-5),my=g.turn==='p'&&!g.busy&&play;
+  const sc=(cs,p,n)=>`<b>${psPts(cs)+p}</b> puan · ${cs.length} kart${n?` · ${n} pişti`:''}`;
   $('#gw').innerHTML=gTop('Pişti')+`<div class="felt">
-   <div class="row" style="justify-content:space-between"><span class="muted">Rakip · ${g.ac.length} kart${g.ap?` · ${g.ap/10|0} pişti`:''}</span><span class="muted">Deste: ${g.d.length}</span></div>
-   <div class="hand sm">${g.ai.map(()=>pcard(null,{back:1})).join('')||'<div class="pc ghost"></div>'}</div>
-   <div class="pile">${show.length?show.map((c,i)=>pcard(c,{cls:i===show.length-1?'top':'',attr:` style="transform:translateX(${(i-show.length+1)*14}px) rotate(${(i-show.length+1)*6}deg)"`})).join(''):'<div class="pc ghost"></div>'}${t.length?`<i class="cnt">${t.length}</i>`:''}${g.flash?`<div class="flash cz">${esc(g.flash)}</div>`:''}</div>
-   <div class="gmsg cz">${esc(g.msg)}</div>
-   <div class="hand">${g.hand.map((c,i)=>pcard(c,{cls:'tap',attr:` data-ps="${i}"`})).join('')||'<div class="pc ghost"></div>'}</div>
-   <div class="muted c">Sen · ${g.pc.length} kart${g.pp?` · ${g.pp/10|0} pişti`:''}</div></div>
+   <div class="psb"><span class="pst ${g.turn==='a'&&play?'on':''}">Rakip: ${sc(g.ac,g.ap,g.na)}</span><span class="muted">${play?`Dağıtım ${g.deal}/6 · Deste ${g.d.length}`:''}</span></div>
+   <div class="hand sm ${g.dealt?'dealt':''}">${g.ai.map((c,i)=>pcard(null,{back:1,attr:` style="animation-delay:${i*70}ms"`})).join('')||'<div class="pc ghost"></div>'}</div>
+   <div class="pile ${g.sweep==='p'?'swp':g.sweep==='a'?'swa':''}">${show.length?show.map((c,i)=>{const top=i===show.length-1,off=i-show.length+1;return pcard(c.h&&!top?null:c,{back:c.h&&!top,cls:(top?'top ':'')+(top&&g.fly?'fly'+g.fly:''),attr:` style="transform:translateX(${off*13}px) rotate(${off*7}deg)"`})}).join(''):'<div class="pc ghost"></div>'}${t.length>1?`<i class="cnt">${t.length}</i>`:''}${g.flash?`<div class="flash cz">${esc(g.flash)}</div>`:''}</div>
+   <div class="gmsg cz" style="min-height:1.3em">${esc(g.msg)}</div>
+   <div class="hand ${g.dealt?'dealt':''} ${play&&!my?'wait':''}">${g.hand.map((c,i)=>pcard(c,{cls:'tap'+(my&&psCan(g,c)?' can':''),attr:` data-ps="${i}" style="animation-delay:${i*70}ms"`})).join('')||'<div class="pc ghost"></div>'}</div>
+   <div class="psb"><span class="pst ${my?'on':''}">Sen: ${sc(g.pc,g.pp,g.np)}</span>${play?`<span class="muted">${my?'Sıra sende':'Bekle…'}</span>`:''}</div>
+   ${g.res?`<table class="psr"><thead><tr><th></th><th>Sen</th><th>Rakip</th></tr></thead><tbody>${g.res.map(r=>`<tr class="${r[3]||''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`:''}</div>
    ${play?'':`${betRow(g.bet)}<div class="gacts"><button class="btn red full" data-go="psstart" ${S.gold<g.bet?'disabled':''}>${g.st==='done'?'Yeni oyun':'Başla'} · ${money(g.bet,'g')}</button></div>`}
-   <p class="muted c" style="font-size:12.5px">As ve vale 1 · sinek ikili 2 · karo onlu 3 · en çok kart 3 · pişti 10, vale piştisi 20 puan</p>`}
-function psCap(who,c){const g=G,t=g.table,top=t[t.length-1];g.seen[c.r]=(g.seen[c.r]||0)+1;
-  if(t.length&&(c.r===top.r||c.r==='J')){let pis=0;if(t.length===1&&c.r===top.r)pis=c.r==='J'?20:10;(who==='p'?g.pc:g.ac).push(...t,c);if(who==='p')g.pp+=pis;else g.ap+=pis;g.table=[];g.last=who;return pis?(pis===20?'VALE PİŞTİSİ!':'PİŞTİ!'):'cap'}
-  t.push(c);return null}
-async function psPlay(i){const g=G;if(!g||g.k!=='ps'||g.st!=='play'||g.turn!=='p'||g.busy)return;const c=g.hand.splice(i,1)[0];if(!c)return;g.busy=1;cardSnd();
-  const r=psCap('p',c);g.flash=r&&r!=='cap'?r:'';g.msg=r==='cap'?'Kartları topladın!':r?'Pişti yaptın!':'Rakibin düşünüyor…';if(r&&r!=='cap')sfx('lvl');else if(r)sfx('buy');psDraw();
-  await wait(900);g.flash='';g.turn='a';const j=psAI(),ac=g.ai.splice(j,1)[0];const r2=psCap('a',ac);cardSnd();
-  g.msg=r2==='cap'?`Rakip ${ac.r}${ac.s} ile kartları topladı.`:r2?'Rakip pişti yaptı!':`Rakip ${ac.r}${ac.s} attı. Sıra sende.`;g.flash=r2&&r2!=='cap'?r2:'';if(r2&&r2!=='cap')sfx('lose');psDraw();
-  await wait(700);g.flash='';g.turn='p';g.busy=0;
-  if(!g.hand.length&&!g.ai.length){if(g.d.length){psDeal();cardSnd();g.msg='Yeni kartlar dağıtıldı. Sıra sende.'}else return psEnd()}psDraw()}
+   <p class="muted c" style="font-size:12.5px">Aynı sayıyı at ya da <b>vale</b> ile masayı topla. Masada tek kart varken aynısını atarsan <b>PİŞTİ</b> (10 puan), vale ile valeye <b>20 puan</b>. As ve vale 1 · sinek 2’li 2 · karo 10’lu 3 · en çok kart 3 puan.</p>`;g.dealt=0}
+async function psMove(who,c){const g=G,t=g.table,top=t[t.length-1];g.seen[c.r]=(g.seen[c.r]||0)+1;
+  const cap=t.length&&(c.r===top.r||c.r==='J'),pis=cap&&t.length===1&&c.r===top.r?(c.r==='J'?20:10):0;
+  t.push({...c,h:false});g.fly=who;cardSnd();g.msg=who==='p'?(cap?'':'Kart masada.'):`Rakip ${c.r}${c.s} attı.`;psDraw();await wait(430);g.fly='';
+  if(cap){const n=g.table.length,v=psPts(g.table)+pis;g.sweep=who;
+    if(pis){g.flash=pis===20?'VALE PİŞTİSİ! +20':'PİŞTİ! +10';sfx(who==='p'?'lvl':'lose');if(who==='p')sfx('crowd')}else sfx(who==='p'?'buy':'click');
+    g.msg=who==='p'?`${n} kartı topladın${v?` (+${v} puan)`:''}!`:`Rakip ${c.r}${c.s} ile ${n} kartı topladı${v?` (+${v} puan)`:''}.`;psDraw();await wait(pis?1100:560);
+    if(!G||G!==g)return;(who==='p'?g.pc:g.ac).push(...g.table.map(x=>({r:x.r,s:x.s})));if(who==='p'){g.pp+=pis;if(pis)g.np++}else{g.ap+=pis;if(pis)g.na++}
+    g.table=[];g.last=who;g.sweep='';g.flash=''}
+  psDraw()}
+async function psPlay(i){const g=G;if(!g||g.k!=='ps'||g.st!=='play'||g.turn!=='p'||g.busy)return;const c=g.hand.splice(i,1)[0];if(!c)return;g.busy=1;
+  await psMove('p',c);if(G!==g)return;g.turn='a';g.msg='Rakip düşünüyor…';psDraw();await wait(700);if(G!==g)return;
+  const j=psAI(),ac=g.ai.splice(j,1)[0];await psMove('a',ac);if(G!==g)return;
+  if(!g.hand.length&&!g.ai.length){if(g.d.length){await wait(400);psDeal();cardSnd();g.msg=`${g.deal}. dağıtım. Sıra sende!`}else{g.turn='p';g.busy=0;return psEnd()}}
+  else if(!g.msg.includes('topladı'))g.msg+=' Sıra sende.';
+  g.turn='p';g.busy=0;psDraw()}
 function psAI(){const g=G,t=g.table,top=t[t.length-1],h=g.ai;let best=0,sc=-1e9;
   h.forEach((c,i)=>{let s;const val=psPts(t);
     if(t.length&&c.r===top.r)s=100+t.length*5+val*12+(t.length===1?200:0);
     else if(c.r==='J'&&t.length)s=(t.length>=3||val>=2)?60+t.length*5+val*12:-50;
     else{const known=(g.seen[c.r]||0)+h.filter(x=>x.r===c.r).length-1;s=-psPts([c])*15-(c.r==='J'?80:0)+known*7-(t.length?0:(3-known)*5)}
     s+=Math.random()*3;if(s>sc){sc=s;best=i}});return best}
-function psEnd(){const g=G;if(g.table.length){(g.last==='a'?g.ac:g.pc).push(...g.table);g.table=[]}
-  const ps=psPts(g.pc)+g.pp+(g.pc.length>g.ac.length?3:0),as=psPts(g.ac)+g.ap+(g.ac.length>g.pc.length?3:0);g.st='done';g.lock=0;
-  g.msg=ps>as?payout(1,g.bet*2,`Kazandın ${ps}–${as}! +${g.bet} altın`):ps===as?payout(0,g.bet,`Berabere ${ps}–${as}, bahis geri döndü`):payout(-1,0,`Rakip kazandı ${as}–${ps}. −${g.bet} altın`);psDraw()}
+function psEnd(){const g=G;let left='';if(g.table.length){const n=g.table.length;(g.last==='a'?g.ac:g.pc).push(...g.table.map(x=>({r:x.r,s:x.s})));left=`Masada kalan ${n} kart ${g.last==='a'?'rakibe':'sana'} gitti. `;g.table=[]}
+  const mp=g.pc.length>g.ac.length?3:0,ma=g.ac.length>g.pc.length?3:0,ps=psPts(g.pc)+g.pp+mp,as=psPts(g.ac)+g.ap+ma;g.st='done';g.lock=0;
+  g.res=[['Kart puanı',psPts(g.pc),psPts(g.ac)],['Pişti',g.pp,g.ap],['En çok kart',`${g.pc.length}${mp?' (+3)':''}`,`${g.ac.length}${ma?' (+3)':''}`],['Toplam',ps,as,'tot']];
+  g.msg=left+(ps>as?payout(1,g.bet*2,`Kazandın ${ps}–${as}! +${g.bet} altın`):ps===as?payout(0,g.bet,`Berabere ${ps}–${as}, bahis geri döndü`):payout(-1,0,`Rakip kazandı ${as}–${ps}. −${g.bet} altın`));psDraw()}
 /* ===== TAVLA ===== */
 const tvInit=()=>{const p=Array(26).fill(0);p[24]=2;p[13]=5;p[8]=3;p[6]=5;p[1]=-2;p[12]=-5;p[17]=-3;p[19]=-5;return{p,bar:{p:0,a:0},off:{p:0,a:0}}};
 const tvCp=s=>({p:s.p.slice(),bar:{...s.bar},off:{...s.off}}),tvOwn=(v,sd)=>sd==='p'?v>0:v<0,tvBlk=(s,sd,i)=>sd==='p'?s.p[i]<=-2:s.p[i]>=2;
@@ -1457,8 +1478,8 @@ function musLoad(n){if(MUS.buf[n])return Promise.resolve(MUS.buf[n]);if(MUS.load
 function musStop(fade=.8){MUS.want=null;MUS.cur=null;const{src,g}=MUS;MUS.src=MUS.g=null;if(!src)return;try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+fade);src.stop(t+fade+.05)}catch(e){}}
 function music(n){if(MUS.want===n&&MUS.cur===n)return;MUS.want=n;if(!S||S.snd===false)return;
   musLoad(n).then(b=>{if(!b||MUS.want!==n||MUS.cur===n||!S.snd)return;const ac=audio();if(!ac)return;const old=MUS.cur;musStop(1.2);MUS.want=n;MUS.cur=n;
-    const src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;src.loop=true;src.connect(g);g.connect(ac.destination);const t=ac.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(n==='hikaye'?.42:.34,t+(old?1.2:.6));src.start(t);MUS.src=src;MUS.g=g})}
-function musSync(){const story=(B&&B.mode==='s'&&$('#battle').classList.contains('on'))?'hikaye-savas':(SCN||(TAB==='tour'&&TOURT==='story'&&!B))?'hikaye':null;if(story)music(story);else if(MUS.want||MUS.cur)musStop()}
+    const src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;src.loop=true;src.connect(g);g.connect(ac.destination);const t=ac.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(n==='hikaye'?.42:n==='taverna'?.5:.34,t+(old?1.2:.6));src.start(t);MUS.src=src;MUS.g=g})}
+function musSync(){const inB=B&&$('#battle').classList.contains('on'),story=(inB&&B.mode==='s')?'hikaye-savas':(SCN||(TAB==='tour'&&TOURT==='story'&&!B))?'hikaye':(!inB&&TAB==='tavern')?'taverna':null;if(story)music(story);else if(MUS.want||MUS.cur)musStop()}
 function audio(){if(!S||S.snd===false)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return null}return AC}
 function tone(f,d,type='sine',v=.2,f2,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
 function noise(d,v=.3,ft='lowpass',f=1000,f2,delay=0,at=.015){const a=audio();if(!a)return;if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
@@ -1858,7 +1879,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797127035';let UPD_SHOWN=false;
+const APPV='1797127712';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
