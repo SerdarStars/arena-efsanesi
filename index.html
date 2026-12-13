@@ -316,8 +316,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797127712"></script>
-<script type="module" src="net.js?v=1797127712"></script>
+<script src="config.js?v=1797128067"></script>
+<script type="module" src="net.js?v=1797128067"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1478,8 +1478,8 @@ function musLoad(n){if(MUS.buf[n])return Promise.resolve(MUS.buf[n]);if(MUS.load
 function musStop(fade=.8){MUS.want=null;MUS.cur=null;const{src,g}=MUS;MUS.src=MUS.g=null;if(!src)return;try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+fade);src.stop(t+fade+.05)}catch(e){}}
 function music(n){if(MUS.want===n&&MUS.cur===n)return;MUS.want=n;if(!S||S.snd===false)return;
   musLoad(n).then(b=>{if(!b||MUS.want!==n||MUS.cur===n||!S.snd)return;const ac=audio();if(!ac)return;const old=MUS.cur;musStop(1.2);MUS.want=n;MUS.cur=n;
-    const src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;src.loop=true;src.connect(g);g.connect(ac.destination);const t=ac.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(n==='hikaye'?.42:n==='taverna'?.5:.34,t+(old?1.2:.6));src.start(t);MUS.src=src;MUS.g=g})}
-function musSync(){const inB=B&&$('#battle').classList.contains('on'),story=(inB&&B.mode==='s')?'hikaye-savas':(SCN||(TAB==='tour'&&TOURT==='story'&&!B))?'hikaye':(!inB&&TAB==='tavern')?'taverna':null;if(story)music(story);else if(MUS.want||MUS.cur)musStop()}
+    const src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;src.loop=true;src.connect(g);g.connect(ac.destination);const t=ac.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(({hikaye:.42,taverna:.5,ana:.3,savas:.34,zindan:.45,'zindan-savas':.36,'hikaye-savas':.34})[n]||.34,t+(old?1.2:.6));src.start(t);MUS.src=src;MUS.g=g})}
+function musSync(){const inB=B&&$('#battle').classList.contains('on');let n;if(inB)n=B.mode==='s'?'hikaye-savas':(B.mode==='z'||B.mode==='r')?'zindan-savas':'savas';else if(SCN||(TAB==='tour'&&TOURT==='story'))n='hikaye';else if(TAB==='tavern')n='taverna';else if(TAB==='tour'&&TOURT==='dg')n='zindan';else n='ana';if(n)music(n);else if(MUS.want||MUS.cur)musStop()}
 function audio(){if(!S||S.snd===false)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return null}return AC}
 function tone(f,d,type='sine',v=.2,f2,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
 function noise(d,v=.3,ft='lowpass',f=1000,f2,delay=0,at=.015){const a=audio();if(!a)return;if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
@@ -1879,7 +1879,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797127712';let UPD_SHOWN=false;
+const APPV='1797128067';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
