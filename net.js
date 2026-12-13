@@ -98,6 +98,21 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
       createDuel: async d => (await F.addDoc(F.collection(db, 'duels'), d)).id,
       updateDuel: (id, d) => F.updateDoc(F.doc(db, 'duels', id), d),
       watchDuel: (id, cb) => F.onSnapshot(F.doc(db, 'duels', id), s => cb(s.exists() ? s.data() : null), e => console.warn(e)),
+      // çevrimiçi rakip bulma (eşleşme salonu)
+      mmSet: (uid, d) => F.setDoc(F.doc(db, 'mm', uid), d),
+      mmTouch: (uid, ts) => F.updateDoc(F.doc(db, 'mm', uid), { ts }),
+      mmDel: uid => F.deleteDoc(F.doc(db, 'mm', uid)),
+      mmList: async () => (await F.getDocs(F.query(F.collection(db, 'mm'), F.where('st', '==', 'wait'), F.limit(40)))).docs.map(d => ({ id: d.id, data: d.data() })),
+      mmWatch: (uid, cb) => F.onSnapshot(F.doc(db, 'mm', uid), s => cb(s.exists() ? s.data() : null), e => console.warn(e)),
+      mmClaim: (me, other, duel) => F.runTransaction(db, async t => {
+        const rm = F.doc(db, 'mm', me), ro = F.doc(db, 'mm', other);
+        const a = await t.get(rm), b = await t.get(ro), now = Date.now();
+        if (!a.exists() || !b.exists()) return false;
+        const A = a.data(), Bd = b.data();
+        if (A.st !== 'wait' || Bd.st !== 'wait' || now - (+Bd.ts || 0) > 25000) return false;
+        t.update(ro, { st: 'match', duel, by: me }); t.update(rm, { st: 'match', duel, by: me });
+        return true;
+      }),
       // arkadaşla pişti
       pCreate: async d => (await F.addDoc(F.collection(db, 'pisti'), d)).id,
       pTx: (id, fn) => F.runTransaction(db, async t => {
