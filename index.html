@@ -351,8 +351,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797196800"></script>
-<script type="module" src="net.js?v=1797196800"></script>
+<script src="config.js?v=1797196991"></script>
+<script type="module" src="net.js?v=1797196991"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -527,7 +527,8 @@ const IT={};
 ['gunesaura','aura','Güneş Halkası','aura','#ffdd55','',365,'e',22,3,{atk:6,def:6}],
 ['titanaura','aura','Titan Ruhu','aura','#7fe3ff','',430,'e',26,3,{atk:8,hp:40}]
 ].forEach(([id,slot,n,st,c1,c2,p,cur,lv,r,s,sp,pv])=>IT[id]={id,slot,n,st,c1,c2,p,cur,lv,r,s,sp,pv});
-const POTS=[['hp','Can İksiri','Savaşta %40 can yeniler',100,'#e0453a'],['rage','Öfke İksiri','Savaşta +50 enerji verir',130,'#3fd0c0']];
+const POTMAX=3;// savaş başına her iksirden en fazla
+const POTS=[['hp','Can İksiri','Savaşta %40 can yeniler · savaş başına en fazla 3',200,'#e0453a'],['rage','Öfke İksiri','Savaşta +50 enerji verir · savaş başına en fazla 3',220,'#3fd0c0']];
 const QUESTS=[['w','3 savaş kazan',3,'g',150],['a','Arenada 2 zafer kazan',2,'e',4],['c','5 kritik vuruş yap',5,'o',3],['s','4 özel yetenek kullan',4,'g',120],['u','Demircide 1 güçlendirme dene',1,'e',3]];
 const STN={atk:'Saldırı',def:'Savunma',hp:'Can',agi:'Çeviklik',crit:'Kritik'};
 const TOUR=[
@@ -1823,11 +1824,11 @@ const ag=F=>F.st.agi-(F.crip?8:0);
 function hitC(base,A,D){return clamp(base+clamp((ag(A)-ag(D))*.01,-.15,.15),.15,.97)}
 const COST={combo:20,cripple:15,counter:10,bash:25,special:50};
 function canDo(a){const p=B.p;if(COST[a]&&p.en<COST[a])return false;if(a==='bash'&&!p.shield)return false;
-  if(a==='hpot')return S.pot.hp>0&&p.hp<p.st.hp;if(a==='rpot')return S.pot.rage>0&&p.en<100;if(a==='crowd')return p.crowd<3;return true}
+  if(a==='hpot')return S.pot.hp>0&&p.hp<p.st.hp&&(p.ph|0)<POTMAX;if(a==='rpot')return S.pot.rage>0&&p.en<100&&(p.pr|0)<POTMAX;if(a==='crowd')return p.crowd<3;return true}
 function acts(){if(!B)return;const p=B.p,e=B.e,lock=B.busy||B.over,sp=SP[p.sp],pc=b=>Math.round(hitC(b,p,e)*100);
   const ALL={atk:[['quick','q','Hızlı Saldırı',`%${pc(.92)} · gövdeye · +12 enerji`],['heavy','h','Ağır Vuruş',`%${pc(.6)} · 1.8× · yukarıdan`],['combo','q','Üçlü Kombo','Üst, gövde, alt · 20 enerji'],['cripple','h','Sakatlayıcı Darbe','Alttan · rakip yavaşlar · 15 enerji']],
     def:[['block','b','Blok','Hasar −%65 · +28 enerji'],['dodge','b','Sıyrıl','Kaçış şansı · +18 enerji'],['jump','q','Zıpla','Alttan kaçar · gövdeye %50 · +10 enerji'],['duck','q','Eğil','Üstten kaçar · gövdeye %50 · +10 enerji'],['counter','b','Karşı Saldırı','Yarı hasar + karşılık · 10 enerji'],['bash','h','Kalkan Darbesi',p.shield?'%40 sersemletme · 25 enerji':'Kalkan gerekir']],
-    sp:[['special','s',sp[0],p.en<50?`Enerji ${p.en}/50`:sp[1]],['hpot','b','Can İksiri',`×${S.pot.hp} · %40 can`],['rpot','q','Öfke İksiri',`×${S.pot.rage} · +50 enerji`],['crowd','s','Seyirciyi Coştur',`+15 enerji · +%10 altın (${p.crowd}/3)`]]};
+    sp:[['special','s',sp[0],p.en<50?`Enerji ${p.en}/50`:sp[1]],['hpot','b','Can İksiri',`×${S.pot.hp} · %40 can · ${p.ph|0}/${POTMAX}`],['rpot','q','Öfke İksiri',`×${S.pot.rage} · +50 enerji · ${p.pr|0}/${POTMAX}`],['crowd','s','Seyirciyi Coştur',`+15 enerji · +%10 altın (${p.crowd}/3)`]]};
   const tabs=[['atk','Saldırı'],['def','Savunma'],['sp','Özel']].filter(([k])=>ALL[k].some(x=>moveOn(x[0])));if(!tabs.some(t=>t[0]===B.tab))B.tab='atk';
   const L=ALL[B.tab].filter(x=>moveOn(x[0])),bt=$('#btabs');bt.hidden=tabs.length<2;const first=prog()===0&&!lock;
   bt.innerHTML=tabs.map(([k,l])=>`<button data-btab="${k}" class="${B.tab===k?'on':''}">${l}${k==='sp'&&p.en>=50?' ✦':''}</button>`).join('');
@@ -1863,8 +1864,8 @@ async function doAct(a,side){const A=B[side],os=side==='p'?'e':'p',D=B[os],n=A.n
   if(side==='p'&&a!=='special')B.hist.push(a);
   if(a==='dodge'){A.dodge=1;en(18);float(side,'SIYRILMA','#8fe9df');sfx('miss');return quiet(`${n} geri çekildi, bir sonraki saldırıyı kolluyor.`)}
   if(a==='counter'){A.counter=1;float(side,'KARŞI DURUŞ','#8fe9df');sfx('block');return quiet(`${n} karşı saldırı duruşuna geçti.`)}
-  if(a==='hpot'){S.pot.hp--;const h=Math.round(A.st.hp*.4);A.hp=Math.min(A.st.hp,A.hp+h);float(side,'+'+h,'#7fcf6a');sfx('potion');return quiet(`${n} can iksirini içti: +${h} can.`)}
-  if(a==='rpot'){S.pot.rage--;en(50);float(side,'+50 ENERJİ','#6fe7da');sfx('potion');return quiet(`${n} öfke iksirini içti, damarları kaynıyor!`)}
+  if(a==='hpot'){S.pot.hp--;A.ph=(A.ph|0)+1;const h=Math.round(A.st.hp*.4);A.hp=Math.min(A.st.hp,A.hp+h);float(side,'+'+h,'#7fcf6a');sfx('potion');return quiet(`${n} can iksirini içti: +${h} can.`)}
+  if(a==='rpot'){S.pot.rage--;A.pr=(A.pr|0)+1;en(50);float(side,'+50 ENERJİ','#6fe7da');sfx('potion');return quiet(`${n} öfke iksirini içti, damarları kaynıyor!`)}
   if(a==='crowd'){A.crowd++;en(15);float(side,'SEYİRCİ!','#f2b33d');sfx('crowd');return quiet(`${n} kollarını açtı, tribünler ayağa kalktı!`,800)}
   if(a==='quick'||a==='heavy'){const[b,m,g]=a==='quick'?[.92,.8,12]:[.6,1.8,5];en(g);anim(side,LUNGE(side));await wait(230);const r=await swing(side,b,m,{h:a==='heavy'?'high':'mid'});
     return quiet(r?`${n} ${a==='quick'?'hızlı bir darbe':'ağır bir vuruş'} indirdi: ${r.d} hasar${r.crit?' (kritik!)':''}.${ctr(r)}`:`${D.name} ${a==='quick'?'darbeden':'ağır vuruştan'} sıyrıldı!`,750)}
@@ -2239,7 +2240,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797196800';let UPD_SHOWN=false;
+const APPV='1797196991';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
