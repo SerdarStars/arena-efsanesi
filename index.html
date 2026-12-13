@@ -350,8 +350,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797194979"></script>
-<script type="module" src="net.js?v=1797194979"></script>
+<script src="config.js?v=1797195402"></script>
+<script type="module" src="net.js?v=1797195402"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1093,10 +1093,10 @@ function drawWeek(){const el=$('#wkb');if(!el)return;wkCheck();const W=S.wk.w;
   const rows=WKL.filter(x=>x.wkw===W&&x.wkp>0).map(x=>({name:x.name,p:x.wkp,lp:x.lp})).concat(S.wk.p>0?[{name:S.name,p:S.wk.p,lp:S.lp,me:1}]:[]).sort((a,b)=>b.p-a.p||b.lp-a.lp).slice(0,10);
   const mi=rows.findIndex(r=>r.me);
   el.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="font-size:18px">Haftanın Turnuvası</h2><span class="muted" style="font-size:13px">${leftTxt(evLeft())} kaldı</span></div>
-   <p class="muted" style="font-size:13.5px;margin:4px 0 8px">Bu hafta arenada kazandığın her lig puanı turnuva puanı olur. Hafta sonunda ilk 3’e özel unvan ve elmas!</p>
+   <p class="muted" style="font-size:13.5px;margin:4px 0 8px"><b style="color:var(--ink)">Haftalık puan</b> = bu hafta arenada <b style="color:var(--ink)">kazandığın</b> lig puanlarının toplamı. Yenilgiler düşmez, her pazartesi sıfırlanır; bu yüzden lig puanından farklıdır. Hafta sonunda ilk 3’e özel unvan ve elmas!</p>
    <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap">${['Şampiyon','İkinci','Üçüncü'].map((t,k)=>`<span class="badge" style="color:${['#ffd54a','#d8dde4','#e0a36a'][k]};margin:0">${k+1}. ${money(WK_RW[k],'e')} + unvan</span>`).join('')}</div>
-   ${rows.length?`<table><tbody>${rows.map((r,k)=>`<tr class="${r.me?'me':''}"><td style="width:2em;font-weight:800;color:${['#ffd54a','#d8dde4','#e0a36a'][k]||'var(--mut)'}">${k+1}</td><td>${esc(r.name)}</td><td class="n">${r.p}</td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="margin:0">Bu hafta henüz kimse puan almadı. İlk zaferi sen kazan!</p>'}
-   <p class="muted" style="font-size:13px;margin:8px 0 0">Senin puanın: <b style="color:var(--ink)">${S.wk.p}</b>${mi>=0?` · <b style="color:var(--gold)">${mi+1}. sıradasın</b>`:''}</p>`}
+   ${rows.length?`<table><thead><tr><th></th><th style="text-align:left;font-size:12px;color:var(--mut)">Gladyatör</th><th style="text-align:right;font-size:12px;color:var(--mut)">Haftalık puan</th></tr></thead><tbody>${rows.map((r,k)=>`<tr class="${r.me?'me':''}"><td style="width:2em;font-weight:800;color:${['#ffd54a','#d8dde4','#e0a36a'][k]||'var(--mut)'}">${k+1}</td><td>${esc(r.name)}</td><td class="n">${r.p}</td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="margin:0">Bu hafta henüz kimse puan almadı. İlk zaferi sen kazan!</p>'}
+   <p class="muted" style="font-size:13px;margin:8px 0 0">Haftalık puanın: <b style="color:var(--ink)">${S.wk.p}</b> · Lig puanın: <b style="color:var(--ink)">${S.lp}</b>${mi>=0?` · <b style="color:var(--gold)">${mi+1}. sıradasın</b>`:''}</p>`}
 async function weeklyClaim(){if(!DB||!ME||!S||S.tut)return;const prev=weekKey(Date.now()-7*864e5);if(S.wkc===prev)return;
   let list;try{list=await Promise.race([DB.listArena(),wait(10000).then(()=>null)])}catch(e){return}if(!list||!S||S.wkc===prev)return;
   const pv=x=>x.wkw===prev?(+x.wkp||0):x.pww===prev?(+x.pwp||0):0;const top=list.filter(d=>d.data&&epOk(d.data)&&pv(d.data)>0).sort((a,b)=>pv(b.data)-pv(a.data)||(+b.data.lp||0)-(+a.data.lp||0)||(a.id<b.id?-1:1)).slice(0,3);
@@ -2204,7 +2204,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797194979';let UPD_SHOWN=false;
+const APPV='1797195402';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
