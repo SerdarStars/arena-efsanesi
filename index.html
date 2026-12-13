@@ -306,8 +306,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797126859"></script>
-<script type="module" src="net.js?v=1797126859"></script>
+<script src="config.js?v=1797127035"></script>
+<script type="module" src="net.js?v=1797127035"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1691,6 +1691,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='fbload'){fbLoad();return}
   if(go==='delacc'){delOpen();return}
   if(go==='delacc2'){delAcc();return}
+  if(go==='reload'){if(B||(G&&G.lock))return toast('Önce bu savaşı ya da eli bitir.');save();location.reload();return}
   if(go==='install'){instGo();return}
   if(go==='instx'){try{localStorage.setItem('ae-inst-x',Date.now())}catch(e){}instHide();return}
   if(go==='copylink'){const u=location.href.split('#')[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link kopyalandı. Safari’ye yapıştır.')).catch(()=>toast(u));return}
@@ -1857,6 +1858,10 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
+const APPV='1797127035';let UPD_SHOWN=false;
+async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
+  if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
 setTimeout(()=>instShow(false),2500);
 function annCheck(){if(!S||S.tut||S.an>=EP)return;S.an=EP;S.gems+=50;save();setTimeout(()=>modal(`<div class="big" style="color:var(--gold)">Arena Efsanesi resmen açıldı!</div><p style="text-align:center;margin:6px 0">Yeni adresimiz <b>arenaefsanesi.com</b>. Herkes sıfırdan, eşit şartlarla başlıyor. İlk efsane sen ol!</p><div style="text-align:center;font-size:19px;font-weight:800;margin:8px 0">Başlangıç hediyesi: ${money(50,'e')}</div><button class="btn full" data-go="close">Arenaya!</button>`),400)}
 function offline(){ME=null;DB=null;ISANON=false;S=readLocal();TAB=S&&S.tut?'tour':'char';render()}
