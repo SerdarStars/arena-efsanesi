@@ -350,8 +350,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797175681"></script>
-<script type="module" src="net.js?v=1797175681"></script>
+<script src="config.js?v=1797194170"></script>
+<script type="module" src="net.js?v=1797194170"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -781,7 +781,9 @@ const power=st=>Math.round(st.atk*3+st.def*2.4+st.hp*.5+st.agi*2+st.crit*2);
 const LG=[['Bronz',0,'#c87533'],['Gümüş',100,'#d8dde3'],['Altın',250,'#f2b33d'],['Platin',450,'#5fd6c4'],['Elmas',700,'#7fb8ff'],['Efsane',1000,'#ff6a3d'],['Challenger',1400,'#ff5fd8']];
 const LG_RW=[0,5,10,15,25,40,60];
 // lig yükseldikçe: botlar güçlenir, bottan gelen puan azalır, yenilgi daha çok puan götürür
-const LG_BOTP=[.85,.92,1,1.03,1.06,1.1,1.12],LG_BOTW=[1,1,.85,.7,.6,.5,.4],LG_LOSS=[1,1,1,1.05,1.1,1.2,1.3];
+const LG_BOTP=[.85,.92,1,1.08,1.15,1.22,1.3],LG_BOTW=[1,1,.8,.6,.45,.3,.2],LG_LOSS=[1,1,1,1.05,1.1,1.2,1.3];
+// Platin ve üstünde botlardan günde en fazla bu kadar lig puanı alınır; gerisi gerçek oyunculardan
+const BOT_CAP=60;function botLeft(){const d=today();if(!S.bl||S.bl.d!==d)S.bl={d,n:0};return lgIdx(S.lp)>=3?Math.max(0,BOT_CAP-S.bl.n):999}
 function lgIdx(lp){let i=0;LG.forEach((l,j)=>{if(lp>=l[1])i=j});return i}
 function league(lp){const l=LG[lgIdx(lp)];return[l[0],l[2]]}
 
@@ -818,7 +820,7 @@ function migrate(d){if(!d||typeof d!=='object'||!d.name)return null;const f=fres
   f.ach=Array.isArray(d.ach)?[...new Set(d.ach.filter(k=>ACH.some(a=>a[0]===k)))]:[];
   f.stit=Array.isArray(d.stit)?[...new Set(d.stit.filter(x=>typeof x==='string'&&/^S\d{1,4}-[2-6]$/.test(x)))].slice(0,100):[];
   f.title=typeof d.title==='string'&&(f.ach.includes(d.title)||f.stit.includes(d.title)||(Array.isArray(d.wt)&&['W1','W2','W3'].includes(d.title)&&d.wt.includes(d.title)))?d.title:'';
-  f.mus=typeof d.mus==='boolean'?d.mus:d.snd!==false;f.sfx=typeof d.sfx==='boolean'?d.sfx:d.snd!==false;f.low=d.low===true;f.tips=Array.isArray(d.tips)?d.tips.filter(x=>typeof x==='string').slice(0,40):[];f.plc=Array.isArray(d.plc)?d.plc.filter(x=>typeof x==='string').slice(-30):[];f.plw={};if(d.plw&&typeof d.plw==='object')for(const k of Object.keys(d.plw).slice(-60)){const v=d.plw[k];if(Array.isArray(v))f.plw[k]=[nn(v[0]),nn(v[1])]}f.pld=d.pld&&typeof d.pld==='object'?{day:String(d.pld.day||''),n:nn(d.pld.n)}:{day:'',n:0};f.ss=nn(d.ss);f.ep=nn(d.ep);f.an=nn(d.an);f.fg=d.fg===undefined?0:nn(d.fg);if(d.wk&&typeof d.wk==='object')f.wk={w:String(d.wk.w||'').slice(0,12),p:Math.min(nn(d.wk.p),99999)};if(d.wkl&&typeof d.wkl==='object')f.wkl={w:String(d.wkl.w||'').slice(0,12),p:Math.min(nn(d.wkl.p),99999)};f.wkc=String(d.wkc||'').slice(0,12);f.wt=Array.isArray(d.wt)?[...new Set(d.wt.filter(x=>['W1','W2','W3'].includes(x)))]:[];f.sPeak=clamp(nn(d.sPeak),0,6);
+  f.mus=typeof d.mus==='boolean'?d.mus:d.snd!==false;f.sfx=typeof d.sfx==='boolean'?d.sfx:d.snd!==false;f.low=d.low===true;f.tips=Array.isArray(d.tips)?d.tips.filter(x=>typeof x==='string').slice(0,40):[];f.bl=d.bl&&typeof d.bl==='object'?{d:String(d.bl.d||''),n:nn(d.bl.n)}:{d:'',n:0};f.plc=Array.isArray(d.plc)?d.plc.filter(x=>typeof x==='string').slice(-30):[];f.plw={};if(d.plw&&typeof d.plw==='object')for(const k of Object.keys(d.plw).slice(-60)){const v=d.plw[k];if(Array.isArray(v))f.plw[k]=[nn(v[0]),nn(v[1])]}f.pld=d.pld&&typeof d.pld==='object'?{day:String(d.pld.day||''),n:nn(d.pld.n)}:{day:'',n:0};f.ss=nn(d.ss);f.ep=nn(d.ep);f.an=nn(d.an);f.fg=d.fg===undefined?0:nn(d.fg);if(d.wk&&typeof d.wk==='object')f.wk={w:String(d.wk.w||'').slice(0,12),p:Math.min(nn(d.wk.p),99999)};if(d.wkl&&typeof d.wkl==='object')f.wkl={w:String(d.wkl.w||'').slice(0,12),p:Math.min(nn(d.wkl.p),99999)};f.wkc=String(d.wkc||'').slice(0,12);f.wt=Array.isArray(d.wt)?[...new Set(d.wt.filter(x=>['W1','W2','W3'].includes(x)))]:[];f.sPeak=clamp(nn(d.sPeak),0,6);
   if(d.cl&&typeof d.cl==='object'&&typeof d.cl.id==='string')f.cl={id:d.cl.id.slice(0,60),tag:cleanTag(d.cl.tag),name:String(d.cl.name||'').slice(0,20),n:clamp(nn(d.cl.n),1,20),sc:nn(d.cl.sc)};
   f.sty=clamp(nn(d.sty),0,STORY.length);f.mnts=Array.isArray(d.mnts)?[...new Set(d.mnts.filter(m=>mntOf(m)))]:[];f.mnt=f.mnts.includes(d.mnt)?d.mnt:'';
   if(d.ra&&typeof d.ra==='object')f.ra={day:String(d.ra.day||''),n:Math.min(nn(d.ra.n),9)};f.rbc=String(d.rbc||'').slice(0,40);f.cwc=String(d.cwc||'').slice(0,20);
@@ -1068,7 +1070,7 @@ function arenaView(){const i=lgIdx(S.lp),[ln,,lc]=LG[i],nx=LG[i+1],lo=LG[i][1],p
    ${DB?`<button class="mmbtn" data-go="mmfind"><span class="ic">⚔️</span><span style="flex:1"><b>Çevrimiçi rakip bul</b><small id="mmon">${ONLINE?`Şu an çevrimiçi: ${ONLINE} gladyatör`:'Canlı dövüş · Kazanana tam lig puanı'}</small></span><span style="font-size:22px">›</span></button>`:''}
    ${fOn('event')?'<div id="wkb" class="panel"></div>':''}
    <div class="row" style="justify-content:space-between;margin:4px 0 8px"><h2 style="font-size:18px">Rakipler</h2><button class="btn dim" data-go="refresh" style="min-height:40px">Yenile</button></div>
-   <p class="muted" style="margin:-2px 0 10px;font-size:13.5px">Kazanacağın puan rakibin hem lig puanına hem gücüne bağlı. Güçlü rakibi yenmek çok puan getirir; zayıfı yenmek az getirir. Aynı oyuncuyu bir günde iki kez yendikten sonra ondan puan alamazsın.</p>
+   <p class="muted" style="margin:-2px 0 10px;font-size:13.5px">Kazanacağın puan rakibin hem lig puanına hem gücüne bağlı. Güçlü rakibi yenmek çok puan getirir; zayıfı yenmek az getirir. Aynı oyuncuyu bir günde iki kez yendikten sonra ondan puan alamazsın.${lgIdx(S.lp)>=3?` <b style="color:var(--gold)">Platin ve üstünde botlardan günde en fazla 60 puan alınır; bugün kalan: ${botLeft()}.</b> Daha fazlası için gerçek oyuncuları yen.`:''}</p>
    <div id="opps" class="ladder"></div>
    <h2 style="font-size:18px;margin:18px 0 8px">Genel sıralama</h2><div id="board" class="panel" style="padding:6px 10px"></div>`;
   drawOpps();drawBoard();if(arenaState==='idle')loadArena()}
@@ -1076,8 +1078,8 @@ const myPow=()=>power(stats(S.attr,S.eq,S.lvl,S.up,S.pet,S.mnt));
 function rating(o){return(+o.lp||0)+400*Math.log10(Math.max(1,power(stats(o.attr,o.eq,o.lvl,o.up,o.pet,o.mnt))))}
 function farmN(o){if(!o||o.bot||!o.id)return 0;const t=Date.now()-864e5;return((S.af&&S.af[o.id])||[]).filter(x=>x>t).length}
 function lpDelta(o){const E=1/(1+Math.pow(10,(rating(o)-rating({lp:S.lp,attr:S.attr,eq:S.eq,lvl:S.lvl,up:S.up,pet:S.pet,mnt:S.mnt}))/300)),f=[1,.5,0][Math.min(farmN(o),2)];
-  const li=lgIdx(S.lp),bm=o&&o.bot?LG_BOTW[li]:1;
-  return{w:Math.max(f?1:0,Math.round(clamp(Math.round(4+36*(1-E)),2,40)*f*bm)),l:clamp(Math.round((5+25*E)*LG_LOSS[li]),5,40),f}}
+  const li=lgIdx(S.lp),bm=o&&o.bot?LG_BOTW[li]:1,cap=o&&o.bot?botLeft():999;
+  return{cap:cap<999,w:Math.min(cap,Math.max(f?1:0,Math.round(clamp(Math.round(4+36*(1-E)),2,40)*f*bm))),l:clamp(Math.round((5+25*E)*LG_LOSS[li]),5,40),f}}
 function drawOpps(){const el=$('#opps');if(!el)return;
   if(arenaState==='loading'){el.innerHTML='<p class="muted">Arenadaki gladyatörler aranıyor…</p>';return}
   el.innerHTML=(OPP.length?'':'<p class="muted">Rakip bulunamadı.</p>')+OPP.map((o,i)=>{const d=lpDelta(o);return`<div class="rung"><div class="pt">${doll(o.look,o.eq,{still:1,vb:'30 -4 100 110'})}</div>
@@ -1876,7 +1878,7 @@ function finish(win){B.over=true;B.busy=true;acts();hud();if(!FAST&&!(S&&S.low))
   else if(B.mode==='r'){const t=B.meta,dmg=Math.max(0,B.rs-Math.max(0,B.e.hp));gold=40+t*30+Math.round(dmg/Math.max(1,B.e.st.hp)*300*t);xp=30+t*20;note=`Boss’a ${dmg} hasar vurdun.${win?(B.rk?' Boss’u sen devirdin!':' Bu saldırıyı püskürttün, boss sendeliyor!'):''}`;raidHit(dmg,win)}
   else if(B.mode==='z'){const f=B.meta;gold=win?dgGold(f):10+f*5;xp=win?30+f*20:8+f*4;if(win&&f===S.dg.f+1){S.dg.f=f;if(dgBoss(f))gems=dgGem(f);const pt=PETS.find(p=>p[4]===f);if(pt&&!S.pets.includes(pt[0])){S.pets.push(pt[0]);if(!S.pet)S.pet=pt[0];note=`${pt[1]} yavrusu artık seninle! Karakter ekranından yanına alabilirsin.`}else note=f<DGMAX?`${f+1}. kat açıldı.`:'Zindanın dibine ulaştın!'}}
   else if(B.mode!=='a'&&!B.rk){const l=B.mode==='l';gold=win?(l?50:25)+lvl*(l?12:10):5+lvl*3;xp=win?(l?40:20)+lvl*9:8+lvl*3;note=l?'Canlı düello: lig puanı değişmez.':'Dostluk maçı: lig puanı değişmez.'}
-  else{gold=win?(B.rk?50:30)+lvl*12:5+lvl*3;xp=win?(B.rk?40:20)+lvl*9:8+lvl*3;const dl=lpDelta(B.enemy),before=lgIdx(S.lp);lpd=win?Math.round(dl.w*(evOn('blood')?1.5:1)):-Math.min(dl.l,S.lp);if(win){wkCheck();S.wk.p+=Math.max(1,lpd)}if(win&&B.enemy.id&&!B.enemy.bot){S.af=S.af||{};(S.af[B.enemy.id]=S.af[B.enemy.id]||[]).push(Date.now())}if(win&&dl.f<1)note=dl.f?'Bu rakibi bugün tekrar yendiğin için yarım puan aldın.':'Bu rakibi bugün yeterince yendin; puan verilmedi.';S.lp+=lpd;const after=lgIdx(S.lp);
+  else{gold=win?(B.rk?50:30)+lvl*12:5+lvl*3;xp=win?(B.rk?40:20)+lvl*9:8+lvl*3;const dl=lpDelta(B.enemy),before=lgIdx(S.lp);lpd=win?Math.round(dl.w*(evOn('blood')?1.5:1)):-Math.min(dl.l,S.lp);if(win){wkCheck();S.wk.p+=Math.max(1,lpd)}if(win&&B.enemy.id&&!B.enemy.bot){S.af=S.af||{};(S.af[B.enemy.id]=S.af[B.enemy.id]||[]).push(Date.now())}if(win&&B.enemy.bot&&dl.cap){S.bl.n+=lpd;if(botLeft()<=0)note='Bugün botlardan alabileceğin lig puanı doldu (60). Daha fazlası için çevrimiçi rakip bul ya da gerçek oyuncuları yen!'}if(win&&dl.f<1)note=dl.f?'Bu rakibi bugün tekrar yendiğin için yarım puan aldın.':'Bu rakibi bugün yeterince yendin; puan verilmedi.';S.lp+=lpd;const after=lgIdx(S.lp);
     if(after>before){note=`${LG[after][0]} Ligi’ne yükseldin!`;if(after>S.maxLg){gems+=LG_RW[after];note+=` İlk kez ulaştığın için +${LG_RW[after]} elmas.`;S.maxLg=after}}
     else if(after<before)note=`${LG[after][0]} Ligi’ne düştün. Geri dönmek için ${LG[before][1]-S.lp} puan kazan.`;
     S.sPeak=Math.max(S.sPeak|0,after);const me=BOARD.find(r=>r.me);if(me)me.lp=S.lp;BOARD.sort((a,b)=>b.lp-a.lp);arenaState='idle'}
@@ -2186,7 +2188,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797175681';let UPD_SHOWN=false;
+const APPV='1797194170';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
