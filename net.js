@@ -45,6 +45,19 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
       watchGifts: (uid, cb) => F.onSnapshot(F.collection(db, 'gifts', uid, 'items'),
         s => cb(s.docs.map(d => ({ id: d.id, data: d.data() }))), e => console.warn(e)),
       delGift: (uid, id) => F.deleteDoc(F.doc(db, 'gifts', uid, 'items', id)),
+      sendFeedback: d => F.addDoc(F.collection(db, 'feedback'), d),
+      listFeedback: async () => {
+        const s = await F.getDocs(F.query(F.collection(db, 'feedback'), F.orderBy('ts', 'desc'), F.limit(50)));
+        return s.docs.map(d => ({ id: d.id, data: d.data() }));
+      },
+      delFeedback: id => F.deleteDoc(F.doc(db, 'feedback', id)),
+      deleteAccount: async pw => {
+        const u = auth.currentUser; if (!u) throw new Error('no-user');
+        if (u.email && pw) await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, pw));
+        await F.deleteDoc(F.doc(db, 'arena', u.uid)).catch(() => {});
+        await F.deleteDoc(F.doc(db, 'users', u.uid));
+        await A.deleteUser(u);
+      },
       getArena: async ids => {
         const r = await Promise.all(ids.map(id => F.getDoc(F.doc(db, 'arena', id)).catch(() => null)));
         return r.filter(s => s && s.exists()).map(s => ({ id: s.id, data: s.data() }));

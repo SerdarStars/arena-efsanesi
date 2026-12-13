@@ -3,8 +3,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Her oyuncunun kayıt dosyası: yalnızca kendisi okur ve yazar.
     match /users/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if request.auth != null && request.auth.uid == uid
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.s is string && request.resource.data.s.size() < 200000;
     }
     // Arenadaki karakterler: giriş yapan herkes görür, herkes yalnızca kendi karakterini değiştirir.
@@ -32,6 +32,17 @@ service cloud.firestore {
         && request.resource.data.e is int && request.resource.data.e >= 0 && request.resource.data.e <= 100000
         && request.resource.data.o is int && request.resource.data.o >= 0 && request.resource.data.o <= 100000
         && request.resource.data.msg is string && request.resource.data.msg.size() <= 120;
+      allow update: if false;
+    }
+    // Bize yaz: oyuncu gönderir, yalnızca yönetici okur ve siler.
+    match /feedback/{fid} {
+      function isAdm() { return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && request.resource.data.msg is string && request.resource.data.msg.size() > 0 && request.resource.data.msg.size() <= 1000
+        && request.resource.data.type in ['hata', 'oneri', 'sikayet', 'silme', 'diger']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 16
+        && request.resource.data.ts is int;
+      allow read, delete: if isAdm();
       allow update: if false;
     }
     // Klanlar: herkes listeyi görür; üyeler katılır/ayrılır/puanını yazar, lider yönetir.
