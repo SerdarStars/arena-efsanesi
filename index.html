@@ -46,6 +46,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .petw{position:absolute;left:-4%;bottom:1%;width:42%;z-index:3;pointer-events:none}.petw svg{width:100%;height:auto;overflow:visible;animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 100%}
 .ftr .petw{left:-6%;bottom:-3%;width:36%;z-index:-1}
 .pets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ftr .petw.fly,.petw.fly{left:2%;bottom:68%;width:40%;z-index:4;animation:tbhov 2.2s ease-in-out infinite}.petw.fly svg{animation:none}.petw.fly .tbird>ellipse:nth-of-type(2){display:none}@keyframes tbhov{50%{transform:translateY(-7%)}}
+.tbird .tbw{transform-origin:28px 27px;animation:tbflap .9s ease-in-out infinite}.tbird .tbw.bk{animation-delay:-.08s}
+@keyframes tbflap{50%{transform:rotate(-14deg) scaleY(.86)}}
+.tbird .tbau{animation:stpulse 1.4s ease-in-out infinite}
+.tbird .tbe{filter:drop-shadow(0 0 2px #7fd4ff) drop-shadow(0 0 4px #36a3ff);animation:tbeye 2.6s linear infinite}@keyframes tbeye{0%,100%{opacity:1}48%{opacity:1}50%{opacity:.3}52%{opacity:1}}
+.tbird .tbz polyline{opacity:0;filter:drop-shadow(0 0 2px #7fd4ff) drop-shadow(0 0 4px #36a3ff);animation:bolt 2.2s linear infinite}.tbird .z2{animation-delay:.55s!important}.tbird .z3{animation-delay:1.1s!important}.tbird .z4{animation-delay:1.65s!important}
+.tbird .tbs{opacity:0;animation:spk 1.8s ease-out infinite}.tbird .s2{animation-delay:.45s}.tbird .s3{animation-delay:.9s}.tbird .s4{animation-delay:1.35s}
+.petc.lk .tbird{filter:none}.petc.lk svg.tbird{filter:brightness(.55) saturate(.7)}
+.petc.sp{border-color:#36a3ff;background:linear-gradient(160deg,#10204a,#0b1230);box-shadow:0 0 14px #36a3ff55}
 .petc{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
 .petc.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.petc svg{width:80%;height:auto}.petc.lk svg{filter:brightness(.25) saturate(0)}
 .dgmap{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:8px 0}
@@ -92,8 +101,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .emob::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 .emob.t{font-size:18px;padding:7px 12px}
 @keyframes emob{0%{opacity:0;transform:translateX(-50%) scale(.3)}12%{opacity:1;transform:translateX(-50%) scale(1.12)}20%{transform:translateX(-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px)}}
-.emobtn{position:absolute;left:8px;bottom:8px;z-index:6;width:42px;height:42px;border-radius:50%;background:#0009;border:1px solid #ffffff33;font-size:22px;padding:0}
-.emobar{position:absolute;left:56px;bottom:6px;z-index:6;display:flex;gap:4px;background:#000c;border:1px solid #ffffff22;border-radius:24px;padding:4px 6px}
+.emobtn{position:absolute;left:8px;top:64px;z-index:6;width:42px;height:42px;border-radius:50%;background:#0009;border:1px solid #ffffff33;font-size:22px;padding:0}
+.emobar{position:absolute;left:56px;top:62px;z-index:6;display:flex;gap:4px;background:#000c;border:1px solid #ffffff22;border-radius:24px;padding:4px 6px}
 .emobar button,.plemo button{min-width:38px;height:38px;border-radius:50%;background:#ffffff14;font:800 20px system-ui;padding:0 4px;color:#fff}.emobar button.t,.plemo button.t{font-size:14px}
 .plbf{position:fixed;left:50%;z-index:120;width:0;height:0;pointer-events:none}.plbf.op{top:120px}.plbf.me{bottom:190px}.plbf .emob{top:0}
 .plemo{display:flex;justify-content:center;gap:6px;margin:6px 0 2px}.plbub{position:relative;height:0}.plbub .emob{top:4px}
@@ -374,8 +383,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797270528"></script>
-<script type="module" src="net.js?v=1797270528"></script>
+<script src="config.js?v=1797271120"></script>
+<script type="module" src="net.js?v=1797271120"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -810,15 +819,30 @@ function dollM(L,eq,mid,o={}){const sv=doll(L,eq,o);if(!mid||!mntOf(mid))return 
   const boot=`<path d="M84 ${113+p.dy} Q92 ${132+p.dy} 88 ${150+p.dy}" stroke="#4a2a17" stroke-width="11" fill="none" stroke-linecap="round"/><ellipse cx="93" cy="${152+p.dy}" rx="9" ry="5" fill="#2a1a10"/>`;
   return`<svg class="dl" viewBox="-52 ${-8+p.dy} 262 ${226-p.dy}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><clipPath id="mc${u}"><rect x="-80" y="-80" width="340" height="${80+124}"/></clipPath></defs><ellipse cx="82" cy="200" rx="92" ry="8" fill="#000" opacity=".3"/>${p.back}<g transform="translate(0 ${p.dy})"><g clip-path="url(#mc${u})">${m[2]}</g></g>${p.front}${boot}</svg>`}
 /* ---------- evcil hayvanlar ---------- */
-const PETS=[['kurt','Kurt','Saldırı +%6',{atkP:.06},5,80],['kartal','Kartal','Kritik +4, çeviklik +4',{crit:4,agi:4},10,100],['ayi','Boz Ayı','Savunma +%10, can +%6',{defP:.10,hpP:.06},15,120],['aslan','Aslan','Saldırı +%6, can +%8',{atkP:.06,hpP:.08},20,150],['anka','Anka Kuşu','Saldırı +%8, can +%8, kritik +3',{atkP:.08,hpP:.08,crit:3},30,0]];
+const PETS=[['kurt','Kurt','Saldırı +%6',{atkP:.06},5,80],['kartal','Kartal','Kritik +4, çeviklik +4',{crit:4,agi:4},10,100],['ayi','Boz Ayı','Savunma +%10, can +%6',{defP:.10,hpP:.06},15,120],['aslan','Aslan','Saldırı +%6, can +%8',{atkP:.06,hpP:.08},20,150],['anka','Anka Kuşu','Saldırı +%8, can +%8, kritik +3',{atkP:.08,hpP:.08,crit:3},30,0],['yildirim','Yıldırım Kuşu ⚡','Saldırı +%10, can +%8, kritik +5, çeviklik +5 · Fırtına Seti’yle saldırı +%5 ve kritik +3 daha',{atkP:.10,hpP:.08,crit:5,agi:5},0,5000,25]];
+const STORMSET=['firmig','firzirh','firetek','firmizrak'];
 const petOf=id=>PETS.find(p=>p[0]===id);
 function petSVG(id){const L=(x,c)=>`<rect x="${x}" y="33" width="4.5" height="12" rx="2" fill="${c}"/>`,q=(c1,c2,dk,ears,extra,tail)=>`<svg viewBox="0 0 64 50" aria-hidden="true"><ellipse cx="32" cy="46" rx="22" ry="3" fill="#000" opacity=".3"/>${tail}${L(15,dk)}${L(37,dk)}<ellipse cx="29" cy="29" rx="17" ry="9.5" fill="${c1}"/>${L(20,c1)}${L(41,c1)}${extra}${ears}<ellipse cx="47" cy="21" rx="8.5" ry="7.5" fill="${c1}"/><ellipse cx="54.5" cy="24" rx="5.5" ry="3.8" fill="${c2}"/><circle cx="58.5" cy="23" r="1.4" fill="#111"/><circle cx="49" cy="19" r="1.4" fill="#111"/></svg>`,
   b=(c1,c2,c3,fl)=>`<svg viewBox="0 0 64 50" aria-hidden="true"><ellipse cx="32" cy="46" rx="16" ry="3" fill="#000" opacity=".3"/>${fl?'<path d="M18 30 Q2 34 4 46 Q10 38 16 40 Q8 46 14 49 Q20 40 24 36Z" fill="#ffb347"/><path d="M18 31 Q8 36 9 44 Q14 38 20 36Z" fill="#ff5a2a"/>':'<path d="M18 30 L6 40 L10 41 L8 45 L22 35Z" fill="'+c2+'"/>'}<path d="M29 44 v-6 M35 44 v-6" stroke="#e8b93f" stroke-width="2"/><ellipse cx="31" cy="30" rx="13" ry="10" fill="${c1}"/><path d="M22 24 Q34 10 52 8 Q44 22 36 32Z" fill="${c2}"/><circle cx="44" cy="18" r="7" fill="${c3}"/><path d="M50 16 L58 19 L50 22Z" fill="#e8b93f"/><circle cx="46" cy="16.5" r="1.4" fill="#111"/></svg>`;
   return{kurt:q('#8d9096','#c9ccd1','#6a6d73','<path d="M41 16 L43 6 L47 14Z M46 15 L49 6 L52 15Z" fill="#6a6d73"/>','','<path d="M13 26 Q2 22 3 34 Q8 30 14 31Z" fill="#8d9096"/>'),
    ayi:q('#6b4423','#a77b4f','#4a2a17','<circle cx="42" cy="14.5" r="3.2" fill="#4a2a17"/><circle cx="51" cy="14" r="3.2" fill="#4a2a17"/>','<ellipse cx="29" cy="25" rx="16" ry="8" fill="#7a4e2a"/>',''),
    aslan:q('#d9a24a','#f0cf8a','#b07a2a','','<circle cx="45" cy="21" r="12.5" fill="#8a4a12"/>','<path d="M13 28 Q4 30 4 40" stroke="#b07a2a" stroke-width="2.5" fill="none"/><circle cx="4" cy="41" r="3" fill="#8a4a12"/>'),
-   kartal:b('#5a3a22','#3d2414','#f4efe4',0),anka:b('#ff7a2a','#c1272d','#ffb347',1)}[id]||''}
-const petHTML=id=>id&&petOf(id)?`<div class="petw">${petSVG(id)}</div>`:'';
+   kartal:b('#5a3a22','#3d2414','#f4efe4',0),anka:b('#ff7a2a','#c1272d','#ffb347',1),
+   yildirim:`<svg class="tbird" viewBox="0 0 64 50" aria-hidden="true"><defs><radialGradient id="tbg"><stop offset="0" stop-color="#7fd4ff" stop-opacity=".55"/><stop offset="1" stop-color="#3a7bff" stop-opacity="0"/></radialGradient><linearGradient id="tbb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a72f0"/><stop offset="1" stop-color="#101a4a"/></linearGradient><linearGradient id="tbwg" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2556c9"/><stop offset="1" stop-color="#8fdcff"/></linearGradient></defs>
+    <ellipse class="tbau" cx="32" cy="28" rx="30" ry="22" fill="url(#tbg)"/><ellipse cx="32" cy="46" rx="15" ry="3" fill="#000" opacity=".3"/>
+    <path class="tbw bk" d="M30 26 L20 10 L2 1 L8 8 L1 9 L9 13 L3 16 L13 17 L9 21 L22 24Z" fill="#17307a" stroke="#5fb6ff" stroke-width=".6"/>
+    <path d="M20 31 L4 28 L10 33 L0 36 L11 38 L4 45 L22 37Z" fill="#ffe25a" stroke="#fff6b0" stroke-width=".6"/><path d="M20 33 L9 33 L14 35 L8 39 L21 36Z" fill="#fff8c8"/>
+    <path d="M28 44 l-2 2 M28 44 v-6 M28 44 l2 2 M35 44 v-6 M35 44 l-2 2 M35 44 l2 2" stroke="#ffd23a" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M18 30 Q22 19 36 20 Q46 22 44 32 Q40 41 28 40 Q19 39 18 30Z" fill="url(#tbb)"/>
+    <path d="M38 25 Q44 30 39 37 Q35 39 34 35 Q37 30 38 25Z" fill="#8fdcff" opacity=".55"/>
+    <path class="tbw fr" d="M33 26 L24 9 L7 2 L12 8 L5 10 L13 13 L7 17 L17 17 L13 21 L26 26Z" fill="url(#tbwg)" stroke="#d8f6ff" stroke-width=".8"/><path class="tbw fr" d="M27 21 L20 15 L23 14.5 L16 9" stroke="#ffe25a" stroke-width="1.4" fill="none" stroke-linejoin="round"/>
+    <path d="M39 22 Q40 12 47 11 Q54 11 54 17 Q53 23 46 24Z" fill="#2f63e0"/>
+    <path d="M42 13 L34 8 L39 13 L31 13 L38 16 L33 19 L41 18Z" fill="#ffe25a" stroke="#fff6b0" stroke-width=".5"/>
+    <path d="M52 14 Q60 14 61 19 Q60 22 57 20 Q56 18 52 19Z" fill="#ffd23a"/><path d="M57 20 Q58.5 21.5 57.5 23" stroke="#a87a10" stroke-width=".9" fill="none"/>
+    <circle class="tbe" cx="49" cy="15.5" r="2" fill="#e9fdff"/><circle cx="49.4" cy="15.6" r=".9" fill="#36a3ff"/><path d="M45.5 13 L52 13.6" stroke="#0b1640" stroke-width="1.3" stroke-linecap="round"/>
+    <g class="tbz" fill="none" stroke="#f2fbff" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><polyline class="z1" points="2,22 7,20 5,17 10,13"/><polyline class="z2" points="60,30 56,33 59,35 54,40"/><polyline class="z3" points="15,4 18,1 16,0 20,-4"/><polyline class="z4" points="42,45 46,41 44,39 49,37"/></g>
+    <g fill="#bff0ff"><circle class="tbs s1" cx="14" cy="40" r=".9"/><circle class="tbs s2" cx="48" cy="34" r=".8"/><circle class="tbs s3" cx="30" cy="16" r=".9"/><circle class="tbs s4" cx="56" cy="10" r=".7"/></g></svg>`}[id]||''}
+const petHTML=id=>id&&petOf(id)?`<div class="petw${id==='yildirim'?' fly':''}">${petSVG(id)}</div>`:'';
 /* ---------- zindan ---------- */
 const DGC=[['Katakomblar',6,['İskelet Er','Mezar Bekçisi','Kemik Mızrakçı','Çürük Lejyoner'],['Kemik Lordu','Ölü Kral'],'#1d1a22','#3a3440'],['Lav Mağarası',8,['Ateş İblisi','Kül Savaşçısı','Ork Yağmacı','Magma Muhafızı'],['Magma Canavarı','Alev Hükümdarı'],'#2a0e08','#6b1e0e'],['Gölge Tapınağı',9,['Gölge Rahibi','Lanetli Suikastçı','Boşluk Bekçisi','Kara Şövalye'],['Gece Cadısı','Karanlığın Efendisi'],'#120c1e','#2e2250']];
 const DGMAX=30,DGK=5,dgBoss=f=>f%5===0?(f%10===0?2:1):0;
@@ -834,7 +858,7 @@ function stats(attr,eq,lvl,up,pet,mnt){
   for(const s of SLOTS){const it=eq[s]&&IT[eq[s]];if(it){const v=itS(it,lvl,up?(up[it.id]|0):0);for(const k in v)t[k]+=v[k]}}
   const pc={atk:0,hp:0,def:0},add=x=>{for(const k in x){if(k.endsWith('P'))pc[k.slice(0,-1)]+=x[k];else t[k]+=x[k]}};
   for(const st of SETS){const n=setN(st,eq);if(n>=2)add(st[3]);if(n>=4)add(st[4])}
-  const pp=pet&&petOf(pet);if(pp)add(pp[3]);const mm=mnt&&mntOf(mnt);if(mm)add(mm[3]);for(const k in pc)if(pc[k])t[k]=Math.round(t[k]*(1+pc[k]));
+  const pp=pet&&petOf(pet);if(pp)add(pp[3]);if(pet==='yildirim'&&STORMSET.every(x=>Object.values(eq).includes(x)))add({atkP:.05,crit:3});const mm=mnt&&mntOf(mnt);if(mm)add(mm[3]);for(const k in pc)if(pc[k])t[k]=Math.round(t[k]*(1+pc[k]));
   t.crit=Math.min(t.crit,50);return t;
 }
 const upB=(v,L)=>L>0?Math.ceil(v*.1*L):0;
@@ -935,8 +959,8 @@ function dailyPanel(){const got=S.daily===today(),next=got?S.lgs:(S.daily===yday
   ${got?'<p class="muted" style="margin:0;font-size:13px">Bugünkü ödülünü aldın. Bir gün kaçırırsan seri baştan başlar.</p>':'<button class="btn full" data-go="daily">Ödülü al</button>'}</div>`}
 function mntPanel(){return`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:17px">Binekler</h2><span class="muted">Savaşa binerek çıkarsın</span></div><div class="pets">${MOUNTS.map(([id,n,d,,cur,p,lv])=>{const has=S.mnts.includes(id),on=S.mnt===id,lk=S.lvl<lv;
   return`<div class="petc ${on?'on':''}"><div style="width:100%;aspect-ratio:1.2">${dollM(S.look,{},id)}</div><b>${n}</b><span class="muted" style="font-size:12.5px">${d}</span>${has?`<button class="btn ${on?'dim':''} qbtn full" data-mntset="${on?'-':id}">${on?'İn':'Bin'}</button>`:lk?`<span class="muted" style="font-size:12px">Sv ${lv} gerekir</span>`:`<button class="btn qbtn full" data-mntbuy="${id}" ${(cur==='e'?S.gems:S.gold)>=p?'':'disabled'}>${money(p,cur)}</button>`}</div>`}).join('')}</div></div>`}
-function petPanel(){return`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:17px">Evcil hayvanlar</h2><span class="muted">Savaşta yanında olur</span></div><div class="pets">${PETS.map(([id,n,d,,f,g])=>{const has=S.pets.includes(id),on=S.pet===id;
-  return`<div class="petc ${on?'on':''} ${has?'':'lk'}">${petSVG(id)}<b>${n}</b><span class="muted" style="font-size:12.5px">${d}</span>${has?`<button class="btn ${on?'dim':''} qbtn full" data-petset="${on?'-':id}">${on?'Yanından ayır':'Yanına al'}</button>`:`<span class="muted" style="font-size:12px">Zindan ${f}. kat ödülü</span>${g?`<button class="btn qbtn full" data-petbuy="${id}" ${S.gems>=g?'':'disabled'}>${money(g,'e')}</button>`:''}`}</div>`}).join('')}</div></div>`}
+function petPanel(){return`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:17px">Evcil hayvanlar</h2><span class="muted">Savaşta yanında olur</span></div><div class="pets">${PETS.map(([id,n,d,,f,g,lv])=>{const has=S.pets.includes(id),on=S.pet===id,lk=lv&&S.lvl<lv;
+  return`<div class="petc ${on?'on':''} ${has?'':'lk'} ${f?'':'sp'}">${petSVG(id)}<b>${n}</b><span class="muted" style="font-size:12.5px">${d}</span>${has?`<button class="btn ${on?'dim':''} qbtn full" data-petset="${on?'-':id}">${on?'Yanından ayır':'Yanına al'}</button>`:`<span class="muted" style="font-size:12px">${f?`Zindan ${f}. kat ödülü`:lk?`Sv ${lv} gerekir`:'Efsanevi yoldaş · sadece elmasla'}</span>${g&&!lk?`<button class="btn qbtn full" data-petbuy="${id}" ${S.gems>=g?'':'disabled'}>${money(g,'e')}</button>`:''}`}</div>`}).join('')}</div></div>`}
 function achPanel(){const n=S.ach.length,ready=achReady(),tt=[...S.ach,...S.stit,...S.wt];
   return`<div class="panel"><details id="achd" ${ACHOPEN?'open':''}><summary class="row" style="justify-content:space-between;cursor:pointer;min-height:36px"><h2 style="font-size:17px">Başarımlar ${ready?`<span class="badge" style="color:var(--gold)">${ready} hazır</span>`:''}</h2><span class="muted">${n}/${ACH.length} ▾</span></summary>
   ${tt.length?`<div style="margin:8px 0 4px"><span class="muted" style="font-size:13px">Unvanın (adının yanında görünür):</span><div class="tabs" style="margin-top:6px;flex-wrap:wrap"><button class="chip ${S.title?'':'on'}" data-ttl="-">Yok</button>${tt.map(t=>`<button class="chip ${S.title===t?'on':''}" data-ttl="${t}">${esc(titleName(t))}</button>`).join('')}</div></div>`:''}
@@ -2094,7 +2118,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(d.mntset){const v=d.mntset==='-'?'':d.mntset;if(!v||S.mnts.includes(v)){S.mnt=v;sfx('equip');save();render()}return}
   if(d.mntbuy){const m=mntOf(d.mntbuy);if(m&&!S.mnts.includes(m[0])&&S.lvl>=m[6]){const k=m[4]==='e'?'gems':'gold';if(S[k]>=m[5]){S[k]-=m[5];S.mnts.push(m[0]);S.mnt=m[0];sfx('buy');save();render();toast(m[1]+' artık senin!')}}return}
   if(d.petset){const v=d.petset==='-'?'':d.petset;if(!v||S.pets.includes(v)){S.pet=v;sfx('equip');save();render()}return}
-  if(d.petbuy){const p=petOf(d.petbuy);if(p&&p[5]&&!S.pets.includes(p[0])&&S.gems>=p[5]){S.gems-=p[5];S.pets.push(p[0]);S.pet=p[0];sfx('buy');save();render();toast(p[1]+' artık seninle!')}return}
+  if(d.petbuy){const p=petOf(d.petbuy);if(p&&p[5]>=500&&!d.ok&&S.gems>=p[5]&&!S.pets.includes(p[0])){sfx('click');modal(`<div class="c"><div style="width:160px;margin:0 auto">${petSVG(p[0])}</div><div class="big" style="font-size:22px">${esc(p[1])}</div><p class="muted" style="margin:6px 0 12px">${esc(p[2])}</p><div style="display:grid;gap:8px"><button class="btn red full" data-petbuy="${p[0]}" data-ok="1">${money(p[5],'e')} ile al</button><button class="btn dim full" data-go="close">Vazgeç</button></div></div>`);return}if(d.ok)closeModal();if(p&&p[5]&&!(p[6]&&S.lvl<p[6])&&!S.pets.includes(p[0])&&S.gems>=p[5]){S.gems-=p[5];S.pets.push(p[0]);S.pet=p[0];sfx('buy');save();render();toast(p[1]+' artık seninle!')}return}
   if(d.smi){SMI=d.smi;SMLUCK=false;sfx('click');smithView();return}
   if(d.ach){const a=ACH.find(x=>x[0]===d.ach);if(a&&!S.ach.includes(a[0])&&a[3](S)){S.ach.push(a[0]);S.gems+=a[4];if(!S.title)S.title=a[0];sfx('lvl');save();render();toast(`Başarım: ${a[1]} · +${a[4]} elmas`)}return}
   if(d.ttl){const v=d.ttl==='-'?'':d.ttl;if(!v||S.ach.includes(v)||S.stit.includes(v)||S.wt.includes(v)){S.title=v;sfx('equip');save();render()}return}
@@ -2336,7 +2360,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797270528';let UPD_SHOWN=false;
+const APPV='1797271120';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
