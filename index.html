@@ -85,6 +85,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .mmbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:linear-gradient(135deg,#a3261a,#5e140a);border:1px solid #e0553f;border-radius:16px;padding:14px 16px;margin:0 0 14px;color:#fff;box-shadow:0 8px 22px #000a}
 .mmbtn b{display:block;font:800 19px Cinzel,serif}.mmbtn small{font-size:13.5px;color:#ffd9cf}.mmbtn .ic{font-size:30px}
 .mmspin{font-size:50px;display:inline-block;animation:mmsp 1.2s ease-in-out infinite}@keyframes mmsp{50%{transform:scale(1.2) rotate(12deg)}}
+.devrow td{background:linear-gradient(90deg,#3a2a0899,#1e140500)}
 .devt{display:inline-block;font-size:11.5px;font-weight:800;color:#1b1206;background:linear-gradient(#ffd96b,#e09a22);border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:middle;white-space:nowrap}
 .setr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--p2);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin:8px 0;color:inherit;font:inherit}
 .setr b{display:block;font-size:16.5px}.setr small{color:var(--mut);font-size:13px}
@@ -359,8 +360,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797248366"></script>
-<script type="module" src="net.js?v=1797248366"></script>
+<script src="config.js?v=1797248544"></script>
+<script type="module" src="net.js?v=1797248544"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1161,15 +1162,17 @@ function devCard(){const el=$('#devc');if(!el)return;const v=DEVS[0];if(!v||ADMI
    <div style="flex:1;min-width:0"><b style="font-size:16px">${esc(v.name)} <span class="devt">⚒️ Yapımcı</span></b><div class="muted" style="font-size:13px">Sv ${v.lvl} · Güç ${pw}</div><div style="font-size:12.5px;color:#ffd98a">${won?'Bugünkü bonusu aldın':'Yenersen +50 elmas bonus'} · kaybedersen puan gider</div></div>
    <button class="btn red" data-fight="v0" style="min-height:44px;padding:0 13px">Meydan oku</button></div>`}
 function drawBoard(){const el=$('#board');if(!el)return;
-  const rows=BOARD.length?BOARD:[{name:S.name,lp:S.lp,lvl:S.lvl,me:1}],top=rows.slice(0,20),mi=rows.findIndex(r=>r.me);
-  const tr=(r,i)=>`<tr class="${r.me?'me':''}" ${r.me||!r.eq?'':`data-insp="${i}" style="cursor:pointer"`}><td>${i+1}</td><td>${esc(r.name)} <span class="muted">Sv ${r.lvl}</span>${r.me||!r.eq?'':' <span style="color:var(--gem);font-size:12px">İncele ›</span>'}</td><td>${lgBadge(r.lp)}</td><td class="n">${r.lp}</td></tr>`;
-  el.innerHTML=`<p class="muted" style="font-size:13px;margin:0 0 6px">Bir oyuncunun ekipmanını ve gücünü görmek için adına dokun.</p><table><thead><tr><th>#</th><th>Gladyatör</th><th>Lig</th><th style="text-align:right">Puan</th></tr></thead><tbody>${top.map(tr).join('')}${mi>=20?`<tr><td colspan="4" class="muted" style="text-align:center">…</td></tr>`+tr(rows[mi],mi):''}</tbody></table>${BOARD.length>1?'':'<p class="muted" style="font-size:13px">Sıralama, arenaya katılan gerçek oyuncularla dolar.</p>'}`}
+  const rows=BOARD.length?BOARD:[{name:S.name,lp:S.lp,lvl:S.lvl,me:1}],top=rows.slice(0,20+rows.filter(r=>r.dev).length),mi=rows.findIndex(r=>r.me);
+  const nd=rows.filter(r=>r.dev).length;
+  const tr=(r,i)=>r.dev?`<tr class="devrow ${r.me?'me':''}" ${r.me||!r.eq?'':`data-insp="${i}" style="cursor:pointer"`}><td>⚒️</td><td>${esc(r.name)} <span class="devt">⚒️ Yapımcı</span> <span class="muted">Sv ${r.lvl}</span>${r.me||!r.eq?'':' <span style="color:var(--gem);font-size:12px">İncele ›</span>'}</td><td><span style="color:#ffd96b;font-weight:800">Yapımcı</span></td><td class="n">∞</td></tr>`
+    :`<tr class="${r.me?'me':''}" ${r.me||!r.eq?'':`data-insp="${i}" style="cursor:pointer"`}><td>${i+1-nd}</td><td>${esc(r.name)} <span class="muted">Sv ${r.lvl}</span>${r.me||!r.eq?'':' <span style="color:var(--gem);font-size:12px">İncele ›</span>'}</td><td>${lgBadge(r.lp)}</td><td class="n">${r.lp}</td></tr>`;
+  el.innerHTML=`<p class="muted" style="font-size:13px;margin:0 0 6px">Bir oyuncunun ekipmanını ve gücünü görmek için adına dokun.</p><table><thead><tr><th>#</th><th>Gladyatör</th><th>Lig</th><th style="text-align:right">Puan</th></tr></thead><tbody>${top.map(tr).join('')}${mi>=20+rows.filter(r=>r.dev).length?`<tr><td colspan="4" class="muted" style="text-align:center">…</td></tr>`+tr(rows[mi],mi):''}</tbody></table>${BOARD.filter(r=>!r.dev).length>1?'':'<p class="muted" style="font-size:13px">Sıralama, arenaya katılan gerçek oyuncularla dolar.</p>'}`}
 async function loadArena(){arenaState='loading';drawOpps();let real=[];
   if(DB){try{const list=await Promise.race([DB.listArena(),wait(10000).then(()=>null)]);
     DEVS=[];if(list)for(const d of list){if(d.id===ME)continue;const x=d.data;if(!x||!x.name||!epOk(x))continue;if(x.dev){if(x.eq)DEVS.push({id:d.id,dev:true,name:safeName(String(x.name).slice(0,16)),look:cleanLook(x.look),eq:cleanEq(x.eq),attr:cleanAttr(x.attr),lvl:clamp(Math.floor(+x.lvl)||1,1,200),up:cleanUp(x.up),pet:cleanPet(x.pet),mnt:cleanMnt(x.mnt),lp:clamp(Math.floor(+x.lp)||0,0,99999),bot:false});continue}
       real.push({seen:+x.seen||0,id:d.id,name:safeName(String(x.name).slice(0,16)),look:cleanLook(x.look),eq:cleanEq(x.eq),attr:cleanAttr(x.attr),lvl:clamp(Math.floor(+x.lvl)||1,1,200),up:cleanUp(x.up),title:cleanTitle(x.title),pet:cleanPet(x.pet),mnt:cleanMnt(x.mnt),wkw:String(x.wkw||'').slice(0,12),wkp:clamp(Math.floor(+x.wkp)||0,0,99999),ctag:badName(cleanTag(x.ctag))?'':cleanTag(x.ctag),lp:decayLp(clamp(Math.floor(+x.lp)||0,0,99999),x.ss),bot:false})}}catch(e){}}
   ONLINE=real.filter(o=>Date.now()-o.seen<180000).length;const oc=$('#mmon');if(oc)oc.textContent=ONLINE?`Şu an çevrimiçi: ${ONLINE} gladyatör`:'Canlı dövüş · Kazanana tam lig puanı';
-  BOARD=real.concat(ADMIN?[]:[{name:S.name,lp:S.lp,lvl:S.lvl,me:1}]).sort((a,b)=>b.lp-a.lp);devCard();WKL=real;drawWeek();
+  BOARD=(ADMIN?[{name:S.name,lp:S.lp,lvl:S.lvl,me:1,dev:true}]:[]).concat(DEVS.map(v=>({...v,pin:1})),real.concat(ADMIN?[]:[{name:S.name,lp:S.lp,lvl:S.lvl,me:1}]).sort((a,b)=>b.lp-a.lp));devCard();WKL=real;drawWeek();
   const mp=myPow(),pw=o=>power(stats(o.attr,o.eq,o.lvl,o.up,o.pet,o.mnt)),fresh30=o=>!((S.af&&S.af[o.id])||[]).some(x=>Date.now()-x<18e5);
   real=real.filter(o=>{const q=pw(o)/mp;return q>=.65&&q<=1.6&&farmN(o)<2&&fresh30(o)});
   real.sort((a,b)=>Math.abs(Math.log(pw(a)/mp))*300+Math.abs(a.lp-S.lp)-(Math.abs(Math.log(pw(b)/mp))*300+Math.abs(b.lp-S.lp)));
@@ -2267,7 +2270,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797248366';let UPD_SHOWN=false;
+const APPV='1797248544';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
