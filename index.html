@@ -360,8 +360,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797248834"></script>
-<script type="module" src="net.js?v=1797248834"></script>
+<script src="config.js?v=1797249110"></script>
+<script type="module" src="net.js?v=1797249110"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1840,7 +1840,7 @@ function startBattle(enemy,mode,meta){
   <div class="hud"><div class="hb" id="hbp"></div><div class="vs">VS</div><div class="hb r" id="hbe"></div></div>
   <div class="ftr p" id="fp"><div class="flip">${dollM(B.p.look,B.p.eq,B.p.mnt)}${petHTML(B.p.pet)}</div></div>
   <div class="ftr e" id="fe"><div class="flip">${dollM(B.e.look,B.e.eq,B.e.mnt)}${petHTML(B.e.pet)}</div></div>
-  ${mode==='i'?'':'<button class="flee" data-go="flee">Teslim ol</button>'}${mode==='l'?'<button class="flee" id="claim" data-go="claim" hidden style="bottom:54px;color:var(--gold)">Rakip yanıt vermiyor · Zaferi al</button>':''}</div>
+  ${mode==='l'?'<button class="flee" id="claim" data-go="claim" hidden style="bottom:54px;color:var(--gold)">Rakip yanıt vermiyor · Zaferi al</button>':''}</div>
   <div class="log" id="log">${mode==='i'?'Saldırmak için aşağıdaki düğmeye dokun!':mode==='s'?`${esc(B.e.name)} karşında! Hikâye seni izliyor.`:mode==='r'?`${esc(B.e.name)} kükrüyor! Klanın için elinden gelen en çok hasarı vur. (Toplam can: ${enemy.raid.hp} / ${enemy.raid.max})`:mode==='z'?`${esc(B.e.name)} karanlıktan çıktı! ${dgBoss(meta)?'Bu bir zindan bekçisi, dikkatli ol!':''}`:`${esc(B.e.name)} arenaya çıktı! Kalabalık kükrüyor.`}</div>
   <div class="btabs" id="btabs"></div><div class="acts" id="acts"></div>`;
   $('#battle').classList.add('on');musSync();if(mode!=='s')sfx('crowd');hud();acts();if(mode==='l')say('Canlı düello başladı! Bağlantı kuruluyor…');else setTimeout(()=>turn('p'),700)}
@@ -2102,7 +2102,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='reset'){doReset();return}
   if(go==='offline'){offline();return}
   if(go==='retry'){location.reload();return}
-  if(go==='flee'){if(B&&!B.over){B.p.hp=0;finish(false)}}
+  if(go==='flee'){return}
   if(go==='introfight'){startBattle({name:'Antrenman Kuklası',title:'',lvl:1,eq:{weapon:'tahta'},look:{g:'e',skin:3,hc:2,hs:'kel',beard:'yok',paint:'yok',top:'yelek',topc:4,bot:'pantolon',botc:4},attr:{guc:0,day:0,cev:0,sans:0},bot:true,mod:.35},'i',null);return}
   if(go==='haveacc'){authMode='in';authView();return}
   if(go==='savacc'){authMode='link';authView();return}
@@ -2271,7 +2271,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797248834';let UPD_SHOWN=false;
+const APPV='1797249110';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
