@@ -126,6 +126,7 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
         F.query(F.collection(db, 'pisti'), F.where('inv', '==', uid), F.where('st', '==', 'wait')),
         s => cb(s.docs.map(d => ({ id: d.id, data: d.data() }))), e => console.warn(e)),
       pDel: id => F.deleteDoc(F.doc(db, 'pisti', id)),
+      pEmo: (id, k, v) => F.updateDoc(F.doc(db, 'pisti', id), { [k]: v }),
       watchInvites: (uid, cb) => F.onSnapshot(
         F.query(F.collection(db, 'duels'), F.where('b', '==', uid), F.where('status', '==', 'invite')),
         s => cb(s.docs.map(d => ({ id: d.id, data: d.data() }))), e => console.warn(e)),
