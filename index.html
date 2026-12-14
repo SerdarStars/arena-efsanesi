@@ -352,8 +352,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797247483"></script>
-<script type="module" src="net.js?v=1797247483"></script>
+<script src="config.js?v=1797247698"></script>
+<script type="module" src="net.js?v=1797247698"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -827,7 +827,7 @@ function migrate(d){if(!d||typeof d!=='object'||!d.name)return null;const f=fres
   f.ach=Array.isArray(d.ach)?[...new Set(d.ach.filter(k=>ACH.some(a=>a[0]===k)))]:[];
   f.stit=Array.isArray(d.stit)?[...new Set(d.stit.filter(x=>typeof x==='string'&&/^S\d{1,4}-[2-6]$/.test(x)))].slice(0,100):[];
   f.title=typeof d.title==='string'&&(f.ach.includes(d.title)||f.stit.includes(d.title)||(Array.isArray(d.wt)&&['W1','W2','W3'].includes(d.title)&&d.wt.includes(d.title)))?d.title:'';
-  f.mus=typeof d.mus==='boolean'?d.mus:d.snd!==false;f.sfx=typeof d.sfx==='boolean'?d.sfx:d.snd!==false;f.low=d.low===true;f.tips=Array.isArray(d.tips)?d.tips.filter(x=>typeof x==='string').slice(0,40):[];f.bl=d.bl&&typeof d.bl==='object'?{d:String(d.bl.d||''),n:nn(d.bl.n)}:{d:'',n:0};f.plc=Array.isArray(d.plc)?d.plc.filter(x=>typeof x==='string').slice(-30):[];f.plw={};if(d.plw&&typeof d.plw==='object')for(const k of Object.keys(d.plw).slice(-60)){const v=d.plw[k];if(Array.isArray(v))f.plw[k]=[nn(v[0]),nn(v[1])]}f.pld=d.pld&&typeof d.pld==='object'?{day:String(d.pld.day||''),n:nn(d.pld.n)}:{day:'',n:0};f.ss=nn(d.ss);f.ep=nn(d.ep);f.an=nn(d.an);f.fg=d.fg===undefined?0:nn(d.fg);if(d.wk&&typeof d.wk==='object')f.wk={w:String(d.wk.w||'').slice(0,12),p:Math.min(nn(d.wk.p),99999)};if(d.wkl&&typeof d.wkl==='object')f.wkl={w:String(d.wkl.w||'').slice(0,12),p:Math.min(nn(d.wkl.p),99999)};f.wkc=String(d.wkc||'').slice(0,12);f.wt=Array.isArray(d.wt)?[...new Set(d.wt.filter(x=>['W1','W2','W3'].includes(x)))]:[];f.sPeak=clamp(nn(d.sPeak),0,6);
+  f.mus=typeof d.mus==='boolean'?d.mus:d.snd!==false;f.sfx=typeof d.sfx==='boolean'?d.sfx:d.snd!==false;f.low=d.low===true;f.tips=Array.isArray(d.tips)?d.tips.filter(x=>typeof x==='string').slice(0,40):[];f.dvw=typeof d.dvw==='string'?d.dvw.slice(0,12):'';f.plc=Array.isArray(d.plc)?d.plc.filter(x=>typeof x==='string').slice(-30):[];f.plw={};if(d.plw&&typeof d.plw==='object')for(const k of Object.keys(d.plw).slice(-60)){const v=d.plw[k];if(Array.isArray(v))f.plw[k]=[nn(v[0]),nn(v[1])]}f.pld=d.pld&&typeof d.pld==='object'?{day:String(d.pld.day||''),n:nn(d.pld.n)}:{day:'',n:0};f.ss=nn(d.ss);f.ep=nn(d.ep);f.an=nn(d.an);f.fg=d.fg===undefined?0:nn(d.fg);if(d.wk&&typeof d.wk==='object')f.wk={w:String(d.wk.w||'').slice(0,12),p:Math.min(nn(d.wk.p),99999)};if(d.wkl&&typeof d.wkl==='object')f.wkl={w:String(d.wkl.w||'').slice(0,12),p:Math.min(nn(d.wkl.p),99999)};f.wkc=String(d.wkc||'').slice(0,12);f.wt=Array.isArray(d.wt)?[...new Set(d.wt.filter(x=>['W1','W2','W3'].includes(x)))]:[];f.sPeak=clamp(nn(d.sPeak),0,6);
   if(d.cl&&typeof d.cl==='object'&&typeof d.cl.id==='string')f.cl={id:d.cl.id.slice(0,60),tag:cleanTag(d.cl.tag),name:String(d.cl.name||'').slice(0,20),n:clamp(nn(d.cl.n),1,20),sc:nn(d.cl.sc)};
   f.sty=clamp(nn(d.sty),0,STORY.length);f.mnts=Array.isArray(d.mnts)?[...new Set(d.mnts.filter(m=>mntOf(m)))]:[];f.mnt=f.mnts.includes(d.mnt)?d.mnt:'';
   if(d.ra&&typeof d.ra==='object')f.ra={day:String(d.ra.day||''),n:Math.min(nn(d.ra.n),9)};f.rbc=String(d.rbc||'').slice(0,40);f.cwc=String(d.cwc||'').slice(0,20);
@@ -1092,6 +1092,7 @@ function arenaView(){const i=lgIdx(S.lp),[ln,,lc]=LG[i],nx=LG[i+1],lo=LG[i][1],p
    <table><tbody>${LG.map((l,k)=>`<tr class="${k===Math.max(S.sPeak|0,i)?'me':''}"><td style="color:${l[2]};font-weight:800">${l[0]}</td><td style="white-space:nowrap">${money(SZ_RW[k][0],'e')} ${money(SZ_RW[k][1],'o')}</td><td class="muted" style="font-size:12.5px">${[k>=2?'Sezon unvanı':'',k>=4?'Sezon Alevi aurası':'',k>=6?'Şampiyon Kanatları':''].filter(Boolean).join(', ')}</td></tr>`).join('')}</tbody></table></details></div>
    ${DB?`<button class="mmbtn" data-go="mmfind"><span class="ic">⚔️</span><span style="flex:1"><b>Çevrimiçi rakip bul</b><small id="mmon">${ONLINE?`Şu an çevrimiçi: ${ONLINE} gladyatör`:'Canlı dövüş · Kazanana tam lig puanı'}</small></span><span style="font-size:22px">›</span></button>`:''}
    ${fOn('event')?'<div id="wkb" class="panel"></div>':''}
+   <div id="devc"></div>
    <div class="row" style="justify-content:space-between;margin:4px 0 8px"><h2 style="font-size:18px">Rakipler</h2><button class="btn dim" data-go="refresh" style="min-height:40px">Yenile</button></div>
    <p class="muted" style="margin:-2px 0 10px;font-size:13.5px">Kazanacağın puan rakibin hem lig puanına hem gücüne bağlı. Güçlü rakibi yenmek çok puan getirir; zayıfı yenmek az getirir. Aynı oyuncuyu bir günde iki kez yendikten sonra ondan puan alamazsın.${lgIdx(S.lp)>=2?` <b style="color:var(--gold)">Ligin yükseldikçe rakiplerin de güçlenir ve hamlelerini okumaya başlar.</b>`:''}</p>
    <div id="opps" class="ladder"></div>
@@ -1136,16 +1137,20 @@ function inspOpen(i){const r=BOARD[i];if(!r||r.me||!r.eq)return;sfx('click');con
    <div style="margin:10px 0">${rows||'<p class="muted">Ekipman yok</p>'}</div>
    <div class="cmp">${Object.keys(STN).map(k=>`<div><span class="muted">${STN[k]}</span><span>${st[k]}</span></div>`).join('')}</div>
    <button class="btn dim full" data-go="close" style="margin-top:10px">Kapat</button>`)}
+function devCard(){const el=$('#devc');if(!el)return;const v=DEVS[0];if(!v||ADMIN){el.innerHTML='';return}const pw=power(stats(v.attr,v.eq,v.lvl,v.up,v.pet,v.mnt)),won=S.dvw===today();
+  el.innerHTML=`<div class="panel row" style="gap:12px;background:linear-gradient(135deg,#3a2a08,#1e1405);border-color:#e0a62a"><div class="pt" style="width:74px;flex:none">${doll(v.look,v.eq,{still:1,vb:'30 -4 100 110'})}</div>
+   <div style="flex:1;min-width:0"><b style="font-size:16px">${esc(v.name)} <span class="devt">⚒️ Yapımcı</span></b><div class="muted" style="font-size:13px">Sv ${v.lvl} · Güç ${pw}</div><div style="font-size:12.5px;color:#ffd98a">${won?'Bugünkü bonusu aldın':'Yenersen +50 elmas bonus'} · kaybedersen puan gider</div></div>
+   <button class="btn red" data-fight="v0" style="min-height:44px;padding:0 13px">Meydan oku</button></div>`}
 function drawBoard(){const el=$('#board');if(!el)return;
   const rows=BOARD.length?BOARD:[{name:S.name,lp:S.lp,lvl:S.lvl,me:1}],top=rows.slice(0,20),mi=rows.findIndex(r=>r.me);
   const tr=(r,i)=>`<tr class="${r.me?'me':''}" ${r.me||!r.eq?'':`data-insp="${i}" style="cursor:pointer"`}><td>${i+1}</td><td>${esc(r.name)} <span class="muted">Sv ${r.lvl}</span>${r.me||!r.eq?'':' <span style="color:var(--gem);font-size:12px">İncele ›</span>'}</td><td>${lgBadge(r.lp)}</td><td class="n">${r.lp}</td></tr>`;
   el.innerHTML=`<p class="muted" style="font-size:13px;margin:0 0 6px">Bir oyuncunun ekipmanını ve gücünü görmek için adına dokun.</p><table><thead><tr><th>#</th><th>Gladyatör</th><th>Lig</th><th style="text-align:right">Puan</th></tr></thead><tbody>${top.map(tr).join('')}${mi>=20?`<tr><td colspan="4" class="muted" style="text-align:center">…</td></tr>`+tr(rows[mi],mi):''}</tbody></table>${BOARD.length>1?'':'<p class="muted" style="font-size:13px">Sıralama, arenaya katılan gerçek oyuncularla dolar.</p>'}`}
 async function loadArena(){arenaState='loading';drawOpps();let real=[];
   if(DB){try{const list=await Promise.race([DB.listArena(),wait(10000).then(()=>null)]);
-    if(list)for(const d of list){if(d.id===ME)continue;const x=d.data;if(!x||!x.name||!epOk(x)||x.dev)continue;
+    DEVS=[];if(list)for(const d of list){if(d.id===ME)continue;const x=d.data;if(!x||!x.name||!epOk(x))continue;if(x.dev){if(x.eq)DEVS.push({id:d.id,dev:true,name:safeName(String(x.name).slice(0,16)),look:cleanLook(x.look),eq:cleanEq(x.eq),attr:cleanAttr(x.attr),lvl:clamp(Math.floor(+x.lvl)||1,1,200),up:cleanUp(x.up),pet:cleanPet(x.pet),mnt:cleanMnt(x.mnt),lp:clamp(Math.floor(+x.lp)||0,0,99999),bot:false});continue}
       real.push({seen:+x.seen||0,id:d.id,name:safeName(String(x.name).slice(0,16)),look:cleanLook(x.look),eq:cleanEq(x.eq),attr:cleanAttr(x.attr),lvl:clamp(Math.floor(+x.lvl)||1,1,200),up:cleanUp(x.up),title:cleanTitle(x.title),pet:cleanPet(x.pet),mnt:cleanMnt(x.mnt),wkw:String(x.wkw||'').slice(0,12),wkp:clamp(Math.floor(+x.wkp)||0,0,99999),ctag:badName(cleanTag(x.ctag))?'':cleanTag(x.ctag),lp:decayLp(clamp(Math.floor(+x.lp)||0,0,99999),x.ss),bot:false})}}catch(e){}}
   ONLINE=real.filter(o=>Date.now()-o.seen<180000).length;const oc=$('#mmon');if(oc)oc.textContent=ONLINE?`Şu an çevrimiçi: ${ONLINE} gladyatör`:'Canlı dövüş · Kazanana tam lig puanı';
-  BOARD=real.concat(ADMIN?[]:[{name:S.name,lp:S.lp,lvl:S.lvl,me:1}]).sort((a,b)=>b.lp-a.lp);WKL=real;drawWeek();
+  BOARD=real.concat(ADMIN?[]:[{name:S.name,lp:S.lp,lvl:S.lvl,me:1}]).sort((a,b)=>b.lp-a.lp);devCard();WKL=real;drawWeek();
   const mp=myPow(),pw=o=>power(stats(o.attr,o.eq,o.lvl,o.up,o.pet,o.mnt)),fresh30=o=>!((S.af&&S.af[o.id])||[]).some(x=>Date.now()-x<18e5);
   real=real.filter(o=>{const q=pw(o)/mp;return q>=.65&&q<=1.6&&farmN(o)<2&&fresh30(o)});
   real.sort((a,b)=>Math.abs(Math.log(pw(a)/mp))*300+Math.abs(a.lp-S.lp)-(Math.abs(Math.log(pw(b)/mp))*300+Math.abs(b.lp-S.lp)));
@@ -1159,14 +1164,14 @@ async function loadArena(){arenaState='loading';drawOpps();let real=[];
 
 
 /* ---------- çevrimiçi rakip bul (canlı, dereceli) ---------- */
-let MM=null,ONLINE=0;
+let MM=null,ONLINE=0,DEVS=[];
 function mmDraw(){const el=$('#mmst');if(!el||!MM)return;const sec=Math.floor((Date.now()-MM.t0)/1000);el.innerHTML=`Aranıyor… <b>${sec} sn</b>${ONLINE?` · çevrimiçi ${ONLINE} gladyatör`:''}`}
-async function mmStart(){if(ADMIN){toast('Yapımcı hesabıyla dereceli eşleşme kapalı. Arkadaş düellosunu kullanabilirsin.');return}if(!DB||!ME){toast('Çevrimiçi rakip için internete bağlı olmalısın.');return}if(MM)return;
+async function mmStart(){if(!DB||!ME){toast('Çevrimiçi rakip için internete bağlı olmalısın.');return}if(MM)return;
   MM={t0:Date.now(),beat:0,busy:0};
   modal(`<div class="c"><div class="mmspin">⚔️</div><div class="big" style="font-size:24px;margin-top:6px">Rakip aranıyor</div><p class="muted" id="mmst" style="margin:6px 0 12px">Aranıyor…</p>
    <p class="muted" style="font-size:13.5px;margin:0 0 14px">Arenada senin gibi rakip arayan biri bulununca canlı dövüş başlar. Kazanana tam lig puanı!</p>
    <button class="btn dim full" data-go="mmcancel">Vazgeç</button></div>`);
-  try{await NET.mmSet(ME,{uid:ME,name:S.name,lvl:S.lvl,lp:S.lp,pw:Math.round(myPow()),ts:Date.now(),st:'wait',duel:'',by:''})}catch(e){console.warn(e);mmDone();closeModal();return toast('Arama başlatılamadı. Biraz sonra yeniden dene.')}
+  try{await NET.mmSet(ME,{uid:ME,name:S.name,lvl:S.lvl,lp:S.lp,pw:Math.round(myPow()),ts:Date.now(),st:'wait',duel:'',by:'',...(ADMIN?{dev:true}:{})})}catch(e){console.warn(e);mmDone();closeModal();return toast('Arama başlatılamadı. Biraz sonra yeniden dene.')}
   if(!MM)return;MM.unsub=NET.mmWatch(ME,d=>{if(!MM||!d)return;if(d.st==='match'&&d.duel&&d.by!==ME&&!MM.busy){MM.busy=1;mmJoin(d.duel)}});
   MM.iv=setInterval(mmTick,2500);mmTick()}
 function mmDone(){if(!MM)return;clearInterval(MM.iv);try{MM.unsub&&MM.unsub()}catch(e){}MM=null}
@@ -1177,20 +1182,20 @@ async function mmTick(){const m=MM;if(!m)return;mmDraw();if(m.busy)return;const 
   let list=[];try{list=await NET.mmList()}catch(e){return}if(MM!==m||m.busy)return;
   const mp=myPow(),c=list.filter(x=>x.id!==ME&&x.data&&x.data.st==='wait'&&now-(+x.data.ts||0)<20000).sort((a,b)=>(Math.abs(Math.log((+a.data.pw||1)/mp))*300+Math.abs((+a.data.lp||0)-S.lp))-(Math.abs(Math.log((+b.data.pw||1)/mp))*300+Math.abs((+b.data.lp||0)-S.lp)))[0];
   if(!c)return;m.busy=1;let id=null;
-  try{id=await NET.createDuel({a:ME,b:c.id,status:'invite',created:Date.now(),aSnap:snap(),alp:S.lp,rk:1});
+  try{id=await NET.createDuel({a:ME,b:c.id,status:'invite',created:Date.now(),aSnap:snap(),alp:S.lp,rk:1,...(ADMIN?{adev:true}:{})});
     const ok=await NET.mmClaim(ME,c.id,id);if(!ok){NET.updateDuel(id,{status:'cancel'}).catch(()=>{});if(MM===m)m.busy=0;return}}
   catch(e){console.warn(e);if(id)NET.updateDuel(id,{status:'cancel'}).catch(()=>{});if(MM===m)m.busy=0;return}
   // eşleştik: rakibin kabulünü bekle
   const st=$('#mmst');if(st)st.innerHTML=`<b style="color:var(--gold)">${esc(safeName(String(c.data.name||'Rakip').slice(0,16)))}</b> bulundu! Arenaya giriliyor…`;sfx('crowd');
   const olp=clamp(Math.floor(+c.data.lp)||0,0,99999);let u=null,to=setTimeout(()=>{try{u&&u()}catch(e){}if(MM===m){mmDone();NET.mmDel(ME).catch(()=>{});closeModal();toast('Rakip bağlantısı koptu. Yeniden ara.')}},20000);
-  u=NET.watchDuel(id,d=>{if(!d||MM!==m)return;if(d.status==='active'&&d.state){clearTimeout(to);try{u()}catch(e){}mmDone();NET.mmDel(ME).catch(()=>{});closeModal();startLive(id,d,'a');mmRank(c.id,olp)}})}
+  u=NET.watchDuel(id,d=>{if(!d||MM!==m)return;if(d.status==='active'&&d.state){clearTimeout(to);try{u()}catch(e){}mmDone();NET.mmDel(ME).catch(()=>{});closeModal();startLive(id,d,'a');mmRank(c.id,olp,!!c.data.dev)}})}
 async function mmJoin(id){const m=MM;let u=null;const to=setTimeout(()=>{try{u&&u()}catch(e){}if(MM===m){mmDone();NET.mmDel(ME).catch(()=>{});closeModal();toast('Rakip bağlantısı koptu. Yeniden ara.')}},15000);
   u=NET.watchDuel(id,async d=>{if(!d||MM!==m)return;clearTimeout(to);try{u()}catch(e){}
     if(d.status!=='invite'||d.b!==ME){mmDone();NET.mmDel(ME).catch(()=>{});closeModal();return toast('Eşleşme iptal oldu. Yeniden ara.')}
     const me=snap(),a=cleanSnap(d.aSnap),state={f:{a:initF(a),b:initF(me)},turn:Math.random()<.5?'a':'b',seq:1,last:null,over:false};
     try{await NET.updateDuel(id,{status:'active',bSnap:me,blp:S.lp,state,updated:Date.now()})}catch(e){mmDone();closeModal();return toast('Eşleşmeye bağlanılamadı.')}
-    mmDone();NET.mmDel(ME).catch(()=>{});closeModal();sfx('crowd');startLive(id,{...d,bSnap:me},'b');mmRank(d.a,clamp(Math.floor(+d.alp)||0,0,99999))})}
-function mmRank(oid,olp){if(!B)return;B.rk=1;B.enemy.id=oid;B.enemy.lp=olp;B.enemy.bot=false}
+    mmDone();NET.mmDel(ME).catch(()=>{});closeModal();sfx('crowd');startLive(id,{...d,bSnap:me},'b');mmRank(d.a,clamp(Math.floor(+d.alp)||0,0,99999),!!d.adev)})}
+function mmRank(oid,olp,dev){if(!B)return;B.rk=1;B.enemy.id=oid;B.enemy.lp=olp;B.enemy.bot=false;B.enemy.dev=!!dev}
 function mmTimeout(){mmDone();NET.mmDel(ME).catch(()=>{});
   const g=(OPP||[]).filter(o=>!o.bot);
   modal(`<div class="c"><div class="big" style="font-size:22px">Şu an çevrimiçi rakip yok</div><p class="muted" style="margin:6px 0 14px">Arenada şu an arama yapan başka gladyatör bulunamadı. Biraz sonra yeniden dene${g.length?' ya da gerçek bir oyuncunun gölgesiyle dövüş: karakteri onun, hamleleri yapay zekânın':''}.</p>
@@ -1927,7 +1932,7 @@ function finish(win){B.over=true;B.busy=true;acts();hud();if(!FAST&&!(S&&S.low))
   else if(B.mode==='r'){const t=B.meta,dmg=Math.max(0,B.rs-Math.max(0,B.e.hp));gold=40+t*30+Math.round(dmg/Math.max(1,B.e.st.hp)*300*t);xp=30+t*20;note=`Boss’a ${dmg} hasar vurdun.${win?(B.rk?' Boss’u sen devirdin!':' Bu saldırıyı püskürttün, boss sendeliyor!'):''}`;raidHit(dmg,win)}
   else if(B.mode==='z'){const f=B.meta;gold=win?dgGold(f):10+f*5;xp=win?30+f*20:8+f*4;if(win&&f===S.dg.f+1){S.dg.f=f;if(dgBoss(f))gems=dgGem(f);const pt=PETS.find(p=>p[4]===f);if(pt&&!S.pets.includes(pt[0])){S.pets.push(pt[0]);if(!S.pet)S.pet=pt[0];note=`${pt[1]} yavrusu artık seninle! Karakter ekranından yanına alabilirsin.`}else note=f<DGMAX?`${f+1}. kat açıldı.`:'Zindanın dibine ulaştın!'}}
   else if(B.mode!=='a'&&!B.rk){const l=B.mode==='l';gold=win?(l?50:25)+lvl*(l?12:10):5+lvl*3;xp=win?(l?40:20)+lvl*9:8+lvl*3;note=l?'Canlı düello: lig puanı değişmez.':'Dostluk maçı: lig puanı değişmez.'}
-  else{gold=win?(B.rk?50:30)+lvl*12:5+lvl*3;xp=win?(B.rk?40:20)+lvl*9:8+lvl*3;const dl=lpDelta(B.enemy),before=lgIdx(S.lp);lpd=win?Math.round(dl.w*(evOn('blood')?1.5:1)):-Math.min(dl.l,S.lp);wkCheck();if(win)S.wk.p+=Math.max(1,lpd);else S.wk.p=Math.max(0,S.wk.p+lpd);if(win&&B.enemy.id&&!B.enemy.bot){S.af=S.af||{};(S.af[B.enemy.id]=S.af[B.enemy.id]||[]).push(Date.now())}if(win&&dl.f<1)note=dl.f?'Bu rakibi bugün tekrar yendiğin için yarım puan aldın.':'Bu rakibi bugün yeterince yendin; puan verilmedi.';S.lp+=lpd;const after=lgIdx(S.lp);
+  else{gold=win?(B.rk?50:30)+lvl*12:5+lvl*3;xp=win?(B.rk?40:20)+lvl*9:8+lvl*3;const dl=lpDelta(B.enemy),before=lgIdx(S.lp);lpd=win?Math.round(dl.w*(evOn('blood')?1.5:1)):-Math.min(dl.l,S.lp);if(ADMIN)lpd=0;else if(B.enemy.dev&&win&&S.dvw!==today()){S.dvw=today();gems+=50;note='⚒️ Yapımcıyı yendin! +50 elmas bonus.'}wkCheck();if(win)S.wk.p+=Math.max(1,lpd);else S.wk.p=Math.max(0,S.wk.p+lpd);if(win&&B.enemy.id&&!B.enemy.bot){S.af=S.af||{};(S.af[B.enemy.id]=S.af[B.enemy.id]||[]).push(Date.now())}if(win&&dl.f<1)note=dl.f?'Bu rakibi bugün tekrar yendiğin için yarım puan aldın.':'Bu rakibi bugün yeterince yendin; puan verilmedi.';S.lp+=lpd;const after=lgIdx(S.lp);
     if(after>before){note=`${LG[after][0]} Ligi’ne yükseldin!`;if(after>S.maxLg){gems+=LG_RW[after];note+=` İlk kez ulaştığın için +${LG_RW[after]} elmas.`;S.maxLg=after}}
     else if(after<before)note=`${LG[after][0]} Ligi’ne düştün. Geri dönmek için ${LG[before][1]-S.lp} puan kazan.`;
     S.sPeak=Math.max(S.sPeak|0,after);const me=BOARD.find(r=>r.me);if(me)me.lp=S.lp;BOARD.sort((a,b)=>b.lp-a.lp);arenaState='idle'}
@@ -1980,7 +1985,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(d.btab){if(B){B.tab=d.btab;sfx('click');acts()}return}
   if(d.quest){const q=QUESTS.find(x=>x[0]===d.quest);if(q&&S.q[q[0]]>=q[2]&&!S.q.got.includes(q[0])){S.q.got.push(q[0]);if(q[3]==='e')S.gems+=q[4];else if(q[3]==='o')S.ore+=q[4];else S.gold+=q[4];sfx('buy');save();render();toast('Görev ödülü alındı!')}return}
   if(d.pot){const pt=POTS.find(x=>x[0]===d.pot);if(pt&&S.gold>=pt[3]){S.gold-=pt[3];S.pot[pt[0]]++;sfx('potion');save();render()}return}
-  if(d.fight){const k=d.fight[0],i=+d.fight.slice(1);if(k==='t'){const t=tourBot(i);if(S.tut&&i<2)t.mod=i?.5:.42;startBattle(t,'t',i)}else if(k==='f'){if(FR[i])startBattle(FR[i],'f',i)}else if(OPP[i])startBattle(OPP[i],'a',i);return}
+  if(d.fight){const k=d.fight[0],i=+d.fight.slice(1);if(k==='t'){const t=tourBot(i);if(S.tut&&i<2)t.mod=i?.5:.42;startBattle(t,'t',i)}else if(k==='f'){if(FR[i])startBattle(FR[i],'f',i)}else if(k==='v'){if(DEVS[i])startBattle(DEVS[i],'a','dv')}else if(OPP[i])startBattle(OPP[i],'a',i);return}
   if(d.duel){invite(+d.duel);return}
   if(d.frt){FRT=d.frt;sfx('click');if(FRT==='clan')CLS='idle';render();$('#main').scrollTop=0;return}
   if(d.cht){CHT=d.cht;sfx('click');render();return}
@@ -2243,7 +2248,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797247483';let UPD_SHOWN=false;
+const APPV='1797247698';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
