@@ -126,6 +126,9 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
         F.query(F.collection(db, 'pisti'), F.where('inv', '==', uid), F.where('st', '==', 'wait')),
         s => cb(s.docs.map(d => ({ id: d.id, data: d.data() }))), e => console.warn(e)),
       pDel: id => F.deleteDoc(F.doc(db, 'pisti', id)),
+      refCreate: (uid, d) => F.setDoc(F.doc(db, 'refs', uid), d),
+      refList: async uid => { const s = await F.getDocs(F.query(F.collection(db, 'refs'), F.where('by', '==', uid), F.where('paid', '==', false), F.limit(60))); return s.docs.map(d => ({ id: d.id, data: d.data() })); },
+      refPay: id => F.updateDoc(F.doc(db, 'refs', id), { paid: true }),
       pEmo: (id, k, v) => F.updateDoc(F.doc(db, 'pisti', id), { [k]: v }),
       watchInvites: (uid, cb) => F.onSnapshot(
         F.query(F.collection(db, 'duels'), F.where('b', '==', uid), F.where('status', '==', 'invite')),

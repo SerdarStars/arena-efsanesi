@@ -109,6 +109,18 @@ service cloud.firestore {
             && request.resource.data.uid == resource.data.uid));
     }
     // arkadaşla pişti: linki bilen giriş yapmış herkes masayı görebilir; boş koltuğa yalnızca kendisi oturabilir
+    // davet ödülü: davet edilen kendi belgesini bir kez açar, davet eden yalnızca "paid" alanını true yapabilir
+    match /refs/{rid} {
+      allow read: if request.auth != null && (request.auth.uid == rid || resource.data.by == request.auth.uid);
+      allow create: if request.auth != null && request.auth.uid == rid
+        && request.resource.data.keys().hasOnly(['by','at','paid','n'])
+        && request.resource.data.by is string && request.resource.data.by != rid && request.resource.data.by.size() < 64
+        && exists(/databases/$(database)/documents/arena/$(request.resource.data.by))
+        && request.resource.data.paid == false
+        && request.resource.data.n is string && request.resource.data.n.size() <= 24;
+      allow update: if request.auth != null && resource.data.by == request.auth.uid && resource.data.paid == false
+        && request.resource.data.paid == true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paid']);
+    }
     match /pisti/{id} {
       allow read: if request.auth != null;
       allow create: if request.auth != null && request.resource.data.a == request.auth.uid
