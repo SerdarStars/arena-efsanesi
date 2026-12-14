@@ -360,8 +360,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797248679"></script>
-<script type="module" src="net.js?v=1797248679"></script>
+<script src="config.js?v=1797248716"></script>
+<script type="module" src="net.js?v=1797248716"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -847,7 +847,7 @@ function migrate(d){if(!d||typeof d!=='object'||!d.name)return null;const f=fres
   f.ach=Array.isArray(d.ach)?[...new Set(d.ach.filter(k=>ACH.some(a=>a[0]===k)))]:[];
   f.stit=Array.isArray(d.stit)?[...new Set(d.stit.filter(x=>typeof x==='string'&&/^S\d{1,4}-[2-6]$/.test(x)))].slice(0,100):[];
   f.title=typeof d.title==='string'&&(f.ach.includes(d.title)||f.stit.includes(d.title)||(Array.isArray(d.wt)&&['W1','W2','W3'].includes(d.title)&&d.wt.includes(d.title)))?d.title:'';
-  f.mus=typeof d.mus==='boolean'?d.mus:d.snd!==false;f.sfx=typeof d.sfx==='boolean'?d.sfx:d.snd!==false;f.low=d.low===true;f.tips=Array.isArray(d.tips)?d.tips.filter(x=>typeof x==='string').slice(0,40):[];f.dvw=typeof d.dvw==='string'?d.dvw.slice(0,12):'';f.plc=Array.isArray(d.plc)?d.plc.filter(x=>typeof x==='string').slice(-30):[];f.plw={};if(d.plw&&typeof d.plw==='object')for(const k of Object.keys(d.plw).slice(-60)){const v=d.plw[k];if(Array.isArray(v))f.plw[k]=[nn(v[0]),nn(v[1])]}f.pld=d.pld&&typeof d.pld==='object'?{day:String(d.pld.day||''),n:nn(d.pld.n)}:{day:'',n:0};f.ss=nn(d.ss);f.ep=nn(d.ep);f.an=nn(d.an);f.fg=d.fg===undefined?0:nn(d.fg);if(d.wk&&typeof d.wk==='object')f.wk={w:String(d.wk.w||'').slice(0,12),p:Math.min(nn(d.wk.p),99999)};if(d.wkl&&typeof d.wkl==='object')f.wkl={w:String(d.wkl.w||'').slice(0,12),p:Math.min(nn(d.wkl.p),99999)};f.wkc=String(d.wkc||'').slice(0,12);f.wt=Array.isArray(d.wt)?[...new Set(d.wt.filter(x=>['W1','W2','W3'].includes(x)))]:[];f.sPeak=clamp(nn(d.sPeak),0,6);
+  f.mus=typeof d.mus==='boolean'?d.mus:d.snd!==false;f.sfx=typeof d.sfx==='boolean'?d.sfx:d.snd!==false;f.low=d.low===true;f.tips=Array.isArray(d.tips)?d.tips.filter(x=>typeof x==='string').slice(0,40):[];f.dvw=typeof d.dvw==='string'?d.dvw.slice(0,12):'';f.upg={};if(d.upg&&typeof d.upg==='object')for(const k of Object.keys(d.upg).slice(0,300))if(IT[k])f.upg[k]=nn(d.upg[k]);f.plc=Array.isArray(d.plc)?d.plc.filter(x=>typeof x==='string').slice(-30):[];f.plw={};if(d.plw&&typeof d.plw==='object')for(const k of Object.keys(d.plw).slice(-60)){const v=d.plw[k];if(Array.isArray(v))f.plw[k]=[nn(v[0]),nn(v[1])]}f.pld=d.pld&&typeof d.pld==='object'?{day:String(d.pld.day||''),n:nn(d.pld.n)}:{day:'',n:0};f.ss=nn(d.ss);f.ep=nn(d.ep);f.an=nn(d.an);f.fg=d.fg===undefined?0:nn(d.fg);if(d.wk&&typeof d.wk==='object')f.wk={w:String(d.wk.w||'').slice(0,12),p:Math.min(nn(d.wk.p),99999)};if(d.wkl&&typeof d.wkl==='object')f.wkl={w:String(d.wkl.w||'').slice(0,12),p:Math.min(nn(d.wkl.p),99999)};f.wkc=String(d.wkc||'').slice(0,12);f.wt=Array.isArray(d.wt)?[...new Set(d.wt.filter(x=>['W1','W2','W3'].includes(x)))]:[];f.sPeak=clamp(nn(d.sPeak),0,6);
   if(d.cl&&typeof d.cl==='object'&&typeof d.cl.id==='string')f.cl={id:d.cl.id.slice(0,60),tag:cleanTag(d.cl.tag),name:String(d.cl.name||'').slice(0,20),n:clamp(nn(d.cl.n),1,20),sc:nn(d.cl.sc)};
   f.sty=clamp(nn(d.sty),0,STORY.length);f.mnts=Array.isArray(d.mnts)?[...new Set(d.mnts.filter(m=>mntOf(m)))]:[];f.mnt=f.mnts.includes(d.mnt)?d.mnt:'';
   if(d.ra&&typeof d.ra==='object')f.ra={day:String(d.ra.day||''),n:Math.min(nn(d.ra.n),9)};f.rbc=String(d.rbc||'').slice(0,40);f.cwc=String(d.cwc||'').slice(0,20);
@@ -927,7 +927,7 @@ function smithView(fx){const items=S.owned.map(id=>IT[id]).sort((a,b)=>(S.eq[b.s
   <h2 style="font-size:17px;margin:6px 0 8px">Eşyaların</h2><div class="smi">${items.map(x=>`<button class="${x.id===SMI?'on':''}" data-smi="${x.id}" style="border-color:${x.id===SMI?'':RC[x.r]}">${x.n}${S.up[x.id]?` <span class="ttl">+${S.up[x.id]}</span>`:''}${S.eq[x.slot]===x.id?'<br><span class="muted" style="font-size:11px">kuşanılı</span>':''}</button>`).join('')}</div>`}
 function doUpgrade(){const it=IT[SMI];if(!it||!S.owned.includes(it.id))return;const n=S.up[it.id]|0;if(n>=10)return;const c=upCost(it,n),lc=SMLUCK&&n>=3?3+n:0;
   if(S.gold<c.g)return toast('Yeterli altının yok.');if(S.ore<c.o)return toast('Yeterli demir cevherin yok. Savaş kazanarak demir topla.');if(S.gems<lc)return toast('Şans tılsımı için yeterli elmasın yok.');
-  S.gold-=c.g;S.ore-=c.o;S.gems-=lc;qCheck();S.q.u++;const ok=Math.random()*100<Math.min(100,UPC[n]+(lc?15:0));SMLUCK=false;
+  S.gold-=c.g;S.ore-=c.o;S.gems-=lc;S.upg=S.upg||{};S.upg[it.id]=(S.upg[it.id]|0)+c.g;qCheck();S.q.u++;const ok=Math.random()*100<Math.min(100,UPC[n]+(lc?15:0));SMLUCK=false;
   if(ok){S.up[it.id]=n+1;sfx('heavy');setTimeout(()=>sfx('lvl'),180);toast(`${it.n} +${n+1} oldu!`)}else{sfx('block');toast('Çekiç kaydı! Güçlendirme başarısız, eşya seviyesini korudu.')}
   save();header();smithView(ok?'ok':'no')}
 const lkey=()=>KEY+(ME?':'+ME:'');
@@ -1061,14 +1061,14 @@ function itemModal(id){const it=IT[id],has=S.owned.includes(id),on=S.eq[it.slot]
    ${act}${has&&!S.tut&&fOn('smith')?`<button class="btn dim full" data-go="tosmith" data-id="${id}" style="margin-top:8px">Demircide güçlendir${S.up[id]?' (+'+S.up[id]+')':''}</button>`:''}${has&&!on&&!S.tut&&fOn('smith')&&id!=='tahta'?`<button class="btn dim full" data-go="melt" data-id="${id}" style="margin-top:8px">Sat / Erit · ${meltTxt(meltVal(id))}</button>`:''}<button class="btn dim full" data-go="close" style="margin-top:8px">Kapat</button>`)}
 /* ---------- sat / erit ---------- */
 function meltVal(id){const it=IT[id],n=S.up[id]|0;let g=it.cur==='g'?Math.round(it.p*.15/10)*10:0,e=it.cur==='e'&&it.p>0?Math.round(it.p*.12):0,o=[1,2,3,5][it.r]||1;
-  for(let k=0;k<n;k++){const c=upCost(it,k);g+=Math.round(c.g*.4/10)*10;o+=Math.floor(c.o*.5)}return{g,e,o}}
+  g+=Math.round(((S.upg&&S.upg[id])|0)*.4/10)*10;for(let k=0;k<n;k++)o+=Math.floor(Math.ceil((k+1)*1.5)*.5*.66);return{g,e,o}}
 const meltTxt=v=>[v.g?money(v.g,'g'):'',v.e?money(v.e,'e'):'',v.o?money(v.o,'o'):''].filter(Boolean).join(' ');
 function meltAsk(id){const it=IT[id],v=meltVal(id),rare=!(it.p>0);
   modal(`<div class="big" style="font-size:22px">${esc(it.n)}${S.up[id]?' +'+S.up[id]:''} eritilsin mi?</div><p class="muted c" style="margin:6px 0">Karşılığında alacakların:</p><p class="c" style="font-size:20px;margin:0 0 10px"><b>${meltTxt(v)}</b></p>
-   ${rare?`<p class="c" style="color:#ff8a7a;font-size:14px;margin:0 0 10px">Bu özel bir ödül; mağazada satılmaz.${WSC.has(id)?' Çarktan yeniden çıkabilir.':' Bir daha elde edemeyebilirsin.'}</p>`:''}${S.up[id]?'<p class="muted c" style="font-size:13.5px;margin:0 0 10px">Güçlendirmeye harcadığın altının %40’ı ve demirin yarısı geri döner.</p>':''}
+   ${rare?`<p class="c" style="color:#ff8a7a;font-size:14px;margin:0 0 10px">Bu özel bir ödül; mağazada satılmaz.${WSC.has(id)?' Çarktan yeniden çıkabilir.':' Bir daha elde edemeyebilirsin.'}</p>`:''}${S.up[id]?'<p class="muted c" style="font-size:13.5px;margin:0 0 10px">Güçlendirmeye harcadığın altının %40’ı ve demirin bir kısmı geri döner.</p>':''}
    <div class="row"><button class="btn dim" data-go="close">Vazgeç</button><button class="btn red" data-go="meltok" data-id="${id}">Erit</button></div>`)}
 function meltDo(id){const it=IT[id];if(!it||!S.owned.includes(id)||Object.values(S.eq).includes(id)||id==='tahta')return;const v=meltVal(id);
-  S.owned=S.owned.filter(x=>x!==id);delete S.up[id];if(SMI===id)SMI=null;S.gold+=v.g;S.gems+=v.e;S.ore+=v.o;sfx('buy');save();closeModal();render();toast(`${it.n} eritildi: `+[v.g?v.g+' altın':'',v.e?v.e+' elmas':'',v.o?v.o+' demir':''].filter(Boolean).join(', '))}
+  S.owned=S.owned.filter(x=>x!==id);delete S.up[id];if(S.upg)delete S.upg[id];if(SMI===id)SMI=null;S.gold+=v.g;S.gems+=v.e;S.ore+=v.o;sfx('buy');save();closeModal();render();toast(`${it.n} eritildi: `+[v.g?v.g+' altın':'',v.e?v.e+' elmas':'',v.o?v.o+' demir':''].filter(Boolean).join(', '))}
 
 /* ---------- turnuva ---------- */
 let TOURT='hub';
@@ -2271,7 +2271,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797248679';let UPD_SHOWN=false;
+const APPV='1797248716';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
