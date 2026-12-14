@@ -374,8 +374,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797259421"></script>
-<script type="module" src="net.js?v=1797259421"></script>
+<script src="config.js?v=1797270528"></script>
+<script type="module" src="net.js?v=1797270528"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1147,7 +1147,7 @@ function arenaView(){const i=lgIdx(S.lp),[ln,,lc]=LG[i],nx=LG[i+1],lo=LG[i][1],p
    <p class="muted" style="font-size:13.5px;margin:6px 0">Sezon 15 gün sürer. Sonunda bu sezon ulaştığın <b>en yüksek lige</b> göre ödül alırsın, lig puanın yarıya iner. Bu sezonki zirven: <b style="color:${LG[Math.max(S.sPeak|0,i)][2]}">${LG[Math.max(S.sPeak|0,i)][0]}</b></p>
    <table><tbody>${LG.map((l,k)=>`<tr class="${k===Math.max(S.sPeak|0,i)?'me':''}"><td style="color:${l[2]};font-weight:800">${l[0]}</td><td style="white-space:nowrap">${money(SZ_RW[k][0],'e')} ${money(SZ_RW[k][1],'o')}</td><td class="muted" style="font-size:12.5px">${[k>=2?'Sezon unvanı':'',k>=4?'Sezon Alevi aurası':'',k>=6?'Şampiyon Kanatları':''].filter(Boolean).join(', ')}</td></tr>`).join('')}</tbody></table></details></div>
    <button class="mmbtn big" data-go="mmfind"><span class="ic">⚔️</span><span style="flex:1"><b>Rakip bul</b><small id="mmon">${ONLINE?`Şu an çevrimiçi: ${ONLINE} gladyatör`:'Önce gerçek oyuncu aranır, yoksa dengi bir gladyatör gelir'}</small></span><span style="font-size:22px">›</span></button>
-   <p class="muted" style="margin:-4px 0 12px;font-size:13px">Önce sana denk bir gerçek oyuncu aranır, bulunursa <b style="color:#ff5a4a">canlı</b> dövüşürsün. 10 saniyede kimse çıkmazsa gücüne yakın bir gladyatörle eşleşirsin.${lgIdx(S.lp)>=2?' <b style="color:var(--gold)">Ligin yükseldikçe rakiplerin de güçlenir ve hamlelerini okumaya başlar.</b>':''}</p>
+   <p class="muted" style="margin:-4px 0 12px;font-size:13px">Önce sana denk bir gerçek oyuncu aranır, bulunursa <b style="color:#ff5a4a">canlı</b> dövüşürsün. Birkaç saniyede kimse çıkmazsa gücüne yakın bir gladyatörle eşleşirsin.${lgIdx(S.lp)>=2?' <b style="color:var(--gold)">Ligin yükseldikçe rakiplerin de güçlenir ve hamlelerini okumaya başlar.</b>':''}</p>
    ${fOn('event')?'<div id="wkb" class="panel"></div>':''}
    <div id="devc"></div>
    <h2 style="font-size:18px;margin:18px 0 8px">Genel sıralama</h2><div id="board" class="panel" style="padding:6px 10px"></div>`;
@@ -1221,13 +1221,13 @@ async function loadArena(){arenaState='loading';drawOpps();let real=[];
 
 /* ---------- çevrimiçi rakip bul (canlı, dereceli) ---------- */
 let MM=null,ONLINE=0,DEVS=[];
-function mmDraw(){const el=$('#mmst');if(!el||!MM||MM.busy)return;const ms=Date.now()-MM.t0,sec=Math.floor(ms/1000);el.innerHTML=`Gerçek oyuncu aranıyor… <b>${sec} sn</b>${ONLINE?` · çevrimiçi ${ONLINE} gladyatör`:''}`;const b=$('#mmbar');if(b)b.style.width=Math.min(100,ms/MMWAIT*100)+'%'}
-const MMWAIT=10000;
+function mmDraw(){const el=$('#mmst');if(!el||!MM||MM.busy)return;const ms=Date.now()-MM.t0,sec=Math.floor(ms/1000);el.innerHTML=`Gerçek oyuncu aranıyor… <b>${sec} sn</b>${ONLINE?` · çevrimiçi ${ONLINE} gladyatör`:''}`;const b=$('#mmbar');if(b)b.style.width=Math.min(100,ms/mmWait()*100)+'%'}
+const mmWait=()=>ONLINE>1?7000:3500;
 async function mmStart(){if(MM)return;
   MM={t0:Date.now(),beat:0,busy:0,off:!DB||!ME};
   modal(`<div class="c"><div class="mmspin">⚔️</div><div class="big" style="font-size:24px;margin-top:6px">Rakip aranıyor</div><p class="muted" id="mmst" style="margin:6px 0 12px">Aranıyor…</p>
    <div class="mmbar"><i id="mmbar"></i></div><p class="muted" style="font-size:13.5px;margin:0 0 14px">Gerçek bir oyuncu bulunursa canlı dövüşürsün. Kimse çıkmazsa gücüne denk bir gladyatör gelir.</p>
-   <button class="btn dim full" data-go="mmcancel">Vazgeç</button></div>`);
+   <div style="display:grid;gap:8px"><button class="btn red full" data-go="mmskip">Beklemeden başla</button><button class="btn dim full" data-go="mmcancel">Vazgeç</button></div></div>`);
   if(MM.off){MM.iv=setInterval(mmTick,500);return}
   try{await NET.mmSet(ME,{uid:ME,name:S.name,lvl:S.lvl,lp:S.lp,pw:Math.round(myPow()),ts:Date.now(),st:'wait',duel:'',by:'',...(ADMIN?{dev:true}:{})})}catch(e){console.warn(e);mmDone();closeModal();return toast('Arama başlatılamadı. Biraz sonra yeniden dene.')}
   if(!MM)return;MM.unsub=NET.mmWatch(ME,d=>{if(!MM||!d)return;if(d.st==='match'&&d.duel&&d.by!==ME&&!MM.busy){MM.busy=1;mmJoin(d.duel)}});
@@ -1235,7 +1235,7 @@ async function mmStart(){if(MM)return;
 function mmDone(){if(!MM)return;clearInterval(MM.iv);try{MM.unsub&&MM.unsub()}catch(e){}MM=null}
 function mmCancel(){const off=MM&&MM.off;mmDone();if(!off)NET.mmDel(ME).catch(()=>{});closeModal()}
 async function mmTick(){const m=MM;if(!m)return;if(!m.busy&&!$('#mmst')){mmDone();if(!m.off)NET.mmDel(ME).catch(()=>{});return}mmDraw();if(m.busy)return;const now=Date.now();
-  if(now-m.t0>MMWAIT){m.busy=1;mmTimeout();return}
+  if(now-m.t0>mmWait()){m.busy=1;mmTimeout();return}
   if(m.off||m.q||now-(m.lt||0)<2400)return;m.lt=now;
   if(now-m.beat>6000){m.beat=now;NET.mmTouch(ME,now).catch(()=>{})}
   let list=[];m.q=1;try{list=await NET.mmList()}catch(e){m.q=0;return}m.q=0;if(MM!==m||m.busy)return;
@@ -1269,7 +1269,7 @@ function mmTimeout(){const off=MM&&MM.off;mmDone();if(!off)NET.mmDel(ME).catch((
   const el=$('#modal .c');if(!el)return;el.innerHTML=`<div class="mmfound">${doll(o.look,o.eq,{still:1,vb:'30 -4 100 110'})}</div><div class="muted" style="font-size:13px">Rakip bulundu</div><div class="big" style="font-size:24px;margin:2px 0">${o.ctag?`<span class="ctag">${esc(o.ctag)}</span>`:''}${esc(o.name)}</div>
    <div class="muted">Sv ${o.lvl} · Güç ${pw} <span style="font-size:13px">(sen ${myPow()})</span></div><div style="margin:4px 0 0">${lgBadge(o.lp)} <span class="muted">${o.lp} puan</span></div>
    <div style="font-size:13.5px;margin-top:6px"><span class="up">Kazanırsan +${d.w}</span> <span class="muted">·</span> <span class="dn">Kaybedersen −${d.l}</span></div>`;
-  sfx('crowd');setTimeout(()=>{if(B||!$('#modal .mmfound'))return;closeModal();if(!S)return;const i=OPP.indexOf(o);startBattle(o,'a',i>=0?i:'mm')},1700)}
+  sfx('crowd');setTimeout(()=>{if(B||!$('#modal .mmfound'))return;closeModal();if(!S)return;const i=OPP.indexOf(o);startBattle(o,'a',i>=0?i:'mm')},1100)}
 
 /* ---------- taverna ---------- */
 const CASINO_ON=false; // App Store sürümünde blackjack ve ruleti kapatmak için false yap
@@ -2128,6 +2128,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='leavepts'){if(B&&B.live)liveStop(B.live);STOUT=null;STNEXT=false;closeModal();$('#battle').classList.remove('on');B=null;TAB='char';CHT='canta';render();setTimeout(()=>{const a=$('#main [data-attr],#main .attr');if(a)a.scrollIntoView({block:'center',behavior:'smooth'})},100);return}
   if(go==='mmfind'){mmStart();return}
   if(go==='mmcancel'){mmCancel();return}
+  if(go==='mmskip'){if(MM&&!MM.busy){MM.busy=1;mmTimeout()}return}
   if(go==='emo'){const b=$('#emobar');if(b)b.hidden=!b.hidden;return}
   if(go==='mmagain'){closeModal();mmStart();return}
   if(go==='plmenu'){plMenu();return}
@@ -2335,7 +2336,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797259421';let UPD_SHOWN=false;
+const APPV='1797270528';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
