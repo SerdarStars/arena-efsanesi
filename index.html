@@ -147,6 +147,13 @@ nav button.on{color:var(--gold);background:linear-gradient(#2a160f,#140a07)}
 .br{transform-origin:80px 186px;animation:breathe 2.8s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.012,1.022) translateY(-.5px)}}
 .aura{animation:pulse 2.4s ease-in-out infinite}
+.stormaura{animation:stpulse 1.6s ease-in-out infinite}@keyframes stpulse{0%,100%{opacity:.75}45%{opacity:1}50%{opacity:.35}55%{opacity:1}}
+.storm .bolt{opacity:0;filter:drop-shadow(0 0 4px #7fd4ff) drop-shadow(0 0 10px #36a3ff) drop-shadow(0 0 18px #36a3ff);animation:bolt 2.6s linear infinite}
+.storm .b2{animation-delay:.7s}.storm .b3{animation-delay:1.35s}.storm .b4{animation-delay:1.9s}
+@keyframes bolt{0%,7%,100%{opacity:0}1%{opacity:1}2.5%{opacity:.25}4%{opacity:1}6%{opacity:.6}}
+.storm .spk{opacity:0;animation:spk 2.2s ease-out infinite}.storm .k2{animation-delay:.5s}.storm .k3{animation-delay:1s}.storm .k4{animation-delay:1.5s}.storm .k5{animation-delay:1.8s}
+@keyframes spk{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+.wglow{filter:drop-shadow(0 0 3px #7fd4ff) drop-shadow(0 0 6px #36a3ff);animation:wgl 1.3s ease-in-out infinite}@keyframes wgl{50%{filter:drop-shadow(0 0 1px #7fd4ff)}}
 @keyframes pulse{50%{opacity:.55}}
 </style>
 <div id="app">
@@ -352,8 +359,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797247698"></script>
-<script type="module" src="net.js?v=1797247698"></script>
+<script src="config.js?v=1797248366"></script>
+<script type="module" src="net.js?v=1797248366"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -526,7 +533,11 @@ const IT={};
 ['moraura','aura','Mor Fırtına','aura','#b36bff','',295,'e',14,3,{crit:7,agi:4}],
 ['kanaura','aura','Kan Sisi','aura','#d01a2a','',11110,'g',18,2,{atk:8}],
 ['gunesaura','aura','Güneş Halkası','aura','#ffdd55','',365,'e',22,3,{atk:6,def:6}],
-['titanaura','aura','Titan Ruhu','aura','#7fe3ff','',430,'e',26,3,{atk:8,hp:40}]
+['titanaura','aura','Titan Ruhu','aura','#7fe3ff','',430,'e',26,3,{atk:8,hp:40}],
+['firmig','head','Fırtına Tanrısı Miğferi','galea','#dbe9ff','#36a3ff',38000,'g',30,3,{def:24,hp:50,crit:4}],
+['firzirh','body','Fırtına Tanrısı Zırhı','plate','#22346e','#9fe0ff',52000,'g',30,3,{def:38,hp:75}],
+['firetek','legs','Fırtına Tanrısı Eteği','royalskirt','#16224a','#7fd4ff',34000,'g',30,3,{def:22,hp:40,agi:6}],
+['firmizrak','weapon','Jüpiter’in Şimşeği','bolt','#e8f6ff','#36a3ff',58000,'g',30,3,{atk:55,crit:10},'thunder']
 ].forEach(([id,slot,n,st,c1,c2,p,cur,lv,r,s,sp,pv])=>IT[id]={id,slot,n,st,c1,c2,p,cur,lv,r,s,sp,pv});
 const POTMAX=3;// savaş başına her iksirden en fazla
 const POTS=[['hp','Can İksiri','Savaşta %40 can yeniler · savaş başına en fazla 3',200,'#e0453a'],['rage','Öfke İksiri','Savaşta +50 enerji verir · savaş başına en fazla 3',220,'#3fd0c0']];
@@ -580,6 +591,8 @@ function doll(L,eq,o={}){
   let s='';
   // arka katmanlar
   if(A)s+=`<defs><radialGradient id="a${u}"><stop offset="0" stop-color="${A.c1}" stop-opacity=".8"/><stop offset=".55" stop-color="${A.c1}" stop-opacity=".28"/><stop offset="1" stop-color="${A.c1}" stop-opacity="0"/></radialGradient></defs><ellipse class="aura" cx="80" cy="112" rx="80" ry="112" fill="url(#a${u})"/>`;
+  const STORM=['firmig','firzirh','firetek','firmizrak'].every(x=>eq&&Object.values(eq).includes(x));
+  if(STORM)s+=`<defs><radialGradient id="st${u}"><stop offset="0" stop-color="#7fd4ff" stop-opacity=".7"/><stop offset=".6" stop-color="#3a7bff" stop-opacity=".28"/><stop offset="1" stop-color="#3a7bff" stop-opacity="0"/></radialGradient></defs><ellipse class="${o.still?'':'stormaura'}" cx="80" cy="110" rx="78" ry="108" fill="url(#st${u})"/>`;
   s+=`<ellipse cx="80" cy="188" rx="38" ry="6" fill="#000" opacity=".35"/>`;
   if(Wg){const p=Wg.st==='feather'?'M72 72 Q40 26 4 42 Q20 54 10 64 Q28 70 18 82 Q38 86 30 100 Q52 98 70 92Z':'M72 72 Q50 26 6 26 L22 48 L4 58 L26 68 L10 82 L34 82 L28 102 Q52 92 70 92Z';
     const det=Wg.st==='feather'?`<path d="M68 78 Q40 60 14 60 M66 84 Q40 76 22 82 M64 90 Q48 88 32 98" stroke="${Wg.c2}" stroke-width="1.5" fill="none"/>`:`<path d="M70 74 L22 48 M70 80 L26 68 M68 88 L34 82" stroke="${Wg.c2}" stroke-width="1.6" fill="none"/>`;
@@ -665,6 +678,7 @@ function doll(L,eq,o={}){
     if(W.st==='mace')w=`<rect x="107" y="62" width="4.5" height="56" rx="2" fill="${c2}"/><circle cx="109" cy="54" r="11" fill="${c1}" stroke="#4a4e54" stroke-width="1.5"/>`+[0,45,90,135,180,225,270,315].map(a=>`<path d="M109 41 L111.5 45 L106.5 45Z" fill="#c9ccd1" transform="rotate(${a} 109 54)"/>`).join('');
     if(W.st==='dagger')w=`<rect x="107" y="99" width="4" height="13" fill="${c2}"/><path d="M106.5 98 L106.5 74 L109 64 L111.5 74 L111.5 98Z" fill="${c1}" style="filter:drop-shadow(0 0 4px ${c1})"/><rect x="102" y="96" width="14" height="3.5" rx="1.5" fill="#3a3a3a"/>`;
     if(W.st==='axe2')w=`<rect x="107" y="34" width="4.5" height="90" rx="2" fill="${c2}"/><path d="M111 42 Q132 34 134 54 Q132 74 111 66Z M107 42 Q86 34 84 54 Q86 74 107 66Z" fill="${c1}" stroke="#6d7177"/><path d="M109 26 L112 36 L106 36Z" fill="${c1}"/>`;
+    if(W.st==='bolt')w=`<rect x="107.6" y="26" width="3" height="104" rx="1.5" fill="#2b3550"/><rect x="106.4" y="98" width="5.4" height="10" rx="1.5" fill="${c2}"/><path class="wglow" d="M111 32 L104 16 L110 17 L103 -6 L118 20 L112 19 L116 32Z" fill="${c1}" stroke="${c2}" stroke-width="1.3" stroke-linejoin="round"/>`;
     if(W.st==='scimitar')w=`<rect x="107" y="100" width="4" height="15" fill="#3a2414"/><path d="M106 98 L106 72 Q106 46 121 30 Q115 54 113 72 L112.5 98Z" fill="${c1}" stroke="#5f6268" stroke-width=".6"/><path d="M108 96 L108 72 Q108 52 117 38" stroke="#fff" stroke-opacity=".55" stroke-width="1" fill="none"/><path d="M99 97 Q109 92 119 97 L119 100 Q109 96 99 100Z" fill="${c2}"/><circle cx="109" cy="117" r="3" fill="${c2}"/>`;
     if(W.st==='hammer')w=`<rect x="107" y="40" width="4.5" height="84" rx="2" fill="${c2}"/><rect x="93" y="27" width="32" height="18" rx="3" fill="${c1}" stroke="#4a4e54" stroke-width="1.5"/><rect x="93" y="33" width="32" height="5" fill="#00000030"/><path d="M106 27 L109 15 L112 27Z" fill="${c1}" stroke="#4a4e54"/><rect x="105.5" y="45" width="7.5" height="5" rx="1" fill="#4a4e54"/>`;
     if(W.st==='trident')w=`<rect x="107.5" y="16" width="3.2" height="118" rx="1.5" fill="${c2}"/><path d="M98 28 L98 8 L101 2 L104 8 L104 22 L114 22 L114 8 L117 2 L120 8 L120 28Z M106.5 22 L106.5 4 L109 -6 L111.5 4 L111.5 22Z" fill="${c1}" stroke="#6d7177" stroke-width=".8"/>`;
@@ -677,6 +691,10 @@ function doll(L,eq,o={}){
     if(Sh.st==='kite')b+=`<path d="M49 80 L66 88 L63 116 L49 134 L35 116 L32 88Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><path d="M49 92 Q56 98 52 104 Q60 106 54 114 Q50 110 49 118 Q48 110 44 114 Q38 106 46 104 Q42 98 49 92Z" fill="${c2}"/>`;}
   if(N&&N.st==='ring')b+=`<circle cx="109" cy="107" r="2.6" fill="none" stroke="${N.c1}" stroke-width="2" style="filter:drop-shadow(0 0 3px ${N.c1})"/>`;
   s+=`<g class="${o.still?'':'br'}">${b}</g>`;
+  if(STORM&&!o.still)s+=`<g class="storm" fill="none" stroke="#f2fbff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+   <path class="bolt b1" d="M30 18 L40 40 L33 42 L46 66 L38 68 L50 92"/><path class="bolt b2" d="M134 30 L124 50 L131 52 L118 76 L126 78 L114 100"/>
+   <path class="bolt b3" d="M24 120 L38 132 L31 138 L46 150"/><path class="bolt b4" d="M140 118 L128 134 L135 139 L122 156"/>
+   <circle class="spk k1" cx="58" cy="150" r="2" fill="#bfe9ff" stroke="none"/><circle class="spk k2" cx="104" cy="160" r="1.8" fill="#bfe9ff" stroke="none"/><circle class="spk k3" cx="80" cy="140" r="1.6" fill="#fff" stroke="none"/><circle class="spk k4" cx="44" cy="96" r="1.6" fill="#bfe9ff" stroke="none"/><circle class="spk k5" cx="118" cy="92" r="1.8" fill="#fff" stroke="none"/></g>`;
   const vb=o.vb||'0 -8 160 215';
   return `<svg class="dl" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;
 }
@@ -686,7 +704,8 @@ const SETS=[['lejyon','Lejyon Seti',['lgmig','lgzirh','lgetek','lgkalkan'],{def:
  ['golge','Gölge Avcısı Seti',['gaskuk','gaszirh','gaspant','gashancer'],{agi:6},{crit:6,atkP:.06}],
  ['kuzey','Kuzey Kurdu Seti',['kkmig','kkzirh','kkdiz','kkbalta'],{hp:40},{atkP:.08,hpP:.05}],
  ['gunes','Güneş İmparatoru Seti',['gitac','gizirh','gietek','gikilic'],{atk:8},{atkP:.06,hpP:.06,crit:3}],
- ['talih','Talih Seti · Şans Çarkı',['crmig','crpel','crkanat','craura'],{crit:4,agi:4},{atkP:.07,hpP:.07,crit:4}]];
+ ['talih','Talih Seti · Şans Çarkı',['crmig','crpel','crkanat','craura'],{crit:4,agi:4},{atkP:.07,hpP:.07,crit:4}],
+ ['firtina','Fırtına Tanrısı Seti ⚡',['firmig','firzirh','firetek','firmizrak'],{atk:10,crit:4},{atkP:.10,hpP:.10,crit:5}]];
 const SETOF={};SETS.forEach(st=>st[2].forEach(id=>SETOF[id]=st));
 const bTxt=b=>Object.entries(b).map(([k,v])=>k.endsWith('P')?`${STN[k.slice(0,-1)]} +%${Math.round(v*100)}`:`${STN[k]} +${v}${k==='crit'?'%':''}`).join(', ');
 const setN=(st,eq)=>st[2].filter(id=>Object.values(eq||{}).includes(id)).length;
@@ -2248,7 +2267,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797247698';let UPD_SHOWN=false;
+const APPV='1797248366';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
