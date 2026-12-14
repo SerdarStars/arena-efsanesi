@@ -47,6 +47,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .ftr .petw{left:-6%;bottom:-3%;width:36%;z-index:-1}
 .pets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ftr .petw.fly,.petw.fly{left:2%;bottom:68%;width:40%;z-index:4;animation:tbhov 2.2s ease-in-out infinite}.petw.fly svg{animation:none}.petw.fly .tbird>ellipse:nth-of-type(2){display:none}@keyframes tbhov{50%{transform:translateY(-7%)}}
+.pgw{transform-box:fill-box;transform-origin:85% 95%;animation:pgflap 1.3s ease-in-out infinite}.pgw.bk{animation-delay:-.1s;opacity:.9}
+@keyframes pgflap{50%{transform:rotate(16deg) scaleY(.82)}}
+.pgau{animation:stpulse 1.5s ease-in-out infinite}
+.pgm{animation:pgmane .5s steps(2) infinite;filter:drop-shadow(0 0 3px #36a3ff)}@keyframes pgmane{50%{opacity:.75;transform:translateY(-1px)}}
+.pgt{transform-box:fill-box;transform-origin:100% 10%;animation:pgtail 1.6s ease-in-out infinite;filter:drop-shadow(0 0 3px #36a3ff)}@keyframes pgtail{50%{transform:rotate(-8deg)}}
+.pge{filter:drop-shadow(0 0 2px #7fd4ff) drop-shadow(0 0 5px #36a3ff)}
+.pgb polyline,.pgz{opacity:0;filter:drop-shadow(0 0 3px #7fd4ff) drop-shadow(0 0 8px #36a3ff);animation:bolt 2.4s linear infinite}.pgb .q2{animation-delay:.8s}.pgb .q3{animation-delay:1.6s}.pgz{animation-duration:1.7s}
+.pgs{opacity:0;animation:spk 2s ease-out infinite}.pgs.s2{animation-delay:.5s}.pgs.s3{animation-delay:1s}.pgs.s4{animation-delay:1.5s}
 .tbird .tbw{transform-origin:28px 27px;animation:tbflap .9s ease-in-out infinite}.tbird .tbw.bk{animation-delay:-.08s}
 @keyframes tbflap{50%{transform:rotate(-14deg) scaleY(.86)}}
 .tbird .tbau{animation:stpulse 1.4s ease-in-out infinite}
@@ -383,8 +391,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797271120"></script>
-<script type="module" src="net.js?v=1797271120"></script>
+<script src="config.js?v=1797274691"></script>
+<script type="module" src="net.js?v=1797274691"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -805,9 +813,21 @@ function evPanel(){evCheck();const e=evNow();return`<div class="panel evp"><div 
   <div class="xp" style="height:8px"><i style="width:${Math.min(100,S.ev.p/30*100)}%"></i></div><div class="muted" style="font-size:12.5px;margin:4px 0 6px">${S.ev.p} / 30 puan</div>
   ${EVT.map(([n,r],i)=>{const got=S.ev.got.includes(i),ok=S.ev.p>=n;return`<div class="qst"><div><b>${n} zafer</b> <span class="muted" style="font-size:13px">${[r.e?money(r.e,'e'):'',r.o?money(r.o,'o'):'',r.it?`<b style="color:${RC[3]}">${IT[e[3]].n}</b>`:''].filter(Boolean).join(' ')}</span></div>${got?'<span class="muted">Alındı</span>':ok?`<button class="btn qbtn" data-evr="${i}">Al</button>`:'<span class="muted">Kilitli</span>'}</div>`}).join('')}</div>`}
 /* ---------- binekler ---------- */
-const MOUNTS=[['at','Kır At','Çeviklik +5',{agi:5},'g',3300,5],['kara','Kara Savaş Atı','Saldırı +%5, çeviklik +4',{atkP:.05,agi:4},'g',9900,10],['dkurt','Dev Kurt','Kritik +5, çeviklik +5',{crit:5,agi:5},'e',220,6],['fil','Savaş Fili','Can +%12, savunma +%8',{hpP:.12,defP:.08},'e',350,8]];
+const MOUNTS=[['at','Kır At','Çeviklik +5',{agi:5},'g',3300,5],['kara','Kara Savaş Atı','Saldırı +%5, çeviklik +4',{atkP:.05,agi:4},'g',9900,10],['dkurt','Dev Kurt','Kritik +5, çeviklik +5',{crit:5,agi:5},'e',220,6],['fil','Savaş Fili','Can +%12, savunma +%8',{hpP:.12,defP:.08},'e',350,8],['pegasus','Fırtına Pegasusu ⚡','Saldırı +%8, can +%8, çeviklik +8, kritik +5 · Fırtına Seti’yle saldırı ve can +%5 daha',{atkP:.08,hpP:.08,agi:8,crit:5},'e',10000,30]];
 const mntOf=id=>MOUNTS.find(m=>m[0]===id);
 function mountParts(id){const L=(x,c,y0=118,y1=198,w=10)=>`<rect x="${x}" y="${y0}" width="${w}" height="${y1-y0}" rx="${w/2}" fill="${c}"/><rect x="${x-1}" y="${y1-6}" width="${w+2}" height="7" rx="2" fill="#2a1a10"/>`;
+  if(id==='pegasus'){const c='url(#pgb)',d='#7f93b8',hf=x=>`<rect x="${x-1}" y="192" width="12" height="7" rx="2" fill="#ffd23a"/>`,Lp=(x,cc)=>`<rect x="${x}" y="118" width="10" height="80" rx="5" fill="${cc}"/>${hf(x)}<polyline class="pgz" points="${x-3},199 ${x+2},192 ${x-1},189 ${x+5},183" fill="none" stroke="#f2fbff" stroke-width="2"/>`;
+    const wing=(cls,f,st)=>`<g transform="translate(${cls==='bk'?-30:-44} ${cls==='bk'?-34:-26}) scale(1.45)"><g class="pgw ${cls}"><path d="M70 80 Q48 30 -6 6 Q8 22 0 28 Q16 34 10 42 Q26 46 22 56 Q38 58 38 68 Q52 70 56 84Z" fill="${f}" stroke="${st}" stroke-width="1.5"/><path d="M60 74 Q40 40 6 20 M52 74 Q34 50 12 38 M46 78 Q32 62 22 54" stroke="${st}" stroke-width="1.2" fill="none" opacity=".7"/><path d="M44 52 L34 44 L40 43 L30 34" stroke="#ffe25a" stroke-width="2.2" fill="none" stroke-linejoin="round"/></g></g>`;
+    return{dy:-42,back:`<defs><linearGradient id="pgb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset="1" stop-color="#9fb4d8"/></linearGradient><radialGradient id="pga"><stop offset="0" stop-color="#7fd4ff" stop-opacity=".55"/><stop offset=".6" stop-color="#3a7bff" stop-opacity=".18"/><stop offset="1" stop-color="#3a7bff" stop-opacity="0"/></radialGradient><linearGradient id="pgw" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#cfe6ff"/><stop offset="1" stop-color="#3f7dff"/></linearGradient></defs>
+      <ellipse class="pgau" cx="90" cy="110" rx="120" ry="90" fill="url(#pga)"/>${wing('bk','#2a56c0','#9fdcff')}${Lp(38,d)}${Lp(120,d)}
+      <g class="pgt"><path d="M22 90 Q-6 92 -4 128 Q4 112 12 118 Q2 136 14 146 Q16 124 26 104Z" fill="#36a3ff"/><path d="M22 92 Q4 98 6 122 Q12 108 24 102Z" fill="#bff0ff"/></g>${wing('fr','url(#pgw)','#e9fbff')}`,
+     front:`<ellipse cx="80" cy="100" rx="62" ry="25" fill="${c}"/><path d="M36 84 Q80 72 126 86 L124 100 Q80 92 38 102Z" fill="#1d3a8a"/><path d="M36 84 Q80 72 126 86" stroke="#ffd23a" stroke-width="2.5" fill="none"/><path d="M62 74 Q80 70 98 74 L96 86 L64 86Z" fill="#14205a"/><path d="M76 76 L82 80 L78 81 L84 86" stroke="#ffe25a" stroke-width="2" fill="none"/>${Lp(50,c)}${Lp(132,c)}
+      <path d="M118 92 Q130 50 150 32 L164 40 Q150 64 142 104Z" fill="${c}"/><path d="M146 30 Q172 22 186 42 Q184 52 172 50 L158 48Z" fill="${c}"/><path d="M146 30 Q166 24 180 36 L178 42 Q164 34 150 38Z" fill="#1d3a8a"/><path d="M150 31 L172 27" stroke="#ffd23a" stroke-width="2"/>
+      <g class="pgm"><path d="M126 58 Q128 34 146 22 L140 34 L152 24 L148 38 L158 30 L150 44 Q140 46 134 68Z" fill="#36a3ff"/><path d="M130 56 Q134 40 146 28 L142 40 L152 34 L140 52Z" fill="#bff0ff"/></g>
+      <path d="M150 26 L148 10 L158 24Z" fill="#e9f2ff"/><path d="M151 22 L150 13 L155 21Z" fill="#9fb4d8"/>
+      <circle class="pge" cx="166" cy="36" r="3" fill="#e9fdff"/><circle cx="166.6" cy="36" r="1.3" fill="#36a3ff"/>
+      <g class="pgb" fill="none" stroke="#f2fbff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><polyline class="q1" points="-20,60 -8,70 -16,74 -2,90"/><polyline class="q2" points="196,90 186,102 194,106 182,122"/><polyline class="q3" points="100,40 110,30 104,26 116,14"/></g>
+      <g fill="#bff0ff"><circle class="pgs s1" cx="30" cy="150" r="2"/><circle class="pgs s2" cx="150" cy="140" r="1.7"/><circle class="pgs s3" cx="96" cy="128" r="2"/><circle class="pgs s4" cx="180" cy="60" r="1.6"/></g>`}}
   if(id==='fil'){const c='#8d8f96',d='#6b6d73';return{dy:-58,back:`${L(30,d,120,198,20)}${L(112,d,120,198,20)}<path d="M8 95 Q-4 110 2 130" stroke="${c}" stroke-width="5" fill="none"/>`,
     front:`<ellipse cx="78" cy="98" rx="74" ry="44" fill="${c}"/><path d="M40 60 h70 v24 h-70z" fill="#8c1c1c"/><path d="M40 60 h70 v6 h-70z" fill="#e2b23c"/>${L(48,c,125,198,22)}${L(128,c,125,198,22)}<circle cx="154" cy="82" r="30" fill="${c}"/><ellipse cx="140" cy="84" rx="16" ry="24" fill="${d}"/><path d="M176 92 Q192 130 178 160 Q174 168 168 160 Q180 130 166 104Z" fill="${c}"/><path d="M168 104 Q184 112 190 104" stroke="#f4efe4" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="164" cy="74" r="3" fill="#111"/>`}}
   if(id==='dkurt'){const c='#7d8086',d='#5c5f65';return{dy:-38,back:`${L(40,d)}${L(122,d)}<path d="M18 92 Q-14 80 -10 120 Q2 104 22 104Z" fill="${c}"/>`,
@@ -858,7 +878,7 @@ function stats(attr,eq,lvl,up,pet,mnt){
   for(const s of SLOTS){const it=eq[s]&&IT[eq[s]];if(it){const v=itS(it,lvl,up?(up[it.id]|0):0);for(const k in v)t[k]+=v[k]}}
   const pc={atk:0,hp:0,def:0},add=x=>{for(const k in x){if(k.endsWith('P'))pc[k.slice(0,-1)]+=x[k];else t[k]+=x[k]}};
   for(const st of SETS){const n=setN(st,eq);if(n>=2)add(st[3]);if(n>=4)add(st[4])}
-  const pp=pet&&petOf(pet);if(pp)add(pp[3]);if(pet==='yildirim'&&STORMSET.every(x=>Object.values(eq).includes(x)))add({atkP:.05,crit:3});const mm=mnt&&mntOf(mnt);if(mm)add(mm[3]);for(const k in pc)if(pc[k])t[k]=Math.round(t[k]*(1+pc[k]));
+  const pp=pet&&petOf(pet);if(pp)add(pp[3]);if(pet==='yildirim'&&STORMSET.every(x=>Object.values(eq).includes(x)))add({atkP:.05,crit:3});const mm=mnt&&mntOf(mnt);if(mm)add(mm[3]);if(mnt==='pegasus'&&STORMSET.every(x=>Object.values(eq).includes(x)))add({atkP:.05,hpP:.05});for(const k in pc)if(pc[k])t[k]=Math.round(t[k]*(1+pc[k]));
   t.crit=Math.min(t.crit,50);return t;
 }
 const upB=(v,L)=>L>0?Math.ceil(v*.1*L):0;
@@ -958,7 +978,7 @@ function dailyPanel(){const got=S.daily===today(),next=got?S.lgs:(S.daily===yday
   <div class="d7">${DAYR.map((r,k)=>`<div class="${k<cur||(got&&k===cur)?'done':''} ${k===cur&&!got?'now':''}"><small>${k===cur&&got?'✓':(k+1)+'. gün'}</small><div>${rwHtml(r)}</div></div>`).join('')}</div>
   ${got?'<p class="muted" style="margin:0;font-size:13px">Bugünkü ödülünü aldın. Bir gün kaçırırsan seri baştan başlar.</p>':'<button class="btn full" data-go="daily">Ödülü al</button>'}</div>`}
 function mntPanel(){return`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:17px">Binekler</h2><span class="muted">Savaşa binerek çıkarsın</span></div><div class="pets">${MOUNTS.map(([id,n,d,,cur,p,lv])=>{const has=S.mnts.includes(id),on=S.mnt===id,lk=S.lvl<lv;
-  return`<div class="petc ${on?'on':''}"><div style="width:100%;aspect-ratio:1.2">${dollM(S.look,{},id)}</div><b>${n}</b><span class="muted" style="font-size:12.5px">${d}</span>${has?`<button class="btn ${on?'dim':''} qbtn full" data-mntset="${on?'-':id}">${on?'İn':'Bin'}</button>`:lk?`<span class="muted" style="font-size:12px">Sv ${lv} gerekir</span>`:`<button class="btn qbtn full" data-mntbuy="${id}" ${(cur==='e'?S.gems:S.gold)>=p?'':'disabled'}>${money(p,cur)}</button>`}</div>`}).join('')}</div></div>`}
+  return`<div class="petc ${on?'on':''} ${cur==='e'&&p>=5000?'sp':''}"><div style="width:100%;aspect-ratio:1.2">${dollM(S.look,{},id)}</div><b>${n}</b><span class="muted" style="font-size:12.5px">${d}</span>${has?`<button class="btn ${on?'dim':''} qbtn full" data-mntset="${on?'-':id}">${on?'İn':'Bin'}</button>`:lk?`<span class="muted" style="font-size:12px">Sv ${lv} gerekir</span>`:`<button class="btn qbtn full" data-mntbuy="${id}" ${(cur==='e'?S.gems:S.gold)>=p?'':'disabled'}>${money(p,cur)}</button>`}</div>`}).join('')}</div></div>`}
 function petPanel(){return`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:17px">Evcil hayvanlar</h2><span class="muted">Savaşta yanında olur</span></div><div class="pets">${PETS.map(([id,n,d,,f,g,lv])=>{const has=S.pets.includes(id),on=S.pet===id,lk=lv&&S.lvl<lv;
   return`<div class="petc ${on?'on':''} ${has?'':'lk'} ${f?'':'sp'}">${petSVG(id)}<b>${n}</b><span class="muted" style="font-size:12.5px">${d}</span>${has?`<button class="btn ${on?'dim':''} qbtn full" data-petset="${on?'-':id}">${on?'Yanından ayır':'Yanına al'}</button>`:`<span class="muted" style="font-size:12px">${f?`Zindan ${f}. kat ödülü`:lk?`Sv ${lv} gerekir`:'Efsanevi yoldaş · sadece elmasla'}</span>${g&&!lk?`<button class="btn qbtn full" data-petbuy="${id}" ${S.gems>=g?'':'disabled'}>${money(g,'e')}</button>`:''}`}</div>`}).join('')}</div></div>`}
 function achPanel(){const n=S.ach.length,ready=achReady(),tt=[...S.ach,...S.stit,...S.wt];
@@ -2116,7 +2136,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(d.story!==undefined){storyPlay(+d.story);return}
   if(d.tourt){TOURT=d.tourt;sfx('click');tourView();musSync();setTimeout(tipCheck,400);$('#main').scrollTop=0;return}
   if(d.mntset){const v=d.mntset==='-'?'':d.mntset;if(!v||S.mnts.includes(v)){S.mnt=v;sfx('equip');save();render()}return}
-  if(d.mntbuy){const m=mntOf(d.mntbuy);if(m&&!S.mnts.includes(m[0])&&S.lvl>=m[6]){const k=m[4]==='e'?'gems':'gold';if(S[k]>=m[5]){S[k]-=m[5];S.mnts.push(m[0]);S.mnt=m[0];sfx('buy');save();render();toast(m[1]+' artık senin!')}}return}
+  if(d.mntbuy){const m=mntOf(d.mntbuy);if(m&&m[4]==='e'&&m[5]>=1000&&!d.ok&&!S.mnts.includes(m[0])&&S.lvl>=m[6]&&S.gems>=m[5]){sfx('click');modal(`<div class="c"><div style="width:230px;margin:0 auto">${dollM(S.look,S.eq,m[0])}</div><div class="big" style="font-size:22px">${esc(m[1])}</div><p class="muted" style="margin:6px 0 12px">${esc(m[2])}</p><div style="display:grid;gap:8px"><button class="btn red full" data-mntbuy="${m[0]}" data-ok="1">${money(m[5],'e')} ile al</button><button class="btn dim full" data-go="close">Vazgeç</button></div></div>`);return}if(d.ok)closeModal();
+    if(m&&!S.mnts.includes(m[0])&&S.lvl>=m[6]){const k=m[4]==='e'?'gems':'gold';if(S[k]>=m[5]){S[k]-=m[5];S.mnts.push(m[0]);S.mnt=m[0];sfx('buy');save();render();toast(m[1]+' artık senin!')}}return}
   if(d.petset){const v=d.petset==='-'?'':d.petset;if(!v||S.pets.includes(v)){S.pet=v;sfx('equip');save();render()}return}
   if(d.petbuy){const p=petOf(d.petbuy);if(p&&p[5]>=500&&!d.ok&&S.gems>=p[5]&&!S.pets.includes(p[0])){sfx('click');modal(`<div class="c"><div style="width:160px;margin:0 auto">${petSVG(p[0])}</div><div class="big" style="font-size:22px">${esc(p[1])}</div><p class="muted" style="margin:6px 0 12px">${esc(p[2])}</p><div style="display:grid;gap:8px"><button class="btn red full" data-petbuy="${p[0]}" data-ok="1">${money(p[5],'e')} ile al</button><button class="btn dim full" data-go="close">Vazgeç</button></div></div>`);return}if(d.ok)closeModal();if(p&&p[5]&&!(p[6]&&S.lvl<p[6])&&!S.pets.includes(p[0])&&S.gems>=p[5]){S.gems-=p[5];S.pets.push(p[0]);S.pet=p[0];sfx('buy');save();render();toast(p[1]+' artık seninle!')}return}
   if(d.smi){SMI=d.smi;SMLUCK=false;sfx('click');smithView();return}
@@ -2360,7 +2381,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797271120';let UPD_SHOWN=false;
+const APPV='1797274691';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
