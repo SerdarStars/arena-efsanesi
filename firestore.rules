@@ -18,7 +18,9 @@ service cloud.firestore {
         && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 16
         && !request.resource.data.name.lower().matches('.*(yarra|yarak|siktir|sikerim|orospu|amcik|amına|amina|pezevenk|yavsak|yavşak|kahpe|ibne|fuck).*')
         && request.resource.data.lp is int && request.resource.data.lp >= 0 && request.resource.data.lp < 100000
-        && request.resource.data.lvl is int && request.resource.data.lvl >= 1 && request.resource.data.lvl <= 200;
+        && request.resource.data.lvl is int && request.resource.data.lvl >= 1 && request.resource.data.lvl <= 200
+        // ⚒️ Yapımcı işareti yalnızca yöneticilere
+        && (!('dev' in request.resource.data) || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
     }
     // Yöneticiler: yalnızca Firebase konsolundan eklenir; herkes yalnızca kendi kaydını okuyabilir.
     match /admins/{uid} {
