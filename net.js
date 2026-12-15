@@ -12,7 +12,10 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
       import(base + 'firebase-firestore.js'),
     ]);
     const app = initializeApp(cfg);
-    const auth = A.getAuth(app);
+    // iPhone uygulamasında (WKWebView) getAuth'un açılır pencere çözücüsü takılıyor; kalıcılığı elle veriyoruz
+    const auth = window.APPNATIVE
+      ? A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] })
+      : A.getAuth(app);
     auth.languageCode = 'tr';
     const db = F.getFirestore(app);
     window.NET = {
