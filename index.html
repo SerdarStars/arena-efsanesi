@@ -417,8 +417,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797369103"></script>
-<script type="module" src="net.js?v=1797369103"></script>
+<script src="config.js?v=1797370649"></script>
+<script type="module" src="net.js?v=1797370649"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -2153,24 +2153,24 @@ const OFFM=['quick','heavy','combo','cripple','bash','special'],isOff=a=>OFFM.in
 const SKON=()=>!!B&&!FAST&&S.skill!==false,SKDEF=()=>SKON()&&!B.live;
 const skLi=()=>B.mode==='i'?-1:lgIdx(S.lp);
 function skillAttack(a){return new Promise(res=>{const box=$('#acts'),tb=$('#btabs');if(!box||!B){res();return}
-  const li=skLi(),intro=li<0,P=intro?1250:Math.max(440,740-li*55),Z=intro?{p:.16,g:.5}:{p:.11,g:.42};
-  if(tb)tb.hidden=true;box.innerHTML=`<div class="skw"><div class="skt">${intro?'İşaret <b style="color:#ffe25a">altın bölgedeyken</b> dokun!':`${({quick:'Hızlı Saldırı',heavy:'Ağır Vuruş',combo:'Üçlü Kombo',cripple:'Sakatlayıcı',bash:'Kalkan Darbesi',special:'Özel Hamle'})[a]||'Saldırı'}: tam ortada dokun!`}</div>
-   <div class="skbar"><i class="g" style="left:${50-Z.g*50}%;width:${Z.g*100}%"></i><i class="p" style="left:${50-Z.p*50}%;width:${Z.p*100}%"></i><b id="skn"></b></div><div class="skh">DOKUN!</div></div>`;
+  const li=skLi(),intro=li<0,P=intro?1250:Math.max(440,740-li*55),Z=intro?{p:.16,g:.5}:{p:.11,g:.42},C=intro?.5:Z.g/2+.03+Math.random()*(1-Z.g-.06);
+  if(tb)tb.hidden=true;box.innerHTML=`<div class="skw"><div class="skt">${intro?'İşaret <b style="color:#ffe25a">altın bölgedeyken</b> dokun!':`${({quick:'Hızlı Saldırı',heavy:'Ağır Vuruş',combo:'Üçlü Kombo',cripple:'Sakatlayıcı',bash:'Kalkan Darbesi',special:'Özel Hamle'})[a]||'Saldırı'}: <b style="color:#ffe25a">altın bölgede</b> dokun!`}</div>
+   <div class="skbar"><i class="g" style="left:${(C-Z.g/2)*100}%;width:${Z.g*100}%"></i><i class="p" style="left:${(C-Z.p/2)*100}%;width:${Z.p*100}%"></i><b id="skn"></b></div><div class="skh">DOKUN!</div></div>`;
   const t0=performance.now(),n=$('#skn');let done=false,raf=0;
   const pos=()=>{const t=((performance.now()-t0)%(2*P))/P;return t<1?t:2-t};
   const loop=()=>{if(done)return;if(!B||!n.isConnected){fin(null);return}n.style.left=(pos()*100)+'%';if(performance.now()-t0>P*4.2)fin(null);else raf=requestAnimationFrame(loop)};
   const fin=x=>{if(done)return;done=true;cancelAnimationFrame(raf);box.removeEventListener('pointerdown',tap);if(!B){res();return}
-    const dv=x==null?1:Math.abs(x-.5)*2,q=dv<=Z.p?'p':dv<=Z.g?'g':'b';
+    const dv=x==null?1:Math.abs(x-C)*2,q=dv<=Z.p?'p':dv<=Z.g?'g':'b';
     B.sk=q==='p'?{acc:1,dm:1.3,crit:1,q}:q==='g'?{acc:.08,dm:1,q}:{acc:-.22,dm:.7,q};B.skq=B.skq||{p:0,g:0,b:0};B.skq[q]++;
     float('p',q==='p'?'MÜKEMMEL!':q==='g'?'İYİ':x==null?'GEÇ KALDIN':'KÖTÜ',q==='p'?'#ffe25a':q==='g'?'#9fe07a':'#e8a08a',q==='p'?'big':'');if(q==='p')sfx('equip');
     if(tb)tb.hidden=false;box.innerHTML='';setTimeout(res,q==='p'?200:100)};
   const tap=e=>{e.preventDefault();fin(pos())};box.addEventListener('pointerdown',tap);raf=requestAnimationFrame(loop)})}
 function skillDefend(a){return new Promise(res=>{const box=$('#acts'),tb=$('#btabs'),fe=$('#fe');if(!box||!B){res();return}
-  const dir=a==='heavy'?'up':a==='cripple'?'low':'mid',li=skLi(),intro=li<0,Wd=intro?2300:Math.max(520,960-li*65);
+  const li=skLi(),intro=li<0,dir=intro?(a==='heavy'?'up':a==='cripple'?'low':'mid'):pick1(['up','mid','low']),ORD=intro?['up','mid','low']:['up','mid','low'].sort(()=>Math.random()-.5),Wd=intro?2300:Math.max(520,960-li*65);
   const L={up:['⬆️','ÜSTTEN','EĞİL'],mid:['⬅️','ORTADAN','BLOK'],low:['⬇️','ALTTAN','ZIPLA']};
   const cue=document.createElement('div');cue.className='skcue';cue.innerHTML=`<span>${L[dir][0]}</span>${L[dir][1]}!`;if(fe)fe.appendChild(cue);sfx('shout');
   if(tb)tb.hidden=true;box.innerHTML=`<div class="skd"><div class="skt">${intro?`Rakip <b>${L[dir][1]}</b> saldırıyor! Hemen <b style="color:#ffe25a">${L[dir][2]}</b> düğmesine bas!`:`${esc(B.e.name)} saldırıyor: doğru savunmayı seç!`}</div>
-   <div class="skbtns">${['up','mid','low'].map(k=>`<button type="button" data-skd="${k}" class="${intro&&k===dir?'hint':''}"><span>${L[k][0]}</span>${L[k][2]}</button>`).join('')}</div><div class="sktm"><i id="sktm"></i></div></div>`;
+   <div class="skbtns">${ORD.map(k=>`<button type="button" data-skd="${k}" class="${intro&&k===dir?'hint':''}"><span>${L[k][0]}</span>${L[k][2]}</button>`).join('')}</div><div class="sktm"><i id="sktm"></i></div></div>`;
   const t0=performance.now(),bar=$('#sktm');let done=false,raf=0;
   const loop=()=>{if(done)return;if(!B||!bar.isConnected){fin(null);return}const f=(performance.now()-t0)/Wd;bar.style.width=Math.max(0,100-f*100)+'%';if(f>=1)fin(null);else raf=requestAnimationFrame(loop)};
   const fin=k=>{if(done)return;done=true;cancelAnimationFrame(raf);box.removeEventListener('pointerdown',tap);cue.remove();if(!B){res();return}
@@ -2541,7 +2541,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797369103';let UPD_SHOWN=false;
+const APPV='1797370649';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
