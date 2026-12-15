@@ -394,8 +394,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797334127"></script>
-<script type="module" src="net.js?v=1797334127"></script>
+<script src="config.js?v=1797334672"></script>
+<script type="module" src="net.js?v=1797334672"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1936,7 +1936,7 @@ function liveSend(over){const L=B.live,o=L.role==='a'?'b':'a';
   return NET.updateDuel(L.id,{state:JSON.parse(JSON.stringify(st)),status:over?'done':'active',updated:Date.now()}).catch(e=>{console.warn('liveSend',e&&e.message);toast('Bağlantı sorunu: hamlen gönderilemedi.')})}
 function doEv(e,mp){if(e.t==='f')float(mp(e.s),String(e.x).slice(0,40),String(e.c||'#fff'),e.z==='big'||e.z==='sm'?e.z:'');else if(e.t==='x')shake(e.k>1?2:1);else if(e.t==='b')burst(mp(e.s));else if(e.t==='a')anim(mp(e.s),e.k==='h'?'hurt':e.k==='j'?'leap':LUNGE(mp(e.s)));else if(e.t==='s')sfx(String(e.n));else if(e.t==='y')say(String(e.x).slice(0,200));
   else if(e.t==='h'){const P={...B.p},E={...B.e},sw=mp('p')==='e';desF(P,sw?e.e:e.p);desF(E,sw?e.p:e.e);hudR(P,E)}}
-function playEv(ev,base,mp){const L=B&&B.live;return new Promise(res=>{let end=0;for(const e of ev){const at=clamp((+e.at||0)-base,0,9000);end=Math.max(end,at);setTimeout(()=>{if(B&&B.live===L)doEv(e,mp)},at)}setTimeout(res,end+300)})}
+function playEv(ev,base,mp,k=1){const L=B&&B.live;return new Promise(res=>{let end=0;for(const e of ev){const at=clamp(((+e.at||0)-base)*k,0,9000);end=Math.max(end,at);setTimeout(()=>{if(B&&B.live===L)doEv(e,mp)},at)}setTimeout(res,end+(k<1?120:300))})}
 const ID=s=>s,SW=s=>s==='p'?'e':'p';
 async function liveCompute(fn){FAST=true;try{await fn();revive('p');revive('e')}finally{FAST=false}}
 async function liveMyTurn(){const L=B.live,A=B.p;REC=[];VT=0;let skip=false;
@@ -1953,7 +1953,7 @@ async function liveAct(a){const L=B.live;B.busy=true;acts();if(!REC){REC=[];L.ba
   if(over){B.remoteEnd=true;finish(B.p.hp>0);return}
   say(`${B.e.name} hamlesini düşünüyor…`)}
 async function applyState(st,L){if(!B||B.live!==L)return;const o=L.role==='a'?'b':'a',ev=st.last&&st.last.by!==L.role&&Array.isArray(st.last.ev)?st.last.ev:[];
-  if(ev.length)await playEv(ev,0,SW);
+  if(ev.length)await playEv(ev,0,SW,.55); // rakibin hamlesini hızlı tekrar oynat
   if(!B||B.live!==L)return;desF(B.p,st.f&&st.f[L.role]);desF(B.e,st.f&&st.f[o]);L.lastAt=Date.now();hud();
   if(st.over||B.p.hp<=0||B.e.hp<=0){if(!B.over){B.remoteEnd=true;finish(B.p.hp>0)}return}
   if(st.turn===L.role)liveMyTurn();else{B.busy=true;acts();say(`${B.e.name} hamlesini düşünüyor…`)}}
@@ -2460,7 +2460,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797334127';let UPD_SHOWN=false;
+const APPV='1797334672';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
