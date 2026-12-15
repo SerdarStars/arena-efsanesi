@@ -417,8 +417,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797371369"></script>
-<script type="module" src="net.js?v=1797371369"></script>
+<script src="config.js?v=1797371729"></script>
+<script type="module" src="net.js?v=1797371729"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1085,7 +1085,7 @@ function badName(n){const t=normName(n),j=t.replace(/[^a-z]/g,''),c=j.replace(/(
 const safeName=n=>badName(n)?'Gladyatör':String(n);
 function skNews(){if(!S||S.tut||S.skn===1||B||$('#modal.on'))return;S.skn=1;save();
   modal(`<div class="c"><div style="font-size:46px">⚔️</div><div class="big" style="font-size:24px;color:var(--gold)">Yeni: Becerili Dövüş!</div><p style="margin:8px 0;text-align:left;font-size:14.5px;line-height:1.45">Artık dövüşü sadece eşyan değil, <b>refleksin</b> kazandırır:</p>
-  <div style="text-align:left;font-size:14px;line-height:1.5;margin:0 0 12px">🎯 <b>Saldırırken</b> çubuktaki işaret <b style="color:#ffe25a">altın bölgedeyken</b> dokun: kesin isabet + kritik!<br>🛡️ <b>Rakip saldırırken</b> üstündeki oka bak: <b>ÜSTTEN</b> → EĞİL, <b>ORTADAN</b> → BLOK, <b>ALTTAN</b> → ZIPLA. Hızlı ve doğru basarsan hasarın çoğunu kesersin.<br>🏆 Ligin yükseldikçe her şey hızlanır. Zirve artık gerçek ustaların!</div>
+  <div style="text-align:left;font-size:14px;line-height:1.5;margin:0 0 12px">🎯 <b>Saldırırken</b> çubuktaki işaret <b style="color:#ffe25a">altın bölgedeyken</b> dokun: kesin isabet + kritik!<br>✨ Altın bölge her saldırıda farklı yerde çıkar, gözün işaretin üstünde olsun!<br>🏆 Ligin yükseldikçe her şey hızlanır. Zirve artık gerçek ustaların!</div>
   <button class="btn full" data-go="close">Arenaya!</button></div>`)}
 function render(){if(!S){startIntro();return}setTimeout(refTick,1500);setTimeout(skNews,900);if(badName(S.name)){S.name='Gladyatör';save();toast('Gladyatörünün adı uygunsuz bulunduğu için değiştirildi.')}if(S.tut&&!S.tut.named){S.wins>0?create('adopt'):startIntro();return}if(!tabOn(TAB))TAB='tour';legacyExp();weekCheck();qCheck();seasonCheck();evCheck();annCheck();if(!(TAB==='friends'&&FRT==='clan'))clanUnwatch();header();nav();({char:charView,shop:shopView,tour:tourView,arena:arenaView,friends:friendsView,tavern:tavernView})[TAB]();setTimeout(tipCheck,600);if(TAB==='char'&&!S.tut)$('#main').insertAdjacentHTML('beforeend',`<div style="margin:18px 0 6px"><button class="btn dim full" data-go="fb">Bize yaz</button><p class="muted" style="text-align:center;font-size:13px;margin:14px 0 0"><a href="gizlilik/" style="color:var(--mut)">Gizlilik</a> · <a href="iletisim/" style="color:var(--mut)">İletişim</a>${DB&&ME&&!ISANON?' · <button class="lnk" data-go="delacc" style="color:#c46a5a;font-size:13px;padding:0;min-height:0">Hesabımı sil</button>':''}</p></div>`);musSync()}
 
@@ -2039,7 +2039,7 @@ function mkF(src){const F=mkF0(src);if(src.mod){F.dm=src.mod;F.tk=2-src.mod}retu
 function mkF0(src){const st=stats(src.attr,src.eq,src.lvl,src.up,src.pet,src.mnt);return{name:src.name,look:src.look,eq:src.eq,pet:src.pet,mnt:src.mnt,lvl:src.lvl,st,hp:st.hp,en:30,block:0,dodge:0,counter:0,poison:0,buff:0,stun:0,crip:0,revived:0,crowd:0,jump:0,duck:0,air:0,sp:spOf(src.eq),pv:PVS(src.eq),shield:!!src.eq.shield}}
 function startBattle(enemy,mode,meta){
   B={p:mkF(mode==='l'&&meta&&meta.self?meta.self:{name:S.name,look:S.look,eq:S.eq,attr:S.attr,lvl:S.lvl,up:S.up,pet:S.pet,mnt:S.mnt}),e:mkF(enemy),mode,meta,enemy,over:false,busy:true,tab:'atk',hist:[]};
-  if(mode==='a'&&SKON()&&!B.enemy.dev){const li=lgIdx(S.lp);B.e.dm=(B.e.dm||1)*(1.08+li*.05)}
+  if(mode==='a'&&SKON()&&!B.enemy.dev){const li=lgIdx(S.lp);B.e.dm=(B.e.dm||1)*(1.04+li*.04)}
   if(mode==='r'&&enemy.raid){const R=enemy.raid;if(R.hp<B.e.st.hp)B.e.hp=R.hp;B.e.dm=1.15;B.rs=B.e.hp;B.rk=R.hp<=B.e.st.hp}
   $('#bw').innerHTML=`<div class="arena">${mode==='z'?dgBG(meta):mode==='r'?dgBG(25):bgSVG()}
   <div class="hud"><div class="hb" id="hbp"></div><div class="vs">VS</div><div class="hb r" id="hbe"></div></div>
@@ -2150,7 +2150,7 @@ async function turn(side){if(!B||B.over)return;if(B.live&&side==='e'){B.busy=tru
   B.busy=true;acts();coachE();await wait(450);const ea=ai();if(SKDEF()&&isOff(ea))await skillDefend(ea);if(!B||B.over)return;await doAct(ea,'e');B.dk=null;if(check())return;turn('p')}
 /* ---------- becerili dövüş: zamanlama ve savunma tepkisi ---------- */
 const OFFM=['quick','heavy','combo','cripple','bash','special'],isOff=a=>OFFM.includes(a);
-const SKON=()=>!!B&&!FAST&&S.skill!==false,SKDEF=()=>SKON()&&!B.live;
+const SKON=()=>!!B&&!FAST&&S.skill!==false,SKDEF=()=>false; // savunma tepkisi kapalı
 const skLi=()=>B.mode==='i'?-1:lgIdx(S.lp);
 function skillAttack(a){return new Promise(res=>{const box=$('#acts'),tb=$('#btabs');if(!box||!B){res();return}
   const li=skLi(),intro=li<0,P=intro?1250:Math.max(440,740-li*55),Z=intro?{p:.16,g:.5}:{p:.11,g:.42},C=intro?.5:Z.g/2+.03+Math.random()*(1-Z.g-.06);
@@ -2188,7 +2188,7 @@ function coachP(){if(!B||B.mode!=='i'||B.over)return;const n=B.ci=(B.ci|0)+1,el=
    :'⚔️ Sıra sende! İstediğin saldırıyı seç.';
   if(el)el.innerHTML=T;const k=n===1?'quick':n===2?'heavy':'';document.querySelectorAll('#acts [data-act]').forEach(b=>b.classList.toggle('hint',b.dataset.act===k))}
 function coachE(){if(!B||B.mode!=='i'||B.over)return;const el=$('#coach');turnBd('RAKİBİN SIRASI','#ff8a7a');document.querySelectorAll('#acts .hint').forEach(b=>b.classList.remove('hint'));
-  if(el&&(B.ci|0)<=2)el.innerHTML='🛡️ Şimdi <b>rakibin sırası</b>! Rakibin üstünde çıkan oka bak: <b>ÜSTTEN</b> gelirse EĞİL, <b>ORTADAN</b> gelirse BLOK, <b>ALTTAN</b> gelirse ZIPLA!'}
+  if(el&&(B.ci|0)<=2)el.innerHTML='🛡️ Şimdi <b>rakibin sırası</b>: o da sana vuruyor. Senin canın sol üstteki çubukta. Birazdan sıra yine sende!'}
 function revive(k){const F=B[k];if(F.hp<=0&&F.pv.has('rebirth')&&!F.revived){F.revived=1;F.hp=Math.round(F.st.hp*.35);float(k,'KÜLLERİNDEN DOĞDU','#ff9a3d');sfx('heal');say(`${F.name} Anka Tüyü ile küllerinden doğdu!`);hud()}}
 function check(){revive('p');revive('e');if(B.e.hp<=0){finish(true);return true}if(B.p.hp<=0){finish(false);return true}return false}
 async function playerAct(a){if(!B||B.busy||B.over||!canDo(a))return;if(B.live)return liveAct(a);B.busy=true;acts();if(isOff(a)&&SKON())await skillAttack(a);await doAct(a,'p');B.sk=null;if(check())return;await wait(250);turn('e')}
@@ -2542,7 +2542,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797371369';let UPD_SHOWN=false;
+const APPV='1797371729';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
