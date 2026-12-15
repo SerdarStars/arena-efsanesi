@@ -17,7 +17,8 @@ function fail(reason, detail) { window.NET_ERROR = reason; window.NET_DETAIL = d
       ? A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] })
       : A.getAuth(app);
     auth.languageCode = 'tr';
-    const db = F.getFirestore(app);
+    // iPhone uygulamasında anlık dinleyiciler WKWebView'da takılabiliyor; uzun yoklama daha güvenilir
+    const db = window.APPNATIVE ? F.initializeFirestore(app, { experimentalForceLongPolling: true }) : F.getFirestore(app);
     window.NET = {
       onUser: cb => A.onAuthStateChanged(auth, cb),
       signIn: (e, p) => A.signInWithEmailAndPassword(auth, e, p),
@@ -104,6 +105,7 @@ function fail(reason, detail) { window.NET_ERROR = reason; window.NET_DETAIL = d
       // canlı düello
       createDuel: async d => (await F.addDoc(F.collection(db, 'duels'), d)).id,
       updateDuel: (id, d) => F.updateDoc(F.doc(db, 'duels', id), d),
+      getDuel: async id => { const s = await F.getDoc(F.doc(db, 'duels', id)); return s.exists() ? s.data() : null; },
       watchDuel: (id, cb) => F.onSnapshot(F.doc(db, 'duels', id), s => cb(s.exists() ? s.data() : null), e => console.warn(e)),
       // çevrimiçi rakip bulma (eşleşme salonu)
       mmSet: (uid, d) => F.setDoc(F.doc(db, 'mm', uid), d),

@@ -394,8 +394,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797330941"></script>
-<script type="module" src="net.js?v=1797330941"></script>
+<script src="config.js?v=1797332455"></script>
+<script type="module" src="net.js?v=1797332455"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1919,11 +1919,14 @@ function botReact(e){if(!botEmo())return;const now=Date.now();if(now-(B.bemt||0)
 function startLive(id,d,role){const o=role==='a'?'b':'a';
   startBattle(cleanSnap(d[o+'Snap']),'l',{self:cleanSnap(d[role+'Snap'])});
   const L=B.live={id,role,seq:0,lastAt:Date.now(),queue:Promise.resolve()};
-  L.emt=Date.now();L.unsub=NET.watchDuel(id,x=>{if(!B||B.live!==L||!x)return;const st=x.state,em=x['em'+o];
+  L.emt=Date.now();const onX=x=>{if(!B||B.live!==L||!x)return;L.heard=Date.now();const st=x.state,em=x['em'+o];
     if(em&&+em.t>L.emt){L.emt=+em.t;emoShow('e',String(em.e))}
     if(x.status==='cancel'&&!B.over){B.e.hp=0;B.remoteEnd=true;finish(true);return}
-    if(!st||!(+st.seq>L.seq))return;L.seq=+st.seq;L.queue=L.queue.then(()=>applyState(st,L))});
-  L.iv=setInterval(()=>{const c=$('#claim');if(!c||!B||B.live!==L)return;c.hidden=!(!B.over&&B.busy&&Date.now()-L.lastAt>90000)},3000)}
+    if(!st||!(+st.seq>L.seq))return;L.seq=+st.seq;L.queue=L.queue.then(()=>applyState(st,L))};
+  L.heard=Date.now();L.unsub=NET.watchDuel(id,onX);
+  // yedek: dinleyici bir şeyi kaçırırsa belgeyi birkaç saniyede bir kendimiz okuyalım
+  L.iv=setInterval(()=>{if(!B||B.live!==L)return;const c=$('#claim');if(c)c.hidden=!(!B.over&&B.busy&&Date.now()-L.lastAt>90000);
+    if(!B.over&&NET.getDuel&&Date.now()-L.heard>5000&&(B.busy||L.seq===0)){L.heard=Date.now();NET.getDuel(L.id).then(onX).catch(()=>{})}},3000)}
 function liveStop(L){if(!L)return;clearInterval(L.iv);try{L.unsub()}catch(e){}}
 const ser=F=>({hp:F.hp,en:F.en,block:F.block,dodge:F.dodge,counter:F.counter,poison:F.poison,buff:F.buff,stun:F.stun,crip:F.crip,revived:F.revived,jump:F.jump||0,duck:F.duck||0,air:F.air||0,crowd:F.crowd});
 function desF(F,x){if(!x)return;for(const k of['hp','en','block','dodge','counter','poison','buff','stun','crip','revived','crowd','jump','duck','air'])if(Number.isFinite(+x[k]))F[k]=+x[k]}
@@ -1943,7 +1946,7 @@ async function liveMyTurn(){const L=B.live,A=B.p;REC=[];VT=0;let skip=false;
   L.base=VT;const ev=REC.slice();if(ev.length)await playEv(ev,0,ID);if(!B||B.live!==L)return;hud();
   if(A.hp<=0){liveSend(true);B.remoteEnd=true;finish(false);return}
   if(skip){liveSend(false);B.busy=true;acts();say(`${B.e.name} hamlesini düşünüyor…`);return}
-  B.busy=false;acts()}
+  B.busy=false;acts();say('Senin sıran! Hamleni seç.')}
 async function liveAct(a){const L=B.live;B.busy=true;acts();if(!REC){REC=[];L.base=0}VT=L.base||0;const n=REC.length;
   await liveCompute(()=>doAct(a,'p'));const over=B.e.hp<=0||B.p.hp<=0,mine=REC.slice(n);
   liveSend(over);await playEv(mine,L.base||0,ID);if(!B||B.live!==L)return;hud();
@@ -2457,7 +2460,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797330941';let UPD_SHOWN=false;
+const APPV='1797332455';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
