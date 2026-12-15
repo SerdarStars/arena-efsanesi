@@ -394,8 +394,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797334672"></script>
-<script type="module" src="net.js?v=1797334672"></script>
+<script src="config.js?v=1797335981"></script>
+<script type="module" src="net.js?v=1797335981"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1193,10 +1193,13 @@ function arenaView(){const i=lgIdx(S.lp),[ln,,lc]=LG[i],nx=LG[i+1],lo=LG[i][1],p
    <details style="margin-top:10px"><summary class="row" style="justify-content:space-between;cursor:pointer;min-height:36px"><b>Sezon ${seasonNo()}</b><span class="muted">${leftTxt(seasonEnd()-Date.now())} kaldı ▾</span></summary>
    <p class="muted" style="font-size:13.5px;margin:6px 0">Sezon 15 gün sürer. Sonunda bu sezon ulaştığın <b>en yüksek lige</b> göre ödül alırsın, lig puanın yarıya iner. Bu sezonki zirven: <b style="color:${LG[Math.max(S.sPeak|0,i)][2]}">${LG[Math.max(S.sPeak|0,i)][0]}</b></p>
    <table><tbody>${LG.map((l,k)=>`<tr class="${k===Math.max(S.sPeak|0,i)?'me':''}"><td style="color:${l[2]};font-weight:800">${l[0]}</td><td style="white-space:nowrap">${money(SZ_RW[k][0],'e')} ${money(SZ_RW[k][1],'o')}</td><td class="muted" style="font-size:12.5px">${[k>=2?'Sezon unvanı':'',k>=4?'Sezon Alevi aurası':'',k>=6?'Şampiyon Kanatları':''].filter(Boolean).join(', ')}</td></tr>`).join('')}</tbody></table></details></div>
-   <button class="mmbtn big" data-go="mmfind"><span class="ic">⚔️</span><span style="flex:1"><b>Rakip bul</b><small id="mmon">${ONLINE?`Şu an çevrimiçi: ${ONLINE} gladyatör`:'Önce gerçek oyuncu aranır, yoksa dengi bir gladyatör gelir'}</small></span><span style="font-size:22px">›</span></button>
-   <p class="muted" style="margin:-4px 0 12px;font-size:13px">Önce sana denk bir gerçek oyuncu aranır, bulunursa <b style="color:#ff5a4a">canlı</b> dövüşürsün. Birkaç saniyede kimse çıkmazsa gücüne yakın bir gladyatörle eşleşirsin.${lgIdx(S.lp)>=2?' <b style="color:var(--gold)">Ligin yükseldikçe rakiplerin de güçlenir ve hamlelerini okumaya başlar.</b>':''}</p>
+   <button class="mmbtn big" data-go="mmfind"><span class="ic">⚔️</span><span style="flex:1"><b>Canlı rakip bul</b><small id="mmon">${ONLINE?`Şu an çevrimiçi: ${ONLINE} gladyatör`:'Gerçek bir oyuncuyla canlı dövüş'}</small></span><span style="font-size:22px">›</span></button>
+   <p class="muted" style="margin:-4px 0 12px;font-size:13px">Sana denk bir gerçek oyuncu aranır, bulunursa <b style="color:#ff5a4a">canlı</b> dövüşürsün. Birkaç saniyede kimse çıkmazsa gücüne yakın bir gladyatör gelir. İstersen aşağıdaki listeden rakibini kendin de seçebilirsin.</p>
    ${fOn('event')?'<div id="wkb" class="panel"></div>':''}
    <div id="devc"></div>
+   <div class="row" style="justify-content:space-between;margin:4px 0 8px"><h2 style="font-size:18px">Rakipler</h2><button class="btn dim" data-go="refresh" style="min-height:40px">Yenile</button></div>
+   <p class="muted" style="margin:-2px 0 10px;font-size:13.5px">Oyuncuların gölgeleri ve sana denk gladyatörler. Kazanacağın puan rakibin hem lig puanına hem gücüne bağlı; aynı oyuncuyu bir günde iki kez yendikten sonra ondan puan alamazsın.${lgIdx(S.lp)>=2?' <b style="color:var(--gold)">Ligin yükseldikçe rakiplerin de güçlenir ve hamlelerini okumaya başlar.</b>':''}</p>
+   <div id="opps" class="ladder"></div>
    <h2 style="font-size:18px;margin:18px 0 8px">Genel sıralama</h2><div id="board" class="panel" style="padding:6px 10px"></div>`;
   drawOpps();drawBoard();if(arenaState==='idle')loadArena()}
 const myPow=()=>power(stats(S.attr,S.eq,S.lvl,S.up,S.pet,S.mnt));
@@ -2460,7 +2463,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797334672';let UPD_SHOWN=false;
+const APPV='1797335981';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
