@@ -394,8 +394,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797336598"></script>
-<script type="module" src="net.js?v=1797336598"></script>
+<script src="config.js?v=1797341454"></script>
+<script type="module" src="net.js?v=1797341454"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -929,7 +929,7 @@ function migrate(d){if(!d||typeof d!=='object'||!d.name)return null;const f=fres
   f.ach=Array.isArray(d.ach)?[...new Set(d.ach.filter(k=>ACH.some(a=>a[0]===k)))]:[];
   f.stit=Array.isArray(d.stit)?[...new Set(d.stit.filter(x=>typeof x==='string'&&/^S\d{1,4}-[2-6]$/.test(x)))].slice(0,100):[];
   f.title=typeof d.title==='string'&&(f.ach.includes(d.title)||f.stit.includes(d.title)||(Array.isArray(d.wt)&&['W1','W2','W3'].includes(d.title)&&d.wt.includes(d.title)))?d.title:'';
-  f.mus=typeof d.mus==='boolean'?d.mus:d.snd!==false;f.sfx=typeof d.sfx==='boolean'?d.sfx:d.snd!==false;f.low=d.low===true;f.tips=Array.isArray(d.tips)?d.tips.filter(x=>typeof x==='string').slice(0,40):[];f.dvw=typeof d.dvw==='string'?d.dvw.slice(0,12):'';f.blk=Array.isArray(d.blk)?d.blk.filter(x=>typeof x==='string'&&x.length<64).slice(0,200):[];f.refc=typeof d.refc==='string'&&/^[A-Z0-9]{6}$/.test(d.refc)?d.refc:'';f.refx=[1,-1].includes(d.refx)?d.refx:0;f.refN=clamp(Math.floor(+d.refN)||0,0,999);f.upg={};if(d.upg&&typeof d.upg==='object')for(const k of Object.keys(d.upg).slice(0,300))if(IT[k])f.upg[k]=nn(d.upg[k]);f.plc=Array.isArray(d.plc)?d.plc.filter(x=>typeof x==='string').slice(-30):[];f.plw={};if(d.plw&&typeof d.plw==='object')for(const k of Object.keys(d.plw).slice(-60)){const v=d.plw[k];if(Array.isArray(v))f.plw[k]=[nn(v[0]),nn(v[1])]}f.pld=d.pld&&typeof d.pld==='object'?{day:String(d.pld.day||''),n:nn(d.pld.n)}:{day:'',n:0};f.ss=nn(d.ss);f.ep=nn(d.ep);f.an=nn(d.an);f.fg=d.fg===undefined?0:nn(d.fg);if(d.wk&&typeof d.wk==='object')f.wk={w:String(d.wk.w||'').slice(0,12),p:Math.min(nn(d.wk.p),99999)};if(d.wkl&&typeof d.wkl==='object')f.wkl={w:String(d.wkl.w||'').slice(0,12),p:Math.min(nn(d.wkl.p),99999)};f.wkc=String(d.wkc||'').slice(0,12);f.wt=Array.isArray(d.wt)?[...new Set(d.wt.filter(x=>['W1','W2','W3'].includes(x)))]:[];f.sPeak=clamp(nn(d.sPeak),0,6);
+  f.mus=typeof d.mus==='boolean'?d.mus:d.snd!==false;f.sfx=typeof d.sfx==='boolean'?d.sfx:d.snd!==false;f.low=d.low===true;f.tips=Array.isArray(d.tips)?d.tips.filter(x=>typeof x==='string').slice(0,40):[];f.dvw=typeof d.dvw==='string'?d.dvw.slice(0,12):'';if(d.psd&&typeof d.psd==='object'&&typeof d.psd.day==='string')f.psd={day:d.psd.day.slice(0,12),n:clamp(Math.floor(+d.psd.n)||0,0,99)};f.blk=Array.isArray(d.blk)?d.blk.filter(x=>typeof x==='string'&&x.length<64).slice(0,200):[];f.refc=typeof d.refc==='string'&&/^[A-Z0-9]{6}$/.test(d.refc)?d.refc:'';f.refx=[1,-1].includes(d.refx)?d.refx:0;f.refN=clamp(Math.floor(+d.refN)||0,0,999);f.upg={};if(d.upg&&typeof d.upg==='object')for(const k of Object.keys(d.upg).slice(0,300))if(IT[k])f.upg[k]=nn(d.upg[k]);f.plc=Array.isArray(d.plc)?d.plc.filter(x=>typeof x==='string').slice(-30):[];f.plw={};if(d.plw&&typeof d.plw==='object')for(const k of Object.keys(d.plw).slice(-60)){const v=d.plw[k];if(Array.isArray(v))f.plw[k]=[nn(v[0]),nn(v[1])]}f.pld=d.pld&&typeof d.pld==='object'?{day:String(d.pld.day||''),n:nn(d.pld.n)}:{day:'',n:0};f.ss=nn(d.ss);f.ep=nn(d.ep);f.an=nn(d.an);f.fg=d.fg===undefined?0:nn(d.fg);if(d.wk&&typeof d.wk==='object')f.wk={w:String(d.wk.w||'').slice(0,12),p:Math.min(nn(d.wk.p),99999)};if(d.wkl&&typeof d.wkl==='object')f.wkl={w:String(d.wkl.w||'').slice(0,12),p:Math.min(nn(d.wkl.p),99999)};f.wkc=String(d.wkc||'').slice(0,12);f.wt=Array.isArray(d.wt)?[...new Set(d.wt.filter(x=>['W1','W2','W3'].includes(x)))]:[];f.sPeak=clamp(nn(d.sPeak),0,6);
   if(d.cl&&typeof d.cl==='object'&&typeof d.cl.id==='string')f.cl={id:d.cl.id.slice(0,60),tag:cleanTag(d.cl.tag),name:String(d.cl.name||'').slice(0,20),n:clamp(nn(d.cl.n),1,20),sc:nn(d.cl.sc)};
   f.sty=clamp(nn(d.sty),0,STORY.length);f.mnts=Array.isArray(d.mnts)?[...new Set(d.mnts.filter(m=>mntOf(m)))]:[];f.mnt=f.mnts.includes(d.mnt)?d.mnt:'';
   if(d.ra&&typeof d.ra==='object')f.ra={day:String(d.ra.day||''),n:Math.min(nn(d.ra.n),9)};f.rbc=String(d.rbc||'').slice(0,40);f.cwc=String(d.cwc||'').slice(0,20);
@@ -1341,10 +1341,13 @@ function tavernView(){legacyExp();
    ${[120,150,180,210,240].map((x,i)=>`<rect x="${x}" y="99" width="20" height="15" rx="2" fill="${i%2?'#fff':'#f6ead6'}" transform="rotate(${(i-2)*8} ${x+10} 106)"/>`).join('')}
    </svg><div><h2 style="font-size:26px">Taverna</h2><div class="muted">Pişti ve Şans Çarkı.</div></div></div>
   <div class="ggrid">${GAMES.filter(g=>g[3]!==2&&(CASINO_ON||!g[3])).map(([k,n,d])=>`<button class="gcard" data-game="${k}"><svg viewBox="0 0 56 56" aria-hidden="true">${gIcon(k)}</svg><b>${n}</b><span class="muted">${d}</span></button>`).join('')}</div>
-  <p class="muted" style="font-size:13px">Pişti yalnızca oyun altınıyla oynanır. En yüksek bahis seviyene göre artar: şu an ${money(maxBet(),'g')}.</p>`}
+  <p class="muted" style="font-size:13px">${NOBET?'Pişti’de bahis yok: kazanınca altın ödülü alırsın, kaybedince bir şey kaybetmezsin.':`Pişti yalnızca oyun altınıyla oynanır. En yüksek bahis seviyene göre artar: şu an ${money(maxBet(),'g')}.`}</p>`}
 function openGame(k){G={k};$('#game').classList.add('on');sfx('click');({sc:scNew,bj:bjNew,rl:rlNew,tv:tvNew,ps:psNew})[k]()}
 function closeGame(){if(G&&G.lock)return toast('Önce bu eli bitir.');G=null;$('#game').classList.remove('on');header();if(TAB==='tavern')tavernView()}
 function gTop(title){return`<div class="gtop"><button class="lnk" data-go="gback" style="color:var(--sand)">← Taverna</button><b class="cz">${title}</b><span>${money(S.gold,'g')}</span></div>`}
+const NOBET=!!window.APPNATIVE,PSWMAX=10;
+const psRew=()=>Math.round((40+S.lvl*6)/10)*10;
+function psLeft(){const t=today();if(!S.psd||S.psd.day!==t)S.psd={day:t,n:0};return Math.max(0,PSWMAX-S.psd.n)}
 function betRow(cur,disabled){const mx=Math.min(maxBet(),S.gold);const opts=[50,100,250,500,1000,2500,5000].filter(b=>b<=maxBet());
   return`<div class="bets">${opts.map(b=>`<button class="chipb ${cur===b?'on':''}" data-bet="${b}" ${b>mx||disabled?'disabled':''}>${b}</button>`).join('')}</div>`}
 function payout(win,amt,txt){if(amt>0){S.gold+=amt}save();header();sfx(win>0?'win':win<0?'lose':'block');return txt}
@@ -1450,7 +1453,7 @@ async function scSpin(n){const g=G;if(!g||g.k!=='sc'||g.spin)return;const free=w
 const psPts=cs=>cs.reduce((a,c)=>a+(c.r==='A'||c.r==='J'?1:c.r==='2'&&c.s==='♣'?2:c.r==='10'&&c.s==='♦'?3:0),0);
 function psNew(){G={k:'ps',bet:Math.min(100,maxBet()),st:'bet',msg:'Bahsini seç ve oyuna başla.',table:[],hand:[],ai:[],pc:[],ac:[],pp:0,ap:0,np:0,na:0,d:[],deal:0};psDraw()}
 function psDeal(){const g=G;for(let i=0;i<4;i++){g.hand.push(g.d.pop());g.ai.push(g.d.pop())}g.deal++;g.dealt=1}
-function psStart(){const g=G;if(S.gold<g.bet)return;S.gold-=g.bet;save();
+function psStart(){const g=G;if(!NOBET){if(S.gold<g.bet)return;S.gold-=g.bet}save();
   Object.assign(g,{d:deck(),hand:[],ai:[],pc:[],ac:[],pp:0,ap:0,np:0,na:0,last:null,st:'play',lock:1,seen:{},turn:'p',flash:'',fly:'',sweep:'',deal:0,res:null});
   g.table=g.d.splice(-4).map((c,i)=>({...c,h:i<3}));g.seen[g.table[3].r]=1;psDeal();g.msg='Masada 3 kapalı, 1 açık kart var. Sıra sende!';cardSnd();psDraw()}
 const psCan=(g,c)=>{const t=g.table,top=t[t.length-1];return t.length&&(c.r===top.r||c.r==='J')};
@@ -1464,7 +1467,7 @@ function psDraw(){const g=G,t=g.table,play=g.st==='play',show=t.slice(-5),my=g.t
    <div class="hand ${g.dealt?'dealt':''} ${play&&!my?'wait':''}">${g.hand.map((c,i)=>pcard(c,{cls:'tap'+(my&&psCan(g,c)?' can':''),attr:` data-ps="${i}" style="animation-delay:${i*70}ms"`})).join('')||'<div class="pc ghost"></div>'}</div>
    <div class="psb"><span class="pst ${my?'on':''}">Sen: ${sc(g.pc,g.pp,g.np)}</span>${play?`<span class="muted">${my?'Sıra sende':'Bekle…'}</span>`:''}</div>
    ${g.res?`<table class="psr"><thead><tr><th></th><th>Sen</th><th>Rakip</th></tr></thead><tbody>${g.res.map(r=>`<tr class="${r[3]||''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`:''}</div>
-   ${play?'':`${betRow(g.bet)}<div class="gacts"><button class="btn red full" data-go="psstart" ${S.gold<g.bet?'disabled':''}>${g.st==='done'?'Yeni oyun':'Başla'} · ${money(g.bet,'g')}</button></div><div class="gacts" style="margin-top:8px"><button class="btn full" data-go="plmenu">👥 Arkadaşınla oyna</button></div>`}
+   ${play?'':NOBET?`<p class="muted c" style="font-size:13px;margin:4px 0 8px">Bahis yok: kazanırsan ${money(psRew(),'g')} (bugün ${psLeft()}/${PSWMAX} ödüllü galibiyet kaldı), kaybedersen bir şey kaybetmezsin.</p><div class="gacts"><button class="btn red full" data-go="psstart">${g.st==='done'?'Yeni oyun':'Başla'}</button>`:`${betRow(g.bet)}<div class="gacts"><button class="btn red full" data-go="psstart" ${S.gold<g.bet?'disabled':''}>${g.st==='done'?'Yeni oyun':'Başla'} · ${money(g.bet,'g')}</button></div><div class="gacts" style="margin-top:8px"><button class="btn full" data-go="plmenu">👥 Arkadaşınla oyna</button></div>`}
    <p class="muted c" style="font-size:12.5px">Aynı sayıyı at ya da <b>vale</b> ile masayı topla. Masada tek kart varken aynısını atarsan <b>PİŞTİ</b> (10 puan), vale ile valeye <b>20 puan</b>. As ve vale 1 · sinek 2’li 2 · karo 10’lu 3 · en çok kart 3 puan.</p>`;g.dealt=0}
 async function psMove(who,c){const g=G,t=g.table,top=t[t.length-1];g.seen[c.r]=(g.seen[c.r]||0)+1;
   const cap=t.length&&(c.r===top.r||c.r==='J'),pis=cap&&t.length===1&&c.r===top.r?(c.r==='J'?20:10):0;
@@ -1490,6 +1493,7 @@ function psAI(){const g=G,t=g.table,top=t[t.length-1],h=g.ai;let best=0,sc=-1e9;
 function psEnd(){const g=G;let left='';if(g.table.length){const n=g.table.length;(g.last==='a'?g.ac:g.pc).push(...g.table.map(x=>({r:x.r,s:x.s})));left=`Masada kalan ${n} kart ${g.last==='a'?'rakibe':'sana'} gitti. `;g.table=[]}
   const mp=g.pc.length>g.ac.length?3:0,ma=g.ac.length>g.pc.length?3:0,ps=psPts(g.pc)+g.pp+mp,as=psPts(g.ac)+g.ap+ma;g.st='done';g.lock=0;
   g.res=[['Kart puanı',psPts(g.pc),psPts(g.ac)],['Pişti',g.pp,g.ap],['En çok kart',`${g.pc.length}${mp?' (+3)':''}`,`${g.ac.length}${ma?' (+3)':''}`],['Toplam',ps,as,'tot']];
+  if(NOBET){let w='';if(ps>as){if(psLeft()>0){S.psd.n++;const r=psRew();w=payout(1,r,`Kazandın ${ps}–${as}! +${r} altın`)}else w=payout(1,0,`Kazandın ${ps}–${as}! Bugünkü ödüllü galibiyetlerin bitti, yarın yine gel.`)}else w=ps===as?payout(0,0,`Berabere ${ps}–${as}.`):payout(-1,0,`Rakip kazandı ${as}–${ps}. Bir dahakine!`);g.msg=left+w;psDraw();return}
   g.msg=left+(ps>as?payout(1,g.bet*2,`Kazandın ${ps}–${as}! +${g.bet} altın`):ps===as?payout(0,g.bet,`Berabere ${ps}–${as}, bahis geri döndü`):payout(-1,0,`Rakip kazandı ${as}–${ps}. −${g.bet} altın`));psDraw()}
 /* ===== ARKADAŞLA PİŞTİ (canlı) ===== */
 const cc=c=>c.s+c.r,cdc=x=>({s:x[0],r:x.slice(1)}),plO=w=>w==='a'?'b':'a';
@@ -2464,7 +2468,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797336598';let UPD_SHOWN=false;
+const APPV='1797341454';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
