@@ -103,7 +103,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .pllink{background:#0008;border:1px dashed #c98a1c;border-radius:12px;padding:10px;font-size:14px;word-break:break-all;color:#ffe4a3;user-select:all}
 .plres{margin:10px 0 6px;text-align:center;font:800 22px Cinzel,serif;color:var(--gold)}.plres.l{color:#ff8a7a}.plres.d{color:var(--sand)}.plres small{display:block;font:600 14px 'Alegreya Sans',sans-serif;color:var(--mut);margin-top:4px}
 .mmbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:linear-gradient(135deg,#a3261a,#5e140a);border:1px solid #e0553f;border-radius:16px;padding:14px 16px;margin:0 0 14px;color:#fff;box-shadow:0 8px 22px #000a}
-.mmbtn.big{padding:20px 16px;border-width:2px;animation:mmglow 2.4s ease-in-out infinite}.mmbtn.big b{font-size:23px}
+.mmbtn.big{padding:20px 16px;border-width:2px;animation:mmglow 2.4s ease-in-out infinite}.mmbtn.big b{font-size:23px}.mmbtn.big small{display:block;font:500 13.5px/1.35 'Alegreya Sans',system-ui,sans-serif;text-transform:none;letter-spacing:0;opacity:.9;margin-top:3px}
 @keyframes mmglow{50%{box-shadow:0 8px 30px #e0553f88}}
 .mmbar{height:6px;border-radius:4px;background:#ffffff18;overflow:hidden;margin:0 0 10px}.mmbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e0553f,#f2b33d);transition:width .5s linear}
 .mmfound{width:120px;margin:0 auto;animation:mmpop .45s cubic-bezier(.2,1.6,.5,1)}@keyframes mmpop{from{transform:scale(.4);opacity:0}}
@@ -394,8 +394,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797324228"></script>
-<script type="module" src="net.js?v=1797324228"></script>
+<script src="config.js?v=1797327330"></script>
+<script type="module" src="net.js?v=1797327330"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -2439,7 +2439,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797324228';let UPD_SHOWN=false;
+const APPV='1797327330';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
