@@ -394,8 +394,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797333206"></script>
-<script type="module" src="net.js?v=1797333206"></script>
+<script src="config.js?v=1797334127"></script>
+<script type="module" src="net.js?v=1797334127"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1926,7 +1926,7 @@ function startLive(id,d,role){const o=role==='a'?'b':'a';
   L.heard=Date.now();L.unsub=NET.watchDuel(id,onX);
   // yedek: dinleyici bir şeyi kaçırırsa belgeyi birkaç saniyede bir kendimiz okuyalım
   L.iv=setInterval(()=>{if(!B||B.live!==L)return;const c=$('#claim');if(c)c.hidden=!(!B.over&&B.busy&&Date.now()-L.lastAt>90000);
-    if(!B.over&&NET.getDuel&&Date.now()-L.heard>5000&&(B.busy||L.seq===0)){L.heard=Date.now();NET.getDuel(L.id).then(onX).catch(()=>{})}},3000)}
+    if(!B.over&&NET.getDuel&&Date.now()-L.heard>4000&&(B.busy||L.seq===0)){L.heard=Date.now();NET.getDuel(L.id).then(onX).catch(()=>{})}},2000)}
 function liveStop(L){if(!L)return;clearInterval(L.iv);try{L.unsub()}catch(e){}}
 const ser=F=>({hp:F.hp,en:F.en,block:F.block,dodge:F.dodge,counter:F.counter,poison:F.poison,buff:F.buff,stun:F.stun,crip:F.crip,revived:F.revived,jump:F.jump||0,duck:F.duck||0,air:F.air||0,crowd:F.crowd});
 function desF(F,x){if(!x)return;for(const k of['hp','en','block','dodge','counter','poison','buff','stun','crip','revived','crowd','jump','duck','air'])if(Number.isFinite(+x[k]))F[k]=+x[k]}
@@ -2460,7 +2460,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797333206';let UPD_SHOWN=false;
+const APPV='1797334127';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
