@@ -6,7 +6,7 @@ on:
         description: "test = simülatörde dene, yukle = App Store Connect'e gönder"
         type: choice
         default: test
-        options: [test, kimlik, yukle]
+        options: [test, kimlik, yukle, durum, gonder]
   push:
     branches: [main]
     paths: ['app/**', '.github/workflows/ios.yml']
@@ -45,8 +45,22 @@ jobs:
           if r.status_code not in (200,201): sys.exit(1)
           PY
 
+  asc:
+    if: github.event.inputs.mode == 'durum' || github.event.inputs.mode == 'gonder'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: App Store Connect
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          pip install -q pyjwt cryptography requests
+          python3 app/asc.py ${{ github.event.inputs.mode }}
+
   ios:
-    if: github.event.inputs.mode != 'kimlik'
+    if: github.event.inputs.mode != 'kimlik' && github.event.inputs.mode != 'durum' && github.event.inputs.mode != 'gonder'
     runs-on: macos-latest
     timeout-minutes: 45
     env:
