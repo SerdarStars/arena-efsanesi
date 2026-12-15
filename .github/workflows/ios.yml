@@ -6,13 +6,45 @@ on:
         description: "test = simülatörde dene, yukle = App Store Connect'e gönder"
         type: choice
         default: test
-        options: [test, yukle]
+        options: [test, kimlik, yukle]
   push:
     branches: [main]
     paths: ['app/**', '.github/workflows/ios.yml']
 
 jobs:
+  kimlik:
+    if: github.event.inputs.mode == 'kimlik'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sırları kontrol et ve uygulama kimliğini kaydet
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          pip install -q pyjwt cryptography requests
+          python3 - <<'PY'
+          import os, time, jwt, requests, sys
+          miss=[k for k in ('ASC_KEY_P8','ASC_KEY_ID','ASC_ISSUER_ID','TEAM_ID') if not os.environ.get(k,'').strip()]
+          if miss: sys.exit('EKSIK SIR: '+', '.join(miss))
+          tid=os.environ['TEAM_ID'].strip(); print('Team ID uzunlugu:',len(tid),'(10 olmali)')
+          key=os.environ['ASC_KEY_P8'].strip()
+          if 'BEGIN PRIVATE KEY' not in key: sys.exit('ASC_KEY_P8 icinde BEGIN PRIVATE KEY satiri yok')
+          tok=jwt.encode({'iss':os.environ['ASC_ISSUER_ID'].strip(),'iat':int(time.time()),'exp':int(time.time())+1000,'aud':'appstoreconnect-v1'},key,algorithm='ES256',headers={'kid':os.environ['ASC_KEY_ID'].strip(),'typ':'JWT'})
+          H={'Authorization':'Bearer '+tok}
+          r=requests.get('https://api.appstoreconnect.apple.com/v1/bundleIds',params={'filter[identifier]':'com.arenaefsanesi.app'},headers=H)
+          print('Anahtar testi:',r.status_code)
+          if r.status_code!=200: sys.exit(r.text[:600])
+          if [d for d in r.json()['data'] if d['attributes']['identifier']=='com.arenaefsanesi.app']:
+              print('Kimlik zaten kayitli'); sys.exit(0)
+          r=requests.post('https://api.appstoreconnect.apple.com/v1/bundleIds',headers=H,json={'data':{'type':'bundleIds','attributes':{'identifier':'com.arenaefsanesi.app','name':'Arena Efsanesi','platform':'IOS'}}})
+          print('Kayit:',r.status_code,r.text[:400])
+          if r.status_code not in (200,201): sys.exit(1)
+          PY
+
   ios:
+    if: github.event.inputs.mode != 'kimlik'
     runs-on: macos-latest
     timeout-minutes: 45
     env:
