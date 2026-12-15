@@ -394,8 +394,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797329914"></script>
-<script type="module" src="net.js?v=1797329914"></script>
+<script src="config.js?v=1797330941"></script>
+<script type="module" src="net.js?v=1797330941"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -2323,7 +2323,7 @@ function authView(err=''){shell(false);const up=authMode==='up'||authMode==='lin
 const AERR={'auth/invalid-email':'E-posta adresi geçersiz.','auth/missing-password':'Şifreni yaz.','auth/missing-email':'E-posta adresini yaz.','auth/weak-password':'Şifre en az 6 karakter olmalı.','auth/email-already-in-use':'Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.','auth/invalid-credential':'E-posta ya da şifre yanlış.','auth/invalid-login-credentials':'E-posta ya da şifre yanlış.','auth/wrong-password':'E-posta ya da şifre yanlış.','auth/user-not-found':'Bu e-postayla bir hesap yok.','auth/too-many-requests':'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.','auth/network-request-failed':'İnternet bağlantını kontrol et.','auth/operation-not-allowed':'E-posta ile giriş Firebase’de henüz açılmamış.','auth/credential-already-in-use':'Bu e-posta başka bir hesapta kullanılıyor.','auth/provider-already-linked':'Hesabın zaten kayıtlı.'};
 async function doAuth(){const em=$('#em').value.trim(),pw=$('#pw').value,btn=$('#asub');btn.disabled=true;$('#aerr').textContent='';
   try{if(authMode==='link'&&ISANON){await NET.linkEmail(em,pw);ISANON=false;save();toast('Hesabın kaydedildi! Artık bu e-postayla her cihazdan girebilirsin.');sfx('lvl');render();return}
-    if(authMode==='up'||authMode==='link')await NET.signUp(em,pw);else await NET.signIn(em,pw)}catch(e){$('#aerr').textContent=AERR[e.code]||'Bir sorun oldu, tekrar dene.';btn.disabled=false}}
+    if(authMode==='up'||authMode==='link')await NET.signUp(em,pw);else await NET.signIn(em,pw)}catch(e){$('#aerr').textContent=(AERR[e.code]||'Bir sorun oldu, tekrar dene.')+(e&&e.code?' ('+e.code+')':'');btn.disabled=false}}
 async function doReset(){const em=$('#em').value.trim();if(!em){$('#aerr').textContent='Önce e-posta adresini yaz.';return}
   try{await NET.reset(em);$('#aerr').textContent='';toast('Şifre sıfırlama bağlantısı e-postana gönderildi.')}catch(e){$('#aerr').textContent=AERR[e.code]||'Gönderilemedi, adresi kontrol et.'}}
 function readLocal(){try{return epOk(migrate(JSON.parse(localStorage.getItem(lkey()))))}catch(e){return null}}
@@ -2457,7 +2457,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797329914';let UPD_SHOWN=false;
+const APPV='1797330941';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
@@ -2469,10 +2469,10 @@ function boot(){if(started)return;started=true;NET.onUser(onUser)}
 splash('Arena kapıları açılıyor…');
 window.addEventListener('net-ready',boot);
 window.addEventListener('net-fail',()=>{if(started)return;started=true;
-  splash(window.NET_ERROR==='config'?'Sunucu ayarları henüz yapılmadı. Şimdilik bu cihazda çevrimdışı oynayabilirsin.':'Sunucuya bağlanılamadı. İnternet bağlantını kontrol et.',
+  splash(window.NET_ERROR==='config'?'Sunucu ayarları henüz yapılmadı. Şimdilik bu cihazda çevrimdışı oynayabilirsin.':'Sunucuya bağlanılamadı. İnternet bağlantını kontrol et.'+(window.NET_DETAIL?`<br><small style="opacity:.6;font-size:11px">(${esc(String(window.NET_DETAIL))})</small>`:window.NET_ERROR==='load'?'<br><small style="opacity:.6;font-size:11px">(zaman aşımı)</small>':''),
   `<div class="row" style="justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="btn dim" data-go="retry">Tekrar dene</button><button class="btn" data-go="offline">Çevrimdışı oyna</button></div>`)});
 if(window.NET)boot();
-setTimeout(()=>{if(!started){window.NET_ERROR='load';window.dispatchEvent(new Event('net-fail'))}},15000);
+setTimeout(()=>{if(!started){window.NET_ERROR='load';window.dispatchEvent(new Event('net-fail'))}},window.APPNATIVE?30000:15000);
 }
 </script>
 </body>

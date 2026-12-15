@@ -1,7 +1,7 @@
 // Arena Efsanesi — Firebase bağlantısı (giriş, kayıt, arena)
 const V = '10.14.1';
-const base = `https://www.gstatic.com/firebasejs/${V}/`;
-function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Event('net-fail')); }
+const base = window.APPNATIVE ? './fb/' : `https://www.gstatic.com/firebasejs/${V}/`;
+function fail(reason, detail) { window.NET_ERROR = reason; window.NET_DETAIL = detail || ''; window.dispatchEvent(new Event('net-fail')); }
 (async () => {
   const cfg = window.FIREBASE_CONFIG;
   if (!cfg || !cfg.apiKey || String(cfg.apiKey).includes('BURAYA')) return fail('config');
@@ -142,5 +142,5 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
         s => cb(s.docs.map(d => ({ id: d.id, data: d.data() }))), e => console.warn(e)),
     };
     window.dispatchEvent(new Event('net-ready'));
-  } catch (e) { console.error(e); fail('load'); }
+  } catch (e) { console.error(e); fail('load', String((e && (e.code || e.message)) || e).slice(0, 140)); }
 })();

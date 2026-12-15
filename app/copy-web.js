@@ -5,6 +5,8 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const files = ['index.html', 'net.js', 'config.js', 'manifest.json'];
 const dirs = ['icons', 'gizlilik', 'iletisim'];
+// Firebase kütüphanesi uygulamanın içine gömülü (internetten indirilmez)
+fs.cpSync(path.join(__dirname, 'vendor', 'fb'), path.join(out, 'fb'), { recursive: true });
 for (const f of files) fs.copyFileSync(path.join(root, f), path.join(out, f));
 for (const d of dirs) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true });
 fs.mkdirSync(path.join(out, 'music'));
