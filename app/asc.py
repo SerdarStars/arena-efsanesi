@@ -24,6 +24,12 @@ for g in req('GET', 'betaGroups', params={'filter[app]': aid})['data']:
         r = requests.post(API + f"builds/{best['id']}/relationships/betaGroups", headers=H, json={'data': [{'type': 'betaGroups', 'id': g['id']}]})
         print('TestFlight grubu', g['attributes']['name'], '<- derleme', best['attributes']['version'], r.status_code, r.text[:300])
 if MODE == 'testflight': sys.exit(0)
+if MODE == 'yasoku':
+    for inf in req('GET', f'apps/{aid}/appInfos')['data']:
+        print('appInfo', inf['id'], inf['attributes'].get('appStoreState') or inf['attributes'].get('state'))
+        ar = req('GET', f"appInfos/{inf['id']}/ageRatingDeclaration")['data']
+        print('  yas derecesi:', {k: v for k, v in ar['attributes'].items() if v not in (None, False, 'NONE')})
+    sys.exit(0)
 vers = req('GET', f'apps/{aid}/appStoreVersions', params={'filter[platform]': 'IOS', 'limit': 10})['data']
 for v in vers: print('  surum', v['attributes']['versionString'], v['attributes'].get('appStoreState'), v['attributes'].get('appVersionState'))
 v = next((v for v in vers if v['attributes'].get('appStoreState') in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')), None)
