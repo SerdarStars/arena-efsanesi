@@ -37,7 +37,7 @@ print('Surume baglanan derleme:', best['attributes']['version'])
 if MODE != 'gonder': sys.exit(0)
 subs = req('GET', 'reviewSubmissions', params={'filter[app]': aid, 'filter[platform]': 'IOS', 'limit': 10})['data']
 for s in subs: print('  inceleme kaydi', s['id'], s['attributes'].get('state'))
-sub = next((s for s in subs if s['attributes'].get('state') in ('UNRESOLVED_ISSUES', 'READY_FOR_REVIEW')), None)
+sub = next((s for s in subs if s['attributes'].get('state') == 'UNRESOLVED_ISSUES'), None) or next((s for s in subs if s['attributes'].get('state') == 'READY_FOR_REVIEW'), None)
 if not sub:
     sub = req('POST', 'reviewSubmissions', json={'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'}, 'relationships': {'app': {'data': {'type': 'apps', 'id': aid}}}}})['data']
 items = req('GET', f"reviewSubmissions/{sub['id']}/items")['data']
