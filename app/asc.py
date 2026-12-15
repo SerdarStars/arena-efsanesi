@@ -21,8 +21,8 @@ best = ok[0]; print('En yeni hazir derleme:', best['attributes']['version'])
 # TestFlight: en yeni derlemeyi tüm iç test gruplarına ekle
 for g in req('GET', 'betaGroups', params={'filter[app]': aid})['data']:
     if g['attributes'].get('isInternalGroup'):
-        r = requests.post(API + f"betaGroups/{g['id']}/relationships/builds", headers=H, json={'data': [{'type': 'builds', 'id': best['id']}]})
-        print('TestFlight grubu', g['attributes']['name'], '<- derleme', best['attributes']['version'], r.status_code)
+        r = requests.post(API + f"builds/{best['id']}/relationships/betaGroups", headers=H, json={'data': [{'type': 'betaGroups', 'id': g['id']}]})
+        print('TestFlight grubu', g['attributes']['name'], '<- derleme', best['attributes']['version'], r.status_code, r.text[:300])
 if MODE == 'testflight': sys.exit(0)
 vers = req('GET', f'apps/{aid}/appStoreVersions', params={'filter[platform]': 'IOS', 'limit': 10})['data']
 for v in vers: print('  surum', v['attributes']['versionString'], v['attributes'].get('appStoreState'), v['attributes'].get('appVersionState'))
