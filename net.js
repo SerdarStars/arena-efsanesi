@@ -95,8 +95,12 @@ function fail(reason) { window.NET_ERROR = reason; window.dispatchEvent(new Even
       }),
       watchMsgs: (id, cb) => F.onSnapshot(
         F.query(F.collection(db, 'clans', id, 'msgs'), F.orderBy('ts', 'desc'), F.limit(40)),
-        s => cb(s.docs.map(d => d.data())), e => console.warn(e)),
+        s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))), e => console.warn(e)),
       sendMsg: (id, d) => F.addDoc(F.collection(db, 'clans', id, 'msgs'), d),
+      delMsg: (cid, mid) => F.deleteDoc(F.doc(db, 'clans', cid, 'msgs', mid)),
+      report: d => F.addDoc(F.collection(db, 'reports'), d),
+      listReports: async () => { const s = await F.getDocs(F.query(F.collection(db, 'reports'), F.orderBy('ts', 'desc'), F.limit(50))); return s.docs.map(d => ({ id: d.id, data: d.data() })); },
+      delReport: id => F.deleteDoc(F.doc(db, 'reports', id)),
       // canlı düello
       createDuel: async d => (await F.addDoc(F.collection(db, 'duels'), d)).id,
       updateDuel: (id, d) => F.updateDoc(F.doc(db, 'duels', id), d),

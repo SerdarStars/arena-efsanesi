@@ -95,6 +95,7 @@ service cloud.firestore {
           && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 200
           && request.resource.data.n is string && request.resource.data.n.size() <= 16
           && request.resource.data.ts is int;
+        allow delete: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
       }
     }
     // Canlı düellolar: yalnızca iki oyuncu görür ve günceller.
@@ -109,6 +110,15 @@ service cloud.firestore {
             && request.resource.data.uid == resource.data.uid));
     }
     // arkadaşla pişti: linki bilen giriş yapmış herkes masayı görebilir; boş koltuğa yalnızca kendisi oturabilir
+    // sohbet şikâyetleri: oyuncu yazar, sadece yönetici okur/siler
+    match /reports/{rid} {
+      allow create: if request.auth != null && request.resource.data.by == request.auth.uid
+        && request.resource.data.keys().hasOnly(['by','uid','n','t','cid','mid','ts'])
+        && request.resource.data.t is string && request.resource.data.t.size() <= 200
+        && request.resource.data.n is string && request.resource.data.n.size() <= 16
+        && request.resource.data.ts is int;
+      allow read, delete: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
     // davet ödülü: davet edilen kendi belgesini bir kez açar, davet eden yalnızca "paid" alanını true yapabilir
     match /refs/{rid} {
       allow read: if request.auth != null && (request.auth.uid == rid || resource.data.by == request.auth.uid);
