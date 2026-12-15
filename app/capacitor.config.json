@@ -1,0 +1,11 @@
+{
+  "appId": "com.arenaefsanesi.app",
+  "appName": "Arena Efsanesi",
+  "webDir": "www",
+  "backgroundColor": "#1a0c05",
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#1a0c05", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "overlaysWebView": true }
+  }
+}
