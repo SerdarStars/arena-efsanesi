@@ -18,7 +18,8 @@ function fail(reason, detail) { window.NET_ERROR = reason; window.NET_DETAIL = d
       : A.getAuth(app);
     auth.languageCode = 'tr';
     // iPhone uygulamasında anlık dinleyiciler WKWebView'da takılabiliyor; uzun yoklama daha güvenilir
-    const db = window.APPNATIVE ? F.initializeFirestore(app, { experimentalForceLongPolling: true }) : F.getFirestore(app);
+    // boş (undefined) alanlar yüzünden kayıt reddedilmesin
+    const db = F.initializeFirestore(app, window.APPNATIVE ? { experimentalForceLongPolling: true, ignoreUndefinedProperties: true } : { ignoreUndefinedProperties: true });
     window.NET = {
       onUser: cb => A.onAuthStateChanged(auth, cb),
       signIn: (e, p) => A.signInWithEmailAndPassword(auth, e, p),

@@ -394,8 +394,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797332455"></script>
-<script type="module" src="net.js?v=1797332455"></script>
+<script src="config.js?v=1797333206"></script>
+<script type="module" src="net.js?v=1797333206"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -577,8 +577,8 @@ const IT={};
 ['stlivia','cape','Livia’nın Gölge Pelerini','cape','#1c1430','#b36bff',0,'g',1,3,{agi:12,crit:6,hp:40}],
 ['stgladius','weapon','İmparatorun Gladiusu','sword','#ffe7a3','#6a2a8a',0,'g',1,3,{atk:52,crit:9},'stun']
 ].forEach(([id,slot,n,st,c1,c2,p,cur,lv,r,s,sp,pv])=>IT[id]={id,slot,n,st,c1,c2,p,cur,lv,r,s,sp,pv});
-const POTMAX=3;// savaş başına her iksirden en fazla
-const POTS=[['hp','Can İksiri','Savaşta %40 can yeniler · savaş başına en fazla 3',200,'#e0453a'],['rage','Öfke İksiri','Savaşta +50 enerji verir · savaş başına en fazla 3',220,'#3fd0c0']];
+const POTMAX=1;// savaş başına her iksirden en fazla
+const POTS=[['hp','Can İksiri','Savaşta %40 can yeniler · savaş başına 1 kez',200,'#e0453a'],['rage','Öfke İksiri','Savaşta +50 enerji verir · savaş başına 1 kez',220,'#3fd0c0']];
 const QUESTS=[['w','3 savaş kazan',3,'g',150],['a','Arenada 2 zafer kazan',2,'e',4],['c','5 kritik vuruş yap',5,'o',3],['s','4 özel yetenek kullan',4,'g',120],['u','Demircide 1 güçlendirme dene',1,'e',3]];
 const STN={atk:'Saldırı',def:'Savunma',hp:'Can',agi:'Çeviklik',crit:'Kritik'};
 const TOUR=[
@@ -1411,7 +1411,7 @@ async function rlSpin(){const r=G,tot=rlTotal();if(r.spin||!tot||tot>S.gold)retu
 const WCOL=['#8c2a1e','#3b4048','#1f7a6b','#6b4423','#4a5568','#b8862a','#11766c','#7b2cbf'];
 const WSEG=[['g',300,26,'Altın'],['o',3,20,'Demir'],['hp',2,14,'İksir'],['e',10,12,'Elmas'],['o',8,10,'Demir'],['g',1200,10,'Altın'],['e',30,6.5,'Elmas'],['it',1,1.5,'Özel eşya']];
 const WIT=['crkanat','craura','crmig','crpel'],WCOST=25,W10=200,WPITY=60;
-const wGold=v=>Math.round(v*(1+S.lvl*.15)/10)*10;
+const wGold=v=>Math.round(v*Math.min(2.5,1+S.lvl*.05)/10)*10; // büyük altın dilimi en fazla 3000
 function wLabel(sg){return sg[0]==='g'?money(wGold(sg[1]),'g'):sg[0]==='o'?money(sg[1],'o'):sg[0]==='e'?money(sg[1],'e'):sg[0]==='hp'?'2 İksir':'Talih Seti eşyası'}
 function wFree(){return S.wh.day!==today()}
 function wPick(){if(S.wh.p>=WPITY-1&&WIT.some(i=>!S.owned.includes(i)))return 7;let r=Math.random()*100;for(let i=0;i<8;i++){r-=WSEG[i][2];if(r<0)return i}return 0}
@@ -1922,7 +1922,7 @@ function startLive(id,d,role){const o=role==='a'?'b':'a';
   L.emt=Date.now();const onX=x=>{if(!B||B.live!==L||!x)return;L.heard=Date.now();const st=x.state,em=x['em'+o];
     if(em&&+em.t>L.emt){L.emt=+em.t;emoShow('e',String(em.e))}
     if(x.status==='cancel'&&!B.over){B.e.hp=0;B.remoteEnd=true;finish(true);return}
-    if(!st||!(+st.seq>L.seq))return;L.seq=+st.seq;L.queue=L.queue.then(()=>applyState(st,L))};
+    if(!st||!(+st.seq>L.seq))return;L.seq=+st.seq;L.queue=L.queue.then(()=>applyState(st,L)).catch(e=>console.warn('applyState',e))};
   L.heard=Date.now();L.unsub=NET.watchDuel(id,onX);
   // yedek: dinleyici bir şeyi kaçırırsa belgeyi birkaç saniyede bir kendimiz okuyalım
   L.iv=setInterval(()=>{if(!B||B.live!==L)return;const c=$('#claim');if(c)c.hidden=!(!B.over&&B.busy&&Date.now()-L.lastAt>90000);
@@ -1933,7 +1933,7 @@ function desF(F,x){if(!x)return;for(const k of['hp','en','block','dodge','counte
 function liveSend(over){const L=B.live,o=L.role==='a'?'b':'a';
   const st={f:{[L.role]:ser(B.p),[o]:ser(B.e)},turn:over?null:o,seq:L.seq+1,last:{by:L.role,ev:(REC||[]).slice(-150)},over:!!over};
   L.seq=st.seq;REC=null;L.lastAt=Date.now();
-  return NET.updateDuel(L.id,{state:st,status:over?'done':'active',updated:Date.now()}).catch(()=>toast('Bağlantı sorunu: hamlen gönderilemedi.'))}
+  return NET.updateDuel(L.id,{state:JSON.parse(JSON.stringify(st)),status:over?'done':'active',updated:Date.now()}).catch(e=>{console.warn('liveSend',e&&e.message);toast('Bağlantı sorunu: hamlen gönderilemedi.')})}
 function doEv(e,mp){if(e.t==='f')float(mp(e.s),String(e.x).slice(0,40),String(e.c||'#fff'),e.z==='big'||e.z==='sm'?e.z:'');else if(e.t==='x')shake(e.k>1?2:1);else if(e.t==='b')burst(mp(e.s));else if(e.t==='a')anim(mp(e.s),e.k==='h'?'hurt':e.k==='j'?'leap':LUNGE(mp(e.s)));else if(e.t==='s')sfx(String(e.n));else if(e.t==='y')say(String(e.x).slice(0,200));
   else if(e.t==='h'){const P={...B.p},E={...B.e},sw=mp('p')==='e';desF(P,sw?e.e:e.p);desF(E,sw?e.p:e.e);hudR(P,E)}}
 function playEv(ev,base,mp){const L=B&&B.live;return new Promise(res=>{let end=0;for(const e of ev){const at=clamp((+e.at||0)-base,0,9000);end=Math.max(end,at);setTimeout(()=>{if(B&&B.live===L)doEv(e,mp)},at)}setTimeout(res,end+300)})}
@@ -2460,7 +2460,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797332455';let UPD_SHOWN=false;
+const APPV='1797333206';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
