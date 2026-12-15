@@ -417,8 +417,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797370649"></script>
-<script type="module" src="net.js?v=1797370649"></script>
+<script src="config.js?v=1797371369"></script>
+<script type="module" src="net.js?v=1797371369"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -2246,6 +2246,7 @@ function closeModal(){$('#modal').classList.remove('on')}
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set],[data-tv],[data-ps],[data-pl],[data-insp],[data-msgm],.itap');if(!t){if(e.target.id==='modal'&&!(B&&B.over))closeModal();return}
   const d=t.dataset;
   if(d.msgm){msgMenu(d.msgm);return}if(d.msgrep){msgReport(d.msgrep);return}if(d.msgblk){blockUser(d.msgblk);return}if(d.rpdel){admRep(d.rpdel,1);return}if(d.rpok){admRep(d.rpok,0);return}
+  if(d.devlg!==undefined&&ADMIN){const i=clamp(+d.devlg|0,0,LG.length-1);S.lp=LG[i][1]+(i===LG.length-1?100:10);save();header();render();toast(`Ligin: ${LG[i][0]} (${S.lp} puan)`);return}
   if(d.emo){emoSend(d.emo);return}if(d.plemo){plEmo(d.plemo);return}
   if(d.tab){if(d.tab==='tour'&&!(TAB==='tour'&&TOURT!=='hub'))TOURT='hub';else if(d.tab==='tour')TOURT='hub';TAB=d.tab;sfx('click');render();$('#main').scrollTop=0;return}
   if(d.set){draft[d.set]=d.n?+d.v:d.v;if(d.set==='g'&&d.v==='k'){draft.beard='yok';if(draft.hs==='kisa'||draft.hs==='kel')draft.hs='uzun'}draft.name=$('#nm').value;const sc=$('#main').scrollTop;drawCreate();$('#main').scrollTop=sc;return}
@@ -2497,7 +2498,7 @@ function rptPanel(){
   <h3 style="font-size:14px;margin:12px 0 6px;color:var(--sand)">Oyuncular (son girene göre)</h3>
   <div style="overflow-x:auto"><table class="rpt"><tr><th>Ad</th><th>Sv</th><th>Gal/Döv</th><th>Kupa</th><th>Son</th><th>Durum</th></tr>${rows}</table></div></div>`}
 function devLvl(L){if(!ADMIN||S.lvl>=L)return;const d=L-S.lvl;S.lvl=L;S.xp=0;S.pts=(S.pts|0)+d*4;save();header();render();sfx('lvl');toast(`Seviye ${L}! +${d*4} nitelik puanı`)}
-function adminPanel(){if(!ADMIN)return'';return(`<div class="panel" style="border-color:#2e5aa8"><div class="row" style="justify-content:space-between;gap:8px"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: karakterim</h2><button class="btn dim qbtn" data-go="devmax">${S.lvl<100?'Sv 100 + nitelikleri doldur':'Nitelikleri doldur'}</button></div><p class="muted" style="font-size:13px">Seviyeni 100 yapar ve tüm nitelik puanlarını dağıtır. Yapımcı olarak sıralamalarda görünmezsin; oyuncular adının yanında ⚒️ Yapımcı görür.</p></div>`)+repPanel()+rptPanel()+fbPanel()+`<div class="panel" style="border-color:#2e5aa8"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: hediye gönder</h2>
+function adminPanel(){if(!ADMIN)return'';return(`<div class="panel" style="border-color:#2e5aa8"><div class="row" style="justify-content:space-between;gap:8px"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: karakterim</h2><button class="btn dim qbtn" data-go="devmax">${S.lvl<100?'Sv 100 + nitelikleri doldur':'Nitelikleri doldur'}</button></div><p class="muted" style="font-size:13px">Seviyeni 100 yapar ve tüm nitelik puanlarını dağıtır. Yapımcı olarak sıralamalarda görünmezsin; oyuncular adının yanında ⚒️ Yapımcı görür.</p><div class="muted" style="font-size:13px;margin:8px 0 6px">Test için ligimi değiştir (sıralamada görünmezsin):</div><div class="row" style="gap:6px;flex-wrap:wrap">${LG.map((l,i)=>`<button class="btn ${lgIdx(S.lp)===i?'':'dim'} qbtn" data-devlg="${i}" style="color:${l[2]}">${l[0]}</button>`).join('')}</div></div>`)+repPanel()+rptPanel()+fbPanel()+`<div class="panel" style="border-color:#2e5aa8"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: hediye gönder</h2>
   <form id="admf" novalidate style="display:grid;gap:8px;margin-top:8px"><input class="inp" id="adn" placeholder="Oyuncu adı (tam yazılışı)" autocomplete="off">
   <div class="row" style="gap:6px"><input class="inp" id="adg" type="number" min="0" placeholder="Altın" style="flex:1;min-width:0"><input class="inp" id="ade" type="number" min="0" placeholder="Elmas" style="flex:1;min-width:0"><input class="inp" id="ado" type="number" min="0" placeholder="Demir" style="flex:1;min-width:0"></div>
   <input class="inp" id="adm" maxlength="120" placeholder="Mesaj (isteğe bağlı)" autocomplete="off"><div class="err" id="aderr"></div><button class="btn full" type="submit">Oyuncuyu bul</button></form>
@@ -2541,7 +2542,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797370649';let UPD_SHOWN=false;
+const APPV='1797371369';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
