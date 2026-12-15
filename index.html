@@ -394,8 +394,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797335981"></script>
-<script type="module" src="net.js?v=1797335981"></script>
+<script src="config.js?v=1797336598"></script>
+<script type="module" src="net.js?v=1797336598"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -2255,6 +2255,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='plintro'){plClose();startIntro();return}
   if(go==='plintrojoin'){plPending();return}
   if(go==='devlvl'){devLvl(30);return}
+  if(go==='devmax'){if(!ADMIN)return;if(S.lvl<100)devLvl(100);const p=S.pts|0;if(p>0){const w={guc:.35,day:.35,cev:.15,sans:.15};let left=p;for(const k of['guc','day','cev']){const n=Math.floor(p*w[k]);S.attr[k]=(S.attr[k]|0)+n;left-=n}S.attr.sans=(S.attr.sans|0)+left;S.pts=0}save();header();render();toast(`Seviye ${S.lvl} · Güç ${S.attr.guc}, Dayanıklılık ${S.attr.day}, Çeviklik ${S.attr.cev}, Şans ${S.attr.sans}`);return}
   if(go==='settings'){setOpen();return}
   if(go==='rptload'){rptLoad();return}
   if(go==='tipok'){const o=$('#tip');if(o)o.remove();return}
@@ -2419,7 +2420,7 @@ function rptPanel(){
   <h3 style="font-size:14px;margin:12px 0 6px;color:var(--sand)">Oyuncular (son girene göre)</h3>
   <div style="overflow-x:auto"><table class="rpt"><tr><th>Ad</th><th>Sv</th><th>Gal/Döv</th><th>Kupa</th><th>Son</th><th>Durum</th></tr>${rows}</table></div></div>`}
 function devLvl(L){if(!ADMIN||S.lvl>=L)return;const d=L-S.lvl;S.lvl=L;S.xp=0;S.pts=(S.pts|0)+d*4;save();header();render();sfx('lvl');toast(`Seviye ${L}! +${d*4} nitelik puanı`)}
-function adminPanel(){if(!ADMIN)return'';return(S.lvl<30?`<div class="panel" style="border-color:#2e5aa8"><div class="row" style="justify-content:space-between"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: seviyem</h2><button class="btn dim qbtn" data-go="devlvl">Seviyemi 30 yap</button></div><p class="muted" style="font-size:13px">Yapımcı olarak sıralamalarda görünmezsin; oyuncular adının yanında ⚒️ Yapımcı görür.</p></div>`:'')+repPanel()+rptPanel()+fbPanel()+`<div class="panel" style="border-color:#2e5aa8"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: hediye gönder</h2>
+function adminPanel(){if(!ADMIN)return'';return(`<div class="panel" style="border-color:#2e5aa8"><div class="row" style="justify-content:space-between;gap:8px"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: karakterim</h2><button class="btn dim qbtn" data-go="devmax">${S.lvl<100?'Sv 100 + nitelikleri doldur':'Nitelikleri doldur'}</button></div><p class="muted" style="font-size:13px">Seviyeni 100 yapar ve tüm nitelik puanlarını dağıtır. Yapımcı olarak sıralamalarda görünmezsin; oyuncular adının yanında ⚒️ Yapımcı görür.</p></div>`)+repPanel()+rptPanel()+fbPanel()+`<div class="panel" style="border-color:#2e5aa8"><h2 style="font-size:17px;color:#9cc0ff">Yönetici: hediye gönder</h2>
   <form id="admf" novalidate style="display:grid;gap:8px;margin-top:8px"><input class="inp" id="adn" placeholder="Oyuncu adı (tam yazılışı)" autocomplete="off">
   <div class="row" style="gap:6px"><input class="inp" id="adg" type="number" min="0" placeholder="Altın" style="flex:1;min-width:0"><input class="inp" id="ade" type="number" min="0" placeholder="Elmas" style="flex:1;min-width:0"><input class="inp" id="ado" type="number" min="0" placeholder="Demir" style="flex:1;min-width:0"></div>
   <input class="inp" id="adm" maxlength="120" placeholder="Mesaj (isteğe bağlı)" autocomplete="off"><div class="err" id="aderr"></div><button class="btn full" type="submit">Oyuncuyu bul</button></form>
@@ -2463,7 +2464,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797335981';let UPD_SHOWN=false;
+const APPV='1797336598';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
