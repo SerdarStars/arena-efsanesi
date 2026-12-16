@@ -417,8 +417,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797371729"></script>
-<script type="module" src="net.js?v=1797371729"></script>
+<script src="config.js?v=1797426300"></script>
+<script type="module" src="net.js?v=1797426300"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1037,7 +1037,8 @@ function doUpgrade(){const it=IT[SMI];if(!it||!S.owned.includes(it.id))return;co
   save();header();smithView(ok?'ok':'no')}
 const lkey=()=>KEY+(ME?':'+ME:'');
 function save(){S.updated=Date.now();try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}cloudSave()}
-let cT;function cloudSave(){if(!DB||!ME)return;clearTimeout(cT);cT=setTimeout(async()=>{
+let cT;function cloudSave(){if(!DB||!ME)return;if(S&&S.tut&&!S.tut.named&&!S.tut.go&&!((S.wins|0)+(S.losses|0)))return; // SAVAŞ'a basmayan ziyaretçi (bot, hemen çıkan) sunucuya yazılmaz
+clearTimeout(cT);cT=setTimeout(async()=>{
   if(!S||!DB)return;try{await DB.saveUser(ME,{s:JSON.stringify(S),updated:S.updated})}catch(e){console.warn(e)}
   if(S.tut&&!S.tut.named)return;try{await DB.saveArena(ME,{name:S.name,look:S.look,eq:S.eq,attr:S.attr,lvl:Math.floor(S.lvl),lp:Math.floor(S.lp),wins:Math.floor(S.wins),code:myCode(),up:upEq(),title:S.title||'',pet:S.pet||'',mnt:S.mnt||'',ctag:S.cl?S.cl.tag:'',ss:seasonNo(),ep:EP,wkw:S.wk.w||'',wkp:Math.floor(S.wk.p||0),pww:S.wkl.w||'',pwp:Math.floor(S.wkl.p||0),seen:Date.now(),updated:Date.now(),...(ADMIN?{dev:true}:{})})}catch(e){console.warn(e)}
   if(S.cl&&S.cl.sc!==(ADMIN?0:Math.floor(S.lp))&&NET.clanTx){const id=S.cl.id,lp=ADMIN?0:Math.floor(S.lp);try{await NET.clanTx(id,d=>{if(!d||!d.members.includes(ME))return null;const sc={...(d.sc||{}),[ME]:lp};return{sc,pts:Object.values(sc).reduce((a,b)=>a+(+b||0),0)}});if(S.cl&&S.cl.id===id)S.cl.sc=lp}catch(e){console.warn(e)}}
@@ -2327,7 +2328,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='plquit'){plQuit();return}
   if(go==='plrematch'){plRematch();return}
   if(go==='plintro'){plClose();startIntro();return}
-  if(go==='plintrojoin'){plPending();return}
+  if(go==='plintrojoin'){if(S&&S.tut&&!S.tut.go){S.tut.go=1;save()}plPending();return}
   if(go==='devlvl'){devLvl(30);return}
   if(go==='devmax'){if(!ADMIN)return;if(S.lvl<100)devLvl(100);const p=S.pts|0;if(p>0){const w={guc:.35,day:.35,cev:.15,sans:.15};let left=p;for(const k of['guc','day','cev']){const n=Math.floor(p*w[k]);S.attr[k]=(S.attr[k]|0)+n;left-=n}S.attr.sans=(S.attr.sans|0)+left;S.pts=0}save();header();render();toast(`Seviye ${S.lvl} · Güç ${S.attr.guc}, Dayanıklılık ${S.attr.day}, Çeviklik ${S.attr.cev}, Şans ${S.attr.sans}`);return}
   if(go==='settings'){setOpen();return}
@@ -2358,7 +2359,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-set
   if(go==='offline'){offline();return}
   if(go==='retry'){location.reload();return}
   if(go==='flee'){return}
-  if(go==='introfight'){startBattle({name:'Antrenman Kuklası',title:'',lvl:1,eq:{weapon:'tahta'},look:{g:'e',skin:3,hc:2,hs:'kel',beard:'yok',paint:'yok',top:'yelek',topc:4,bot:'pantolon',botc:4},attr:{guc:0,day:0,cev:0,sans:0},bot:true,mod:.35},'i',null);return}
+  if(go==='introfight'){if(S&&S.tut&&!S.tut.go){S.tut.go=1;save()}startBattle({name:'Antrenman Kuklası',title:'',lvl:1,eq:{weapon:'tahta'},look:{g:'e',skin:3,hc:2,hs:'kel',beard:'yok',paint:'yok',top:'yelek',topc:4,bot:'pantolon',botc:4},attr:{guc:0,day:0,cev:0,sans:0},bot:true,mod:.35},'i',null);return}
   if(go==='haveacc'){authMode='in';authView();return}
   if(go==='savacc'){authMode='link';authView();return}
   if(go==='authback'){if(!S)startIntro();else render();return}
@@ -2480,9 +2481,9 @@ function rptPanel(){
   if(RPT==='loading')return`<div class="panel" style="border-color:#2e5aa8">${hd}<p class="mut">Yükleniyor…</p></div>`;
   if(RPT.err)return`<div class="panel" style="border-color:#2e5aa8">${hd}<p style="color:#ff8a7a;font-size:14px">Rapor okunamadı (${esc(String(RPT.err))}). Firebase’de en son kuralları yayınladığından emin ol.</p></div>`;
   const L=RPT.L.map(u=>{const x=u.s,f=(+x.wins||0)+(+x.losses||0),st=x.tut?(x.tut.named?1:0):2,lv=+x.lvl||1;
-    return{n:String(x.name||'?'),lv,f,w:+x.wins||0,lp:+x.lp||0,up:u.updated||+x.updated||0,st,ar:(+x.lp||0)>0||(+x.lgs||0)>0}});
+    return{n:String(x.name||'?'),lv,f,go:!!(x.tut&&x.tut.go),w:+x.wins||0,lp:+x.lp||0,up:u.updated||+x.updated||0,st,ar:(+x.lp||0)>0||(+x.lgs||0)>0}});
   const N=L.length,c=fn=>L.filter(fn).length,day=864e5,now=Date.now();
-  const steps=[['Oyunu açtı',N],['İlk dövüşe girdi',c(u=>u.f>=1||u.st>=1)],['Antrenmanı kazandı',c(u=>u.w>=1||u.st>=1)],['Karakterine isim verdi',c(u=>u.st>=1)],['Öğreticiyi bitirdi',c(u=>u.st===2)],['3. seviye (Arena açık)',c(u=>u.lv>=3)],['Arena’da dövüştü',c(u=>u.ar)],['5. seviye',c(u=>u.lv>=5)],['10. seviye',c(u=>u.lv>=10)]];
+  const steps=[['Oyunu açtı',N],['İlk dövüşe girdi',c(u=>u.go||u.f>=1||u.st>=1)],['Antrenmanı kazandı',c(u=>u.w>=1||u.st>=1)],['Karakterine isim verdi',c(u=>u.st>=1)],['Öğreticiyi bitirdi',c(u=>u.st===2)],['3. seviye (Arena açık)',c(u=>u.lv>=3)],['Arena’da dövüştü',c(u=>u.ar)],['5. seviye',c(u=>u.lv>=5)],['10. seviye',c(u=>u.lv>=10)]];
   const fun=steps.map(([t,v])=>{const p=N?Math.round(v/N*100):0;return`<div style="margin:6px 0"><div class="row" style="justify-content:space-between;font-size:14px"><span>${t}</span><b>${v} <span class="mut">%${p}</span></b></div><div style="height:9px;background:#2a1a14;border-radius:6px;overflow:hidden"><div style="width:${p}%;height:100%;background:linear-gradient(90deg,#3f7be0,#9cc0ff)"></div></div></div>`}).join('');
   const act=[['Son 1 saat',c(u=>now-u.up<36e5)],['Son 24 saat',c(u=>now-u.up<day)],['1–3 gündür yok',c(u=>now-u.up>=day&&now-u.up<3*day)],['3+ gündür yok',c(u=>now-u.up>=3*day)]];
   const lvB=[['Sv 1',u=>u.lv===1],['Sv 2',u=>u.lv===2],['Sv 3–4',u=>u.lv>=3&&u.lv<=4],['Sv 5–9',u=>u.lv>=5&&u.lv<=9],['Sv 10+',u=>u.lv>=10]];
@@ -2542,7 +2543,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797371729';let UPD_SHOWN=false;
+const APPV='1797426300';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
