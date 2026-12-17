@@ -32,6 +32,7 @@ if MODE == 'yasoku':
     sys.exit(0)
 vers = req('GET', f'apps/{aid}/appStoreVersions', params={'filter[platform]': 'IOS', 'limit': 10})['data']
 for v in vers: print('  surum', v['attributes']['versionString'], v['attributes'].get('appStoreState'), v['attributes'].get('appVersionState'))
+for s_ in req('GET', 'reviewSubmissions', params={'filter[app]': aid, 'filter[platform]': 'IOS', 'limit': 10})['data']: print('  inceleme kaydi', s_['attributes'].get('state'), 'gonderim:', s_['attributes'].get('submittedDate'))
 v = next((v for v in vers if v['attributes'].get('appStoreState') in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')), None)
 if not v: sys.exit('Duzenlenebilir surum yok (zaten incelemede olabilir)')
 vid = v['id']
