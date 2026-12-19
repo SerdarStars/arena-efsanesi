@@ -10,7 +10,7 @@ if(L==='en')document.write('<script src="en.js?v=1"><\/script>')})();
 (function(){if(window.LANG!=='en'||!window.EN_DICT)return;const D=window.EN_DICT;document.documentElement.lang='en';
 const keys=Object.keys(D).filter(k=>k.length>=4||/\s/.test(k)).sort((a,b)=>b.length-a.length),esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 let RX=null;try{RX=new RegExp('(^|[^\\p{L}])('+keys.map(esc).join('|')+')(?![\\p{L}])','gu')}catch(e){}
-const RULES=[[/(\S+) Ligi’ne (\d+) puan kaldı/g,'$2 points to $1 League'],[/(\d+) puanın altına düşersen (\S+?)’(?:a|e|ya|ye) inersin/g,'drop below $1 points and you fall to $2'],[/(hızlı bir darbe|ağır bir vuruş) indirdi:/g,'landed $1:'],[/%(\d+(?:[.,]\d+)?)/g,'$1%'],[/(\d+) hasar\b/g,'$1 damage'],[/(\d+) altın\b/g,'$1 gold'],[/(\d+) elmas\b/g,'$1 gems'],[/(\d+) demir\b/g,'$1 iron'],[/(\d+) enerji\b/g,'$1 energy'],[/(\d+) tur\b/g,'$1 turns'],[/(\d+) can\b/g,'$1 health'],[/(\d+) kupa\b/g,'$1 trophies'],[/(\d+) puan\b/g,'$1 points'],[/(\d+)\. gün\b/g,'Day $1'],[/(\d+) gün (\d+) saat/g,'$1d $2h'],[/(\d+) saat\b/g,'$1h'],[/(\d+) gün\b/g,'$1 days'],[/\bGüç (\d)/g,'Power $1'],[/\bSld (\d)/g,'Atk $1'],[/\bSvn (\d)/g,'Def $1'],[/Çvk (\d)/g,'Agi $1'],[/\bKrt (\d)/g,'Crit $1'],[/\bCan (\d)/g,'Health $1'],[/(\d+)\. sıradasın/g,'You are #$1'],[/(\d+)\. kat\b/g,'floor $1'],[/\bSv (\d)/g,'Lv $1'],[/\bSv\.? ?(\d)/g,'Lv $1'],[/(\d+)\. seviyeye ulaş/g,'Reach level $1'],[/Seviye (\d+)['’]?[ea] yükselt/g,'Upgrade to level $1'],[/(\d+)\. seviye/g,'level $1'],
+const RULES=[[/(\S+) Ligi’ne (\d+) puan kaldı/g,'$2 points to $1 League'],[/(\d+) puanın altına düşersen (\S+?)’(?:a|e|ya|ye) inersin/g,'drop below $1 points and you fall to $2'],[/(hızlı bir darbe|ağır bir vuruş) indirdi:/g,'landed $1:'],[/%(\d+(?:[.,]\d+)?)/g,'$1%'],[/(\d+) hasar\b/g,'$1 damage'],[/(\d+) altın\b/g,'$1 gold'],[/(\d+) elmas\b/g,'$1 gems'],[/(\d+) demir\b/g,'$1 iron'],[/(\d+) enerji\b/g,'$1 energy'],[/(\d+) tur\b/g,'$1 turns'],[/(\d+) can\b/g,'$1 health'],[/(\d+) kupa\b/g,'$1 trophies'],[/(\d+) puan\b/g,'$1 points'],[/(\d+)\. gün\b/g,'Day $1'],[/(\d+) gün (\d+) saat/g,'$1d $2h'],[/(\d+) saat\b/g,'$1h'],[/(\d+) gün\b/g,'$1 days'],[/\bGüç (\d)/g,'Power $1'],[/\bSld (\d)/g,'Atk $1'],[/\bSvn (\d)/g,'Def $1'],[/Çvk (\d)/g,'Agi $1'],[/\bKrt (\d)/g,'Crit $1'],[/\bCan (\d)/g,'Health $1'],[/(\d+)\. sıradasın/g,'You are #$1'],[/(\d+)\. kat\b/g,'Floor $1'],[/\b([IV]+)\. Perde\b/g,'Act $1'],[/\b([IV]+)\. Kitap\b/g,'Book $1'],[/\bSv (\d)/g,'Lv $1'],[/\bSv\.? ?(\d)/g,'Lv $1'],[/(\d+)\. seviyeye ulaş/g,'Reach level $1'],[/Seviye (\d+)['’]?[ea] yükselt/g,'Upgrade to level $1'],[/(\d+)\. seviye/g,'level $1'],
  [/(\d+) dk önce/g,'$1 min ago'],[/(\d+) sa önce/g,'$1 h ago'],[/(\d+) gün önce/g,'$1 days ago'],[/(\d+)dk\b/g,'$1m'],[/(\d+)sa (\d+)dk/g,'$1h $2m'],[/(\d+) dk\b/g,'$1 min'],
  [/Açılmasına (.+?) var\./g,'Unlocks in $1.'],[/(\d+) kupada sandıklardan çıkmaya başlar\./g,'Starts dropping from chests at $1 trophies.'],[/🏆(\d+)/g,'🏆$1'],
  [/(\S+) Ligi’ne yükseldin!?/g,'Promoted to $1 League!'],[/(\S+) Ligi’ne düştün\./g,'Demoted to $1 League.'],[/(\S+) Ligi\b/g,'$1 League'],[/(\S+) LİGİ!/g,'$1 LEAGUE!'],
@@ -481,8 +481,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797707251"></script>
-<script type="module" src="net.js?v=1797707251"></script>
+<script src="config.js?v=1797707341"></script>
+<script type="module" src="net.js?v=1797707341"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1262,9 +1262,9 @@ function hubView(){const n=Math.min(S.sty,STORY.length-1),sf=stFoe(n),ti=Math.mi
   $('#main').innerHTML=`${accBanner()}<h2 style="font-size:24px">Savaş Modları</h2><p class="muted" style="margin:4px 0 12px">Nasıl savaşmak istersin?</p>
    ${card('story','Hikâye',S.sty>=15?'II. Kitap: Zehirlenen bir imparator ve Roma’yı saran bir komplo.':'Zincirlerle Capua’ya gelen bir kölenin efsaneye dönüşümü.',S.sty>=STORY.length?'Hikâye tamamlandı':`${ACTS[STORY[n][0]].split(' · ')[0]} · Bölüm ${n+1}/${STORY.length}: ${STORY[n][1]}`,sf,'linear-gradient(135deg,#4a2816,#2a160d)')}
    ${card('tour','Büyük Turnuva','On beş şampiyonu sırayla yen, her zafer elmas getirir.',S.tour>=TOUR.length?'Bütün şampiyonları yendin!':`Sıradaki: ${esc(tf.name)} · ${S.tour}/${TOUR.length}`,tf,'linear-gradient(135deg,#5a3a12,#2e1d0c)')}
-   <button class="hubc" data-tourt="kule" style="background:linear-gradient(135deg,#1d3a5a,#101c2c)"><div class="hubt" style="display:flex;align-items:center;justify-content:center;font-size:46px">🏰</div><div class="hubx"><b class="cz">Kule Savaşı <span class="badge" style="color:#7fd4ff">YENİ</span></b><span>Kartlarını sahaya at, rakibin kulelerini yık!</span><em>🏆 ${S.cr?S.cr.t:0} kupa</em></div><i class="hubg">›</i></button>
+   ${KULE_ON?`<button class="hubc" data-tourt="kule" style="background:linear-gradient(135deg,#1d3a5a,#101c2c)"><div class="hubt" style="display:flex;align-items:center;justify-content:center;font-size:46px">🏰</div><div class="hubx"><b class="cz">Kule Savaşı <span class="badge" style="color:#7fd4ff">YENİ</span></b><span>Kartlarını sahaya at, rakibin kulelerini yık!</span><em>🏆 ${S.cr?S.cr.t:0} kupa</em></div><i class="hubg">›</i></button>`:`<div class="hubc" style="background:linear-gradient(135deg,#1d3a5a,#101c2c);opacity:.75;cursor:default"><div class="hubt" style="display:flex;align-items:center;justify-content:center;font-size:46px;filter:grayscale(.4)">🏰</div><div class="hubx"><b class="cz">Kule Savaşı <span class="badge" style="color:#ffd76b">YAKINDA</span></b><span>Gerçek zamanlı kart savaşı geliyor. Takipte kal!</span><em>🔒 Yakında</em></div></div>`}
    ${card('dg','Zindan','30 kat, bekçiler ve evcil hayvan ödülleri.',dOn?(S.dg.f>=DGMAX?'Zindanın dibine ulaştın!':`${df}. kat · ${S.dg.k} meşale`):`Seviye ${FEAT.dg[0]}’te açılır`,dOn?dfo:null,'linear-gradient(135deg,#2a1d3a,#14101e)',!dOn)}`}
-function tourView(){if(S.tut)TOURT=S.tour>=1?'story':'tour';if(TOURT==='kule'){crView();musSync();return}if(TOURT==='hub'){hubView();musSync();return}if(TOURT==='dg'&&!fOn('dg'))TOURT='hub';if(TOURT==='dg'&&!S.tut)return dgView();if(TOURT==='story'&&(!S.tut||S.tour>=1)){storyView();musSync();return}$('#main').innerHTML=`${accBanner()}${tourTabs()}<h2 style="font-size:22px">Büyük Turnuva</h2><p class="muted" style="margin:4px 0 12px">On beş şampiyonu sırayla yen. İlk galibiyet elmas kazandırır; yendiklerinle istediğin kadar yeniden dövüşebilirsin.</p>
+function tourView(){if(S.tut)TOURT=S.tour>=1?'story':'tour';if(TOURT==='kule'&&!KULE_ON)TOURT='hub';if(TOURT==='kule'){crView();musSync();return}if(TOURT==='hub'){hubView();musSync();return}if(TOURT==='dg'&&!fOn('dg'))TOURT='hub';if(TOURT==='dg'&&!S.tut)return dgView();if(TOURT==='story'&&(!S.tut||S.tour>=1)){storyView();musSync();return}$('#main').innerHTML=`${accBanner()}${tourTabs()}<h2 style="font-size:22px">Büyük Turnuva</h2><p class="muted" style="margin:4px 0 12px">On beş şampiyonu sırayla yen. İlk galibiyet elmas kazandırır; yendiklerinle istediğin kadar yeniden dövüşebilirsin.</p>
   <div class="ladder">${TOUR.map((t,i)=>{const b=tourBot(i),done=i<S.tour,nx=i===S.tour,lk=i>S.tour;
    return`<div class="rung ${done?'done':''} ${nx?'next':''} ${lk?'lockd':''}"><div class="pt">${doll(b.look,b.eq,{still:1,vb:'30 -4 100 110'})}</div>
     <div><h3>${i+1}. ${t[0]}<span class="badge">Sv ${t[2]}</span></h3><div class="muted">${t[1]} · Güç ${power(stats(b.attr,b.eq,b.lvl,b.up,b.pet,b.mnt))}</div></div>
@@ -2608,7 +2608,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797707251';let UPD_SHOWN=false;
+const APPV='1797707341';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
@@ -2618,6 +2618,7 @@ function offline(){ME=null;DB=null;ISANON=false;S=readLocal();TAB=S&&S.tut?'tour
 let started=false;
 function boot(){if(started)return;started=true;NET.onUser(onUser)}
 /* ================= KULE SAVAŞI (gerçek zamanlı kart modu) ================= */
+const KULE_ON=false; // Kule Savaşı şimdilik kapalı ("Yakında")
 const KC={ // id: [ad, emoji, maliyet, nadirlik(0 sıradan,1 nadir,2 destansı), tür, açılış kupası, açıklama]
  gladyator:['Gladyatör','⚔️',3,0,'u',0,'Sağlam yakın dövüşçü.'],
  mizrak:['Mızrakçılar','🔱',3,0,'u',0,'Üç mızrakçı, kısa menzilli.'],
