@@ -24,6 +24,21 @@ for g in req('GET', 'betaGroups', params={'filter[app]': aid})['data']:
         r = requests.post(API + f"builds/{best['id']}/relationships/betaGroups", headers=H, json={'data': [{'type': 'betaGroups', 'id': g['id']}]})
         print('TestFlight grubu', g['attributes']['name'], '<- derleme', best['attributes']['version'], r.status_code, r.text[:300])
 if MODE == 'testflight': sys.exit(0)
+if MODE == 'ulke':
+    vs = req('GET', f'apps/{aid}/appStoreVersions', params={'filter[platform]': 'IOS', 'limit': 5})['data']
+    for v in vs: print('  surum', v['attributes']['versionString'], v['attributes'].get('appStoreState'), v['attributes'].get('releaseType'))
+    try:
+        av = requests.get(API + f'apps/{aid}/appAvailabilityV2', headers=H); print('availability', av.status_code, av.text[:400])
+        if av.ok:
+            avid = av.json()['data']['id']; print('  yeni bolgelere otomatik:', av.json()['data']['attributes'])
+            ta = requests.get(API + f'appAvailabilities/{avid}/territoryAvailabilities', headers=H, params={'limit': 200, 'include': 'territory'}); j = ta.json()
+            on = [x for x in j.get('data', []) if x['attributes'].get('available')]
+            print('  bolge sayisi', len(j.get('data', [])), 'acik', len(on))
+            for x in j.get('data', []):
+                tid = x['relationships']['territory']['data']['id']
+                if tid in ('TUR', 'USA', 'DEU'): print('  ', tid, x['attributes'])
+    except Exception as e: print('hata', e)
+    sys.exit(0)
 if MODE == 'yasoku':
     for inf in req('GET', f'apps/{aid}/appInfos')['data']:
         print('appInfo', inf['id'], inf['attributes'].get('appStoreState') or inf['attributes'].get('state'))

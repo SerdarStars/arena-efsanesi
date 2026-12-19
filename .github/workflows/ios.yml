@@ -6,7 +6,7 @@ on:
         description: "test = simülatörde dene, yukle = App Store Connect'e gönder"
         type: choice
         default: test
-        options: [test, kimlik, yukle, durum, gonder, testflight, yasoku]
+        options: [test, kimlik, yukle, durum, gonder, testflight, yasoku, ulke]
   push:
     branches: [main]
     paths: ['app/**', '.github/workflows/ios.yml']
@@ -46,7 +46,7 @@ jobs:
           PY
 
   asc:
-    if: github.event.inputs.mode == 'durum' || github.event.inputs.mode == 'gonder' || github.event.inputs.mode == 'testflight' || github.event.inputs.mode == 'yasoku'
+    if: github.event.inputs.mode == 'durum' || github.event.inputs.mode == 'gonder' || github.event.inputs.mode == 'testflight' || github.event.inputs.mode == 'yasoku' || github.event.inputs.mode == 'ulke'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,7 +60,7 @@ jobs:
           python3 app/asc.py ${{ github.event.inputs.mode }}
 
   ios:
-    if: github.event.inputs.mode != 'kimlik' && github.event.inputs.mode != 'durum' && github.event.inputs.mode != 'gonder' && github.event.inputs.mode != 'testflight' && github.event.inputs.mode != 'yasoku'
+    if: github.event.inputs.mode != 'kimlik' && github.event.inputs.mode != 'durum' && github.event.inputs.mode != 'gonder' && github.event.inputs.mode != 'testflight' && github.event.inputs.mode != 'yasoku' && github.event.inputs.mode != 'ulke'
     runs-on: macos-latest
     timeout-minutes: 45
     env:
