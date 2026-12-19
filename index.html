@@ -2,6 +2,36 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script>
+(function(){let L='tr';try{L=localStorage.getItem('ae-lang')||((navigator.language||'tr').toLowerCase().startsWith('tr')?'tr':'en')}catch(e){}window.LANG=L;
+if(L==='en')document.write('<script src="en.js?v=1"><\/script>')})();
+</script>
+<script>
+(function(){if(window.LANG!=='en'||!window.EN_DICT)return;const D=window.EN_DICT;document.documentElement.lang='en';
+const keys=Object.keys(D).filter(k=>k.length>=4||/\s/.test(k)).sort((a,b)=>b.length-a.length),esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+let RX=null;try{RX=new RegExp('(^|[^\\p{L}])('+keys.map(esc).join('|')+')(?![\\p{L}])','gu')}catch(e){}
+const RULES=[[/(\S+) Ligi’ne (\d+) puan kaldı/g,'$2 points to $1 League'],[/(\d+) puanın altına düşersen (\S+?)’(?:a|e|ya|ye) inersin/g,'drop below $1 points and you fall to $2'],[/(hızlı bir darbe|ağır bir vuruş) indirdi:/g,'landed $1:'],[/%(\d+(?:[.,]\d+)?)/g,'$1%'],[/(\d+) hasar\b/g,'$1 damage'],[/(\d+) altın\b/g,'$1 gold'],[/(\d+) elmas\b/g,'$1 gems'],[/(\d+) demir\b/g,'$1 iron'],[/(\d+) enerji\b/g,'$1 energy'],[/(\d+) tur\b/g,'$1 turns'],[/(\d+) can\b/g,'$1 health'],[/(\d+) kupa\b/g,'$1 trophies'],[/(\d+) puan\b/g,'$1 points'],[/(\d+)\. gün\b/g,'Day $1'],[/(\d+) gün (\d+) saat/g,'$1d $2h'],[/(\d+) saat\b/g,'$1h'],[/(\d+) gün\b/g,'$1 days'],[/\bGüç (\d)/g,'Power $1'],[/\bSld (\d)/g,'Atk $1'],[/\bSvn (\d)/g,'Def $1'],[/Çvk (\d)/g,'Agi $1'],[/\bKrt (\d)/g,'Crit $1'],[/\bCan (\d)/g,'Health $1'],[/(\d+)\. sıradasın/g,'You are #$1'],[/(\d+)\. kat\b/g,'floor $1'],[/\bSv (\d)/g,'Lv $1'],[/\bSv\.? ?(\d)/g,'Lv $1'],[/(\d+)\. seviyeye ulaş/g,'Reach level $1'],[/Seviye (\d+)['’]?[ea] yükselt/g,'Upgrade to level $1'],[/(\d+)\. seviye/g,'level $1'],
+ [/(\d+) dk önce/g,'$1 min ago'],[/(\d+) sa önce/g,'$1 h ago'],[/(\d+) gün önce/g,'$1 days ago'],[/(\d+)dk\b/g,'$1m'],[/(\d+)sa (\d+)dk/g,'$1h $2m'],[/(\d+) dk\b/g,'$1 min'],
+ [/Açılmasına (.+?) var\./g,'Unlocks in $1.'],[/(\d+) kupada sandıklardan çıkmaya başlar\./g,'Starts dropping from chests at $1 trophies.'],[/🏆(\d+)/g,'🏆$1'],
+ [/(\S+) Ligi’ne yükseldin!?/g,'Promoted to $1 League!'],[/(\S+) Ligi’ne düştün\./g,'Demoted to $1 League.'],[/(\S+) Ligi\b/g,'$1 League'],[/(\S+) LİGİ!/g,'$1 LEAGUE!'],
+ [/(\d+) gün kaldı/g,'$1 days left'],[/(\d+) kaldı/g,'$1 left'],[/Kral Sv (\d+)/g,'King Lv $1'],[/Kral seviyesi (\d+)/g,'King level $1'],[/(\d+)\/(\d+) kart/g,'$1/$2 cards'],[/(\d+) galibiyet/g,'$1 wins'],[/(\d+) yenilgi/g,'$1 losses']];
+const LET=/[A-Za-zÇĞİÖŞÜçğıöşü]/;
+let tx=function(s){if(!s||!LET.test(s))return s;const t=s.trim();if(D[t]!==undefined)return s.replace(t,D[t]);let o=s;for(const [r,v] of RULES)o=o.replace(r,v);const t2=o.trim();if(D[t2]!==undefined)return o.replace(t2,D[t2]);if(RX)o=o.replace(RX,(m,a,b)=>a+D[b]);return o};
+const TPL=Object.keys(D).filter(k=>k.includes('{ad}')).map(k=>{const parts=k.split('{ad}').map(esc);return[new RegExp('^'+parts.join('(.+?)')+'$'),D[k]]});
+const tx0=tx;tx=function(s){if(s&&s.length>12&&TPL.length){const t=s.trim();for(const [r,v] of TPL){const m=t.match(r);if(m){let i=1;return s.replace(t,v.replace(/\{ad\}/g,()=>m[i++]||m[1]))}}}return tx0(s)};
+window.TX=tx;
+const SK=el=>!el||(el.closest&&el.closest('[data-notr],.msg,script,style,textarea'));
+function fix(n){if(SK(n.parentElement))return;const v=n.nodeValue,t=tx(v);if(t!==v)n.nodeValue=t}
+function attrs(el){for(const a of ['placeholder','title','aria-label']){const v=el.getAttribute&&el.getAttribute(a);if(v){const t=tx(v);if(t!==v)el.setAttribute(a,t)}}if(el.tagName==='INPUT'&&(el.type==='button'||el.type==='submit')&&el.value){const t=tx(el.value);if(t!==el.value)el.value=t}}
+function walk(r){if(r.nodeType===3){fix(r);return}if(r.nodeType!==1||SK(r))return;attrs(r);const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())fix(n);if(r.querySelectorAll)r.querySelectorAll('[placeholder],[title],[aria-label],input[type=button]').forEach(attrs)}
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else if(m.type==='attributes')attrs(m.target);else m.addedNodes.forEach(walk)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title']});
+document.addEventListener('DOMContentLoaded',()=>{walk(document.body);document.title=tx(document.title)});
+const P=CanvasRenderingContext2D.prototype;for(const f of ['fillText','strokeText']){const o=P[f];P[f]=function(s,...a){return o.call(this,typeof s==='string'?tx(s):s,...a)}}
+const oa=window.alert,oc=window.confirm,op=window.prompt;window.alert=s=>oa.call(window,tx(String(s)));window.confirm=s=>oc.call(window,tx(String(s)));window.prompt=(s,d)=>op.call(window,tx(String(s)),d);
+try{if(navigator.share){const os=navigator.share.bind(navigator);navigator.share=d=>os(Object.assign({},d,d&&d.text?{text:tx(d.text)}:{},d&&d.title?{title:tx(d.title)}:{}))}}catch(e){}
+})();
+</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Arena Efsanesi</title>
 <meta name="description" content="Kendi gladyatörünü yarat, giydir ve arenada arkadaşlarınla dövüş.">
@@ -451,8 +481,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797697497"></script>
-<script type="module" src="net.js?v=1797697497"></script>
+<script src="config.js?v=1797707251"></script>
+<script type="module" src="net.js?v=1797707251"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1083,7 +1113,7 @@ function gain(gold,xp,gems=0){S.gold+=gold;S.xp+=xp;S.gems+=gems;const ups=[];wh
 /* ---------- üst şerit & menü ---------- */
 const ICON={tavern:'<path d="M5 6h11v13a2 2 0 01-2 2H7a2 2 0 01-2-2zM16 9h2a2.5 2.5 0 010 5h-2M5 6c0-2 2-3 3.5-2.5C9.5 2 12 2 13 3.5 15 3 16.5 4.5 16 6"/>',friends:'<path d="M9 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM2.5 20c.7-4 3.2-6 6.5-6s5.8 2 6.5 6M16 4.5a3.2 3.2 0 010 6.3M17.5 14c2.4.6 3.6 2.6 4 6"/>',char:'<path d="M12 3a4 4 0 110 8 4 4 0 010-8zM4 21c1-5 4-7 8-7s7 2 8 7"/>',shop:'<path d="M4 8h16l-1.5 12h-13zM8 8V6a4 4 0 018 0v2"/>',tour:'<path d="M7 4h10v4a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 13v4M8 21h8l-1-4H9z"/>',arena:'<path d="M5 19L19 5M15 5h4v4M19 19L5 5M9 5H5v4M4 16l4 4M20 16l-4 4"/>'};
 function setOpen(){const sw=(k,on,t,d)=>`<button class="setr" data-opt="${k}"><span><b>${t}</b><small>${d}</small></span><i class="sw ${on?'on':''}"></i></button>`;
-  modal(`<div class="big" style="font-size:24px">Ayarlar</div>${sw('mus',S.mus!==false,'Müzik','Menü, savaş, zindan ve taverna müzikleri')}${sw('sfx',S.sfx!==false,'Ses efektleri','Kılıç, vuruş, kalabalık ve kart sesleri')}${sw('low',!!S.low,'Animasyonları azalt','Eski telefonlarda daha akıcı; sarsıntı ve efektler kapanır')}<button class="btn full" data-go="close" style="margin-top:12px">Tamam</button>`)}
+  modal(`<div class="big" style="font-size:24px">Ayarlar</div>${sw('mus',S.mus!==false,'Müzik','Menü, savaş, zindan ve taverna müzikleri')}${sw('sfx',S.sfx!==false,'Ses efektleri','Kılıç, vuruş, kalabalık ve kart sesleri')}${sw('low',!!S.low,'Animasyonları azalt','Eski telefonlarda daha akıcı; sarsıntı ve efektler kapanır')}<div style="display:flex;align-items:center;gap:8px;margin-top:12px" data-notr><b style="flex:1">🌐 ${window.LANG==='en'?'Language':'Dil'}</b><button class="btn ${window.LANG!=='en'?'red':'dim'}" data-lang="tr" style="padding:8px 12px">Türkçe</button><button class="btn ${window.LANG==='en'?'red':'dim'}" data-lang="en" style="padding:8px 12px">English</button></div><button class="btn full" data-go="close" style="margin-top:12px">${window.LANG==='en'?'OK':'Tamam'}</button>`)}
 const TIPS={hub:'Buradan Hikâye, Turnuva ya da Zindan’ı seç. Her mod farklı ödüller verir.',story:'Bölümler sırayla açılır. Her perdenin sonunda yalnızca hikâyede çıkan özel bir eşya var!',
  dg:'Her kat 1 meşale yakar, meşaleler her gece yenilenir. Her 5. katta bir bekçi seni bekliyor.',arena:'Bir rakip seç ve dövüş. Güçlü rakibi yenmek çok lig puanı getirir; kaybedersen puan gider.',
  smith:'Bir eşya seç, Güçlendir’e bas. +3’e kadar başarı garanti. Demir cevheri savaş kazandıkça gelir.',set:'Aynı setten 2 ve 4 parça giyince ekstra güç kazanırsın.',
@@ -2578,7 +2608,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797697497';let UPD_SHOWN=false;
+const APPV='1797707251';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
@@ -2895,6 +2925,7 @@ function kEnd(){const B=KB;B.over=1;const c=CR(),pc=B.p.cr,bc=B.b.cr;let res=pc>
 function crQuit(force){if(!KB)return;if(force===1&&!KB.over){if(!confirmQuit())return}
   cancelAnimationFrame(KB.raf);KB=null;const o=$('#kb');if(o)o.remove();document.body.classList.remove('kbon');crView();musSync&&musSync()}
 function confirmQuit(){if(KB.qa&&Date.now()-KB.qa<2500){const c=CR();c.t=Math.max(0,c.t-20);c.l++;c.st2=0;save();return true}KB.qa=Date.now();toast('Çıkarsan yenilmiş sayılırsın. Tekrar ✕ bas.');return false}
+document.addEventListener('click',e=>{const l=e.target.closest('[data-lang]');if(l){e.stopPropagation();try{localStorage.setItem('ae-lang',l.dataset.lang)}catch(_){}location.reload();}},true);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-crgo],[data-crc],[data-crch],[data-crup],[data-crsw],[data-crgem],[data-crlb],[data-crquit],[data-krh]');if(!t)return;const d=t.dataset;e.stopPropagation();
   if(d.krh!==undefined&&KB){const i=+d.krh;KB.sel=KB.sel===i?-1:i;KB.ghost=null;sfx('click');kHand();return}
   if(d.crquit){crQuit(+d.crquit);return}
