@@ -31,7 +31,7 @@ if MODE == 'ulke':
         av = requests.get(API + f'apps/{aid}/appAvailabilityV2', headers=H); print('availability', av.status_code, av.text[:400])
         if av.ok:
             avid = av.json()['data']['id']; print('  yeni bolgelere otomatik:', av.json()['data']['attributes'])
-            ta = requests.get(API + f'appAvailabilities/{avid}/territoryAvailabilities', headers=H, params={'limit': 200, 'include': 'territory'}); j = ta.json()
+            ta = requests.get(API.replace('/v1/', '/v2/') + f'appAvailabilities/{avid}/territoryAvailabilities', headers=H, params={'limit': 200}); j = ta.json(); print('  ta', ta.status_code, str(j)[:300])
             on = [x for x in j.get('data', []) if x['attributes'].get('available')]
             print('  bolge sayisi', len(j.get('data', [])), 'acik', len(on))
             for x in j.get('data', []):
