@@ -35,6 +35,7 @@ function fail(reason, detail) { window.NET_ERROR = reason; window.NET_DETAIL = d
         const s = await F.getDocs(q);
         return s.docs.map(d => ({ id: d.id, data: d.data() }));
       },
+      listCR: async () => { const s = await F.getDocs(F.query(F.collection(db, 'arena'), F.orderBy('cr', 'desc'), F.limit(50))); return s.docs.map(d => ({ id: d.id, data: d.data() })); },
       // arkadaşlar
       findByCode: async code => {
         const s = await F.getDocs(F.query(F.collection(db, 'arena'), F.where('code', '==', code), F.limit(1)));
