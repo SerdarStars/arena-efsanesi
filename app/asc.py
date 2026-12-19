@@ -49,7 +49,18 @@ vers = req('GET', f'apps/{aid}/appStoreVersions', params={'filter[platform]': 'I
 for v in vers: print('  surum', v['attributes']['versionString'], v['attributes'].get('appStoreState'), v['attributes'].get('appVersionState'))
 for s_ in req('GET', 'reviewSubmissions', params={'filter[app]': aid, 'filter[platform]': 'IOS', 'limit': 10})['data']: print('  inceleme kaydi', s_['attributes'].get('state'), 'gonderim:', s_['attributes'].get('submittedDate'))
 v = next((v for v in vers if v['attributes'].get('appStoreState') in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')), None)
+VER = os.environ.get('VER', '1.0.1')
+if not v and not any(x['attributes']['versionString'] == VER for x in vers):
+    v = req('POST', 'appStoreVersions', json={'data': {'type': 'appStoreVersions', 'attributes': {'platform': 'IOS', 'versionString': VER, 'releaseType': 'AFTER_APPROVAL'}, 'relationships': {'app': {'data': {'type': 'apps', 'id': aid}}}}})['data']
+    print('Yeni surum olusturuldu:', VER)
 if not v: sys.exit('Duzenlenebilir surum yok (zaten incelemede olabilir)')
+WN = {'tr': 'Yenilikler: Becerili Dövüş (zamanlama çubuğu ile kritik vuruşlar), yeni giriş ekranı ve daha kısa eğitim, İngilizce dil desteği, canlı düello düzeltmeleri, yeni yoldaş Yıldırım Kuşu ve yeni binek Fırtına Pegasusu.', 'en': "What's new: Skill Combat (critical hits with a timing bar), a new intro and shorter tutorial, English language support, live duel fixes, a new companion and a new mount."}
+try:
+    for loc in req('GET', f"appStoreVersions/{v['id']}/appStoreVersionLocalizations")['data']:
+        if not loc['attributes'].get('whatsNew'):
+            req('PATCH', f"appStoreVersionLocalizations/{loc['id']}", json={'data': {'type': 'appStoreVersionLocalizations', 'id': loc['id'], 'attributes': {'whatsNew': WN['en' if loc['attributes']['locale'].startswith('en') else 'tr']}}})
+            print('Yenilikler metni yazildi:', loc['attributes']['locale'])
+except SystemExit as e: print('Yenilikler metni yazilamadi', e)
 vid = v['id']
 if v['attributes'].get('releaseType') != 'AFTER_APPROVAL':
     req('PATCH', f'appStoreVersions/{vid}', json={'data': {'type': 'appStoreVersions', 'id': vid, 'attributes': {'releaseType': 'AFTER_APPROVAL'}}})
