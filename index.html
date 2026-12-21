@@ -482,8 +482,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797865946"></script>
-<script type="module" src="net.js?v=1797865946"></script>
+<script src="config.js?v=1797866685"></script>
+<script type="module" src="net.js?v=1797866685"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1152,7 +1152,7 @@ function badName(n){const t=normName(n),j=t.replace(/[^a-z]/g,''),c=j.replace(/(
   return BADW.some(w=>j.includes(w)||(w.replace(/(.)\1+/g,'$1').length>=5&&c.includes(w.replace(/(.)\1+/g,'$1'))))||BADS.some(w=>j===w||toks.some(k=>k===w||(w==='sik'&&/^sik(?!ayet)/.test(k))))}
 const safeName=n=>badName(n)?'Gladyatör':String(n);
 function rkNews(){if(EN_())return modal(`<div class="c"><div style="font-size:46px">🎯</div><div class="big" style="font-size:24px;color:var(--gold)">New: Read Your Opponent!</div><p style="margin:8px 0;text-align:left;font-size:14.5px;line-height:1.45">The timing bar is gone. Now your <b>mind</b> wins fights:</p><div style="text-align:left;font-size:14px;line-height:1.55;margin:0 0 12px">👁️ The opponent <b>reveals their next move</b>: "🔺 preparing a heavy strike", "🦵 aiming at your legs"…<br>🛡️ Pick the right answer: <b>DUCK</b> heavy strikes, <b>JUMP</b> leg sweeps, <b>BLOCK</b> quick attacks.<br>🎯 Read it right and your next hit is a <b style="color:#ffe25a">guaranteed critical</b>!<br>🃏 But careful: in higher leagues opponents <b>bluff</b>!</div><button class="btn full" data-go="close">To the arena!</button></div>`,1);modal(`<div class="c"><div style="font-size:46px">🎯</div><div class="big" style="font-size:24px;color:var(--gold)">Yeni: Rakibini Oku!</div><p style="margin:8px 0;text-align:left;font-size:14.5px;line-height:1.45">Zamanlama çubuğu kalktı. Artık dövüşü <b>aklın</b> kazandırır:</p><div style="text-align:left;font-size:14px;line-height:1.55;margin:0 0 12px">👁️ Rakip, sıradaki hamlesini <b>önceden belli eder</b>: "🔺 ağır vuruş hazırlıyor", "🦵 bacaklarına nişan alıyor"…<br>🛡️ Doğru karşılığı seç: ağıra <b>EĞİL</b>, bacağa <b>ZIPLA</b>, hızlıya <b>BLOK</b>.<br>🎯 Doğru okursan sıradaki vuruşun <b style="color:#ffe25a">kesin kritik</b>!<br>🃏 Ama dikkat: üst liglerde rakipler <b>blöf</b> yapar!</div><button class="btn full" data-go="close">Arenaya!</button></div>`)}
-function skNews(){if(!S||S.tut||S.skn===2||B||$('#modal.on'))return;S.skn=2;save();return rkNews();
+function skNews(){if(!S||S.tut||S.skn===2||B||$('#modal.on'))return;S.skn=2;save();return;
   modal(`<div class="c"><div style="font-size:46px">⚔️</div><div class="big" style="font-size:24px;color:var(--gold)">Yeni: Becerili Dövüş!</div><p style="margin:8px 0;text-align:left;font-size:14.5px;line-height:1.45">Artık dövüşü sadece eşyan değil, <b>refleksin</b> kazandırır:</p>
   <div style="text-align:left;font-size:14px;line-height:1.5;margin:0 0 12px">🎯 <b>Saldırırken</b> çubuktaki işaret <b style="color:#ffe25a">altın bölgedeyken</b> dokun: kesin isabet + kritik!<br>✨ Altın bölge her saldırıda farklı yerde çıkar, gözün işaretin üstünde olsun!<br>🏆 Ligin yükseldikçe her şey hızlanır. Zirve artık gerçek ustaların!</div>
   <button class="btn full" data-go="close">Arenaya!</button></div>`)}
@@ -2221,7 +2221,8 @@ const EN_=()=>window.LANG==='en';const TELT_EN={heavy:['🔺','is preparing a <b
 const TELT={heavy:['🔺','yukarıdan <b>ağır vuruş</b> hazırlıyor','EĞİL'],cripple:['🦵','<b>bacaklarına</b> nişan alıyor','ZIPLA'],quick:['⚔️','gövdene <b>hızlı saldırı</b> hazırlıyor','BLOK'],combo:['🌀','<b>üçlü kombo</b> hazırlıyor','BLOK'],bash:['🛡️','<b>kalkanla vurmaya</b> hazırlanıyor','KAÇIN'],special:['✨','<b>özel yeteneğini</b> hazırlıyor','BLOK'],def:['🧱','<b>savunmaya</b> geçiyor','GÜÇLÜ SALDIR']};
 const TELOK={heavy:['duck','block','counter'],cripple:['jump'],quick:['block','counter','dodge'],combo:['block','counter'],bash:['dodge','jump','duck'],special:['block','dodge']};
 const telK=a=>TELT[a]?a:'def';
-function telPlan(){if(!B||B.live||B.over||prog()<2){if(B)B.eTel=B.eNext=null;telShow();return}const nx=ai();let tel=nx;const li=lgIdx(S.lp),bl=B.mode==='i'?0:B.mode==='a'?.08+li*.05:.1;
+function telPlan(){if(true){ // rakibini oku kapalı: klasik dövüş
+if(B)B.eTel=B.eNext=null;telShow();return}const nx=ai();let tel=nx;const li=lgIdx(S.lp),bl=B.mode==='i'?0:B.mode==='a'?.08+li*.05:.1;
   if(Math.random()<bl){const alt={heavy:['cripple','quick'],cripple:['heavy'],quick:['heavy','cripple'],combo:['heavy','cripple'],bash:['heavy','quick'],special:['cripple','heavy']}[nx]||['heavy','cripple','quick'];tel=alt[Math.floor(Math.random()*alt.length)]}
   B.eNext=nx;B.eTel=tel;telShow()}
 function telShow(){let el=$('#etel');if(!el){const lg=$('#log');if(!lg)return;el=document.createElement('div');el.id='etel';lg.parentNode.insertBefore(el,lg)}
@@ -2623,7 +2624,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797865946';let UPD_SHOWN=false;
+const APPV='1797866685';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
