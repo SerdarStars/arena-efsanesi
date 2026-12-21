@@ -4,7 +4,7 @@ const root = path.join(__dirname, '..'), out = path.join(__dirname, 'www');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const files = ['index.html', 'net.js', 'config.js', 'manifest.json', 'en.js'];
-const dirs = ['icons', 'gizlilik', 'iletisim'];
+const dirs = ['icons', 'gizlilik', 'iletisim', 'img'];
 // Firebase kütüphanesi uygulamanın içine gömülü (internetten indirilmez)
 fs.cpSync(path.join(__dirname, 'vendor', 'fb'), path.join(out, 'fb'), { recursive: true });
 for (const f of files) fs.copyFileSync(path.join(root, f), path.join(out, f));
