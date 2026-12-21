@@ -153,6 +153,7 @@ body.kbon{overflow:hidden}#kb{position:fixed;inset:0;z-index:60;background:#1b12
 .kel{display:flex;align-items:center;gap:6px;height:24px;background:none;border:0;overflow:visible}.kdrop{font-style:normal;font-size:20px;filter:hue-rotate(-160deg) saturate(2)}.kelt{position:relative;flex:1;height:18px;background:#0009;border-radius:9px;overflow:hidden;border:1.5px solid #ff9a5a}.kelt #kelf{height:100%;background:linear-gradient(90deg,#c2321f,#ff8a3a,#ffc46a);transition:width .1s}
 .kel .kelt{background:#0009}.kel .kseg{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 1.5px),#0008 calc(10% - 1.5px) 10%)}.kel b{position:static;font:800 18px sans-serif;color:#fff;min-width:22px}
 #kb{background:linear-gradient(#24160f,#120a07)}.kbb{background:linear-gradient(#3a2416,#24160f);border-top:2px solid #8a5a1c;border-radius:14px 14px 0 0;margin-top:6px;padding-bottom:4px}
+#etel{margin:4px auto 2px;max-width:94%;padding:7px 12px;border-radius:12px;background:linear-gradient(90deg,#4a1410cc,#2a0c08cc);border:1.5px solid #ff8a5a;font-size:14px;line-height:1.3;text-align:center;animation:etel .35s}#etel em{font-style:normal;color:#ffe25a;font-weight:800;white-space:nowrap}#etel span{font-size:17px}@keyframes etel{from{transform:scale(.9);opacity:0}}
 .hubc:active{transform:scale(.98)}.hubc.lk{opacity:.55;filter:grayscale(.6)}
 .hubt{flex:none;width:86px;height:92px;border-radius:12px;background:#0006;overflow:hidden}.hubt svg{width:100%;height:100%}
 .hubx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.hubx b{font-size:21px;color:var(--gold)}.hubx span{font-size:14px;color:#e0ccb0;line-height:1.3}.hubx em{font-style:normal;font-size:13px;font-weight:800;color:#fff;background:#0005;border-radius:8px;padding:3px 8px;align-self:flex-start;margin-top:3px}
@@ -481,8 +482,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797859400"></script>
-<script type="module" src="net.js?v=1797859400"></script>
+<script src="config.js?v=1797865946"></script>
+<script type="module" src="net.js?v=1797865946"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -1018,7 +1019,7 @@ function migrate(d){if(!d||typeof d!=='object'||!d.name)return null;const f=fres
   f.ach=Array.isArray(d.ach)?[...new Set(d.ach.filter(k=>ACH.some(a=>a[0]===k)))]:[];
   f.stit=Array.isArray(d.stit)?[...new Set(d.stit.filter(x=>typeof x==='string'&&/^S\d{1,4}-[2-6]$/.test(x)))].slice(0,100):[];
   f.title=typeof d.title==='string'&&(f.ach.includes(d.title)||f.stit.includes(d.title)||(Array.isArray(d.wt)&&['W1','W2','W3'].includes(d.title)&&d.wt.includes(d.title)))?d.title:'';
-  f.mus=typeof d.mus==='boolean'?d.mus:d.snd!==false;f.sfx=typeof d.sfx==='boolean'?d.sfx:d.snd!==false;f.low=d.low===true;f.tips=Array.isArray(d.tips)?d.tips.filter(x=>typeof x==='string').slice(0,40):[];f.dvw=typeof d.dvw==='string'?d.dvw.slice(0,12):'';f.skn=d.skn===1?1:0;if(d.psd&&typeof d.psd==='object'&&typeof d.psd.day==='string')f.psd={day:d.psd.day.slice(0,12),n:clamp(Math.floor(+d.psd.n)||0,0,99)};f.blk=Array.isArray(d.blk)?d.blk.filter(x=>typeof x==='string'&&x.length<64).slice(0,200):[];f.refc=typeof d.refc==='string'&&/^[A-Z0-9]{6}$/.test(d.refc)?d.refc:'';f.refx=[1,-1].includes(d.refx)?d.refx:0;f.refN=clamp(Math.floor(+d.refN)||0,0,999);f.upg={};if(d.upg&&typeof d.upg==='object')for(const k of Object.keys(d.upg).slice(0,300))if(IT[k])f.upg[k]=nn(d.upg[k]);f.plc=Array.isArray(d.plc)?d.plc.filter(x=>typeof x==='string').slice(-30):[];f.plw={};if(d.plw&&typeof d.plw==='object')for(const k of Object.keys(d.plw).slice(-60)){const v=d.plw[k];if(Array.isArray(v))f.plw[k]=[nn(v[0]),nn(v[1])]}f.pld=d.pld&&typeof d.pld==='object'?{day:String(d.pld.day||''),n:nn(d.pld.n)}:{day:'',n:0};f.ss=nn(d.ss);f.ep=nn(d.ep);f.an=nn(d.an);f.fg=d.fg===undefined?0:nn(d.fg);if(d.wk&&typeof d.wk==='object')f.wk={w:String(d.wk.w||'').slice(0,12),p:Math.min(nn(d.wk.p),99999)};if(d.wkl&&typeof d.wkl==='object')f.wkl={w:String(d.wkl.w||'').slice(0,12),p:Math.min(nn(d.wkl.p),99999)};f.wkc=String(d.wkc||'').slice(0,12);f.wt=Array.isArray(d.wt)?[...new Set(d.wt.filter(x=>['W1','W2','W3'].includes(x)))]:[];f.sPeak=clamp(nn(d.sPeak),0,6);
+  f.mus=typeof d.mus==='boolean'?d.mus:d.snd!==false;f.sfx=typeof d.sfx==='boolean'?d.sfx:d.snd!==false;f.low=d.low===true;f.tips=Array.isArray(d.tips)?d.tips.filter(x=>typeof x==='string').slice(0,40):[];f.dvw=typeof d.dvw==='string'?d.dvw.slice(0,12):'';f.skn=d.skn===2?2:d.skn===1?1:0;f.rkc=Math.max(0,Math.min(999,Math.floor(+d.rkc)||0));if(d.psd&&typeof d.psd==='object'&&typeof d.psd.day==='string')f.psd={day:d.psd.day.slice(0,12),n:clamp(Math.floor(+d.psd.n)||0,0,99)};f.blk=Array.isArray(d.blk)?d.blk.filter(x=>typeof x==='string'&&x.length<64).slice(0,200):[];f.refc=typeof d.refc==='string'&&/^[A-Z0-9]{6}$/.test(d.refc)?d.refc:'';f.refx=[1,-1].includes(d.refx)?d.refx:0;f.refN=clamp(Math.floor(+d.refN)||0,0,999);f.upg={};if(d.upg&&typeof d.upg==='object')for(const k of Object.keys(d.upg).slice(0,300))if(IT[k])f.upg[k]=nn(d.upg[k]);f.plc=Array.isArray(d.plc)?d.plc.filter(x=>typeof x==='string').slice(-30):[];f.plw={};if(d.plw&&typeof d.plw==='object')for(const k of Object.keys(d.plw).slice(-60)){const v=d.plw[k];if(Array.isArray(v))f.plw[k]=[nn(v[0]),nn(v[1])]}f.pld=d.pld&&typeof d.pld==='object'?{day:String(d.pld.day||''),n:nn(d.pld.n)}:{day:'',n:0};f.ss=nn(d.ss);f.ep=nn(d.ep);f.an=nn(d.an);f.fg=d.fg===undefined?0:nn(d.fg);if(d.wk&&typeof d.wk==='object')f.wk={w:String(d.wk.w||'').slice(0,12),p:Math.min(nn(d.wk.p),99999)};if(d.wkl&&typeof d.wkl==='object')f.wkl={w:String(d.wkl.w||'').slice(0,12),p:Math.min(nn(d.wkl.p),99999)};f.wkc=String(d.wkc||'').slice(0,12);f.wt=Array.isArray(d.wt)?[...new Set(d.wt.filter(x=>['W1','W2','W3'].includes(x)))]:[];f.sPeak=clamp(nn(d.sPeak),0,6);
   if(d.cl&&typeof d.cl==='object'&&typeof d.cl.id==='string')f.cl={id:d.cl.id.slice(0,60),tag:cleanTag(d.cl.tag),name:String(d.cl.name||'').slice(0,20),n:clamp(nn(d.cl.n),1,20),sc:nn(d.cl.sc)};
   f.sty=clamp(nn(d.sty),0,STORY.length);f.mnts=Array.isArray(d.mnts)?[...new Set(d.mnts.filter(m=>mntOf(m)))]:[];f.mnt=f.mnts.includes(d.mnt)?d.mnt:'';
   if(d.ra&&typeof d.ra==='object')f.ra={day:String(d.ra.day||''),n:Math.min(nn(d.ra.n),9)};f.rbc=String(d.rbc||'').slice(0,40);f.cwc=String(d.cwc||'').slice(0,20);
@@ -1150,7 +1151,8 @@ function normName(n){return String(n).toLocaleLowerCase('tr').replace(/[çğıö
 function badName(n){const t=normName(n),j=t.replace(/[^a-z]/g,''),c=j.replace(/(.)\1+/g,'$1'),toks=t.split(/[^a-z]+/).filter(Boolean);
   return BADW.some(w=>j.includes(w)||(w.replace(/(.)\1+/g,'$1').length>=5&&c.includes(w.replace(/(.)\1+/g,'$1'))))||BADS.some(w=>j===w||toks.some(k=>k===w||(w==='sik'&&/^sik(?!ayet)/.test(k))))}
 const safeName=n=>badName(n)?'Gladyatör':String(n);
-function skNews(){if(!S||S.tut||S.skn===1||B||$('#modal.on'))return;S.skn=1;save();
+function rkNews(){if(EN_())return modal(`<div class="c"><div style="font-size:46px">🎯</div><div class="big" style="font-size:24px;color:var(--gold)">New: Read Your Opponent!</div><p style="margin:8px 0;text-align:left;font-size:14.5px;line-height:1.45">The timing bar is gone. Now your <b>mind</b> wins fights:</p><div style="text-align:left;font-size:14px;line-height:1.55;margin:0 0 12px">👁️ The opponent <b>reveals their next move</b>: "🔺 preparing a heavy strike", "🦵 aiming at your legs"…<br>🛡️ Pick the right answer: <b>DUCK</b> heavy strikes, <b>JUMP</b> leg sweeps, <b>BLOCK</b> quick attacks.<br>🎯 Read it right and your next hit is a <b style="color:#ffe25a">guaranteed critical</b>!<br>🃏 But careful: in higher leagues opponents <b>bluff</b>!</div><button class="btn full" data-go="close">To the arena!</button></div>`,1);modal(`<div class="c"><div style="font-size:46px">🎯</div><div class="big" style="font-size:24px;color:var(--gold)">Yeni: Rakibini Oku!</div><p style="margin:8px 0;text-align:left;font-size:14.5px;line-height:1.45">Zamanlama çubuğu kalktı. Artık dövüşü <b>aklın</b> kazandırır:</p><div style="text-align:left;font-size:14px;line-height:1.55;margin:0 0 12px">👁️ Rakip, sıradaki hamlesini <b>önceden belli eder</b>: "🔺 ağır vuruş hazırlıyor", "🦵 bacaklarına nişan alıyor"…<br>🛡️ Doğru karşılığı seç: ağıra <b>EĞİL</b>, bacağa <b>ZIPLA</b>, hızlıya <b>BLOK</b>.<br>🎯 Doğru okursan sıradaki vuruşun <b style="color:#ffe25a">kesin kritik</b>!<br>🃏 Ama dikkat: üst liglerde rakipler <b>blöf</b> yapar!</div><button class="btn full" data-go="close">Arenaya!</button></div>`)}
+function skNews(){if(!S||S.tut||S.skn===2||B||$('#modal.on'))return;S.skn=2;save();return rkNews();
   modal(`<div class="c"><div style="font-size:46px">⚔️</div><div class="big" style="font-size:24px;color:var(--gold)">Yeni: Becerili Dövüş!</div><p style="margin:8px 0;text-align:left;font-size:14.5px;line-height:1.45">Artık dövüşü sadece eşyan değil, <b>refleksin</b> kazandırır:</p>
   <div style="text-align:left;font-size:14px;line-height:1.5;margin:0 0 12px">🎯 <b>Saldırırken</b> çubuktaki işaret <b style="color:#ffe25a">altın bölgedeyken</b> dokun: kesin isabet + kritik!<br>✨ Altın bölge her saldırıda farklı yerde çıkar, gözün işaretin üstünde olsun!<br>🏆 Ligin yükseldikçe her şey hızlanır. Zirve artık gerçek ustaların!</div>
   <button class="btn full" data-go="close">Arenaya!</button></div>`)}
@@ -2141,7 +2143,7 @@ function anim(side,cls){if(FAST)return rec({t:'a',s:side,k:cls==='hurt'?'h':cls=
 function say(t){if(FAST)return rec({t:'y',x:String(t)});$('#log').textContent=t}
 const LUNGE=s=>s==='p'?'lungeR':'lungeL';
 const pwF=F=>F._pw||(F._pw=Math.max(1,power(F.st)));
-function strike(A,D,ds,mult,o={}){let d=D.st.hp*.125*mult*(B.rk?clamp(Math.pow(pwF(A)/pwF(D),.35),.5,1.9):clamp(Math.pow(pwF(A)/pwF(D),1.15),.1,9))*(.85+Math.random()*.3)*(A.buff?1.4:1)*(o.vuln||1)*(A.dm||1)*(D.tk||1)*(o.as==='p'&&B.sk?B.sk.dm:1)*(o.as==='e'&&ds==='p'&&B.dk?B.dk.dm:1);if(A.air&&!o.ctr){d*=1.5;A.air=0}const crit=!!(o.as==='p'&&B.sk&&B.sk.crit)||Math.random()*100<A.st.crit;if(crit)d*=evOn('blood')?2:1.6;
+function strike(A,D,ds,mult,o={}){let d=D.st.hp*.125*mult*(B.rk?clamp(Math.pow(pwF(A)/pwF(D),.35),.5,1.9):clamp(Math.pow(pwF(A)/pwF(D),1.15),.1,9))*(.85+Math.random()*.3)*(A.buff?1.4:1)*(o.vuln||1)*(A.dm||1)*(D.tk||1)*(o.as==='p'&&B.sk?B.sk.dm:1)*(o.as==='e'&&ds==='p'&&B.dk?B.dk.dm:1);if(A.air&&!o.ctr){d*=1.5;A.air=0}const sure=o.as==='p'&&!o.ctr&&B.p&&B.p.sure;if(sure)B.p.sure=0;const crit=sure||!!(o.as==='p'&&B.sk&&B.sk.crit)||Math.random()*100<A.st.crit;if(crit)d*=evOn('blood')?2:1.6;
   if(D.block&&!o.pierce)d*=.35;if(D.counter)d*=.5;d=Math.max(1,Math.round(d));D.hp-=d;anim(ds,'hurt');float(ds,(crit?'KRİTİK ':'')+'-'+d,crit?'#ffd24a':D.block&&!o.pierce?'#c9c2b8':'#ff6a4f',crit?'big':D.block&&!o.pierce?'sm':'');if(crit){shake(2);burst(ds)}else if(mult>=1.4&&!(D.block&&!o.pierce))shake(1);
   if(!o.silent)sfx(crit?'crit':mult>=1.4?'heavy':'hit');
   if(crit&&o.as==='p'){S.q.c++;S.st.crit++}if(botEmo()&&B.p&&B.e){if(crit&&ds==='p'&&Math.random()<.35)setTimeout(()=>botReact('😂'),500);else if(crit&&ds==='e'&&Math.random()<.3)setTimeout(()=>botReact(pick1(['😱','😡'])),500);else if(ds==='e'&&!B.elow&&D.hp>0&&D.hp<D.st.hp*.25){B.elow=1;if(Math.random()<.45)setTimeout(()=>botReact('😱'),500)}}
@@ -2157,7 +2159,7 @@ async function swing(side,base,mult,o={}){const A=B[side],os=side==='p'?'e':'p',
   if(o.trip&&D.hp>0){D.stun=1;later(()=>float(os,'DÜŞTÜ!','#ff9a3d'),250)}
   if(D.counter&&D.hp>0){D.counter=0;hud();await wait(330);anim(os,LUNGE(os));await wait(220);r.ctr=strike(D,A,side,1,{as:os,ctr:1}).d}
   return r}
-async function doAct(a,side){const A=B[side],os=side==='p'?'e':'p',D=B[os],n=A.name,en=v=>A.en=clamp(A.en+v,0,100),ctr=r=>r&&r.ctr?` ${D.name} karşılık verdi: ${r.ctr}!`:'';
+async function doAct(a,side){if(side==='p')B.plast=a;const A=B[side],os=side==='p'?'e':'p',D=B[os],n=A.name,en=v=>A.en=clamp(A.en+v,0,100),ctr=r=>r&&r.ctr?` ${D.name} karşılık verdi: ${r.ctr}!`:'';
   if(COST[a])en(-COST[a]);
   const quiet=async(t,ms=700)=>{if(B.ev){t=B.ev;B.ev=null}say(t);hud();await wait(ms)};
   if(a==='block'){A.block=1;en(28);const h=Math.round(A.st.hp*.03);A.hp=Math.min(A.st.hp,A.hp+h);float(side,'+'+h,'#7fcf6a');sfx('block');return quiet(`${n} kalkanını kaldırdı ve nefeslendi.`)}
@@ -2212,11 +2214,24 @@ function ai(){if(B.mode==='i'||B.enemy.mod)return Math.random()<.8?'quick':'heav
 async function turn(side){if(!B||B.over)return;if(B.live&&side==='e'){B.busy=true;acts();say(`${B.e.name} hamlesini düşünüyor…`);return}if(B.live)return liveMyTurn();const A=B[side],other=side==='p'?'e':'p';A.block=0;A.dodge=0;A.counter=0;A.jump=0;A.duck=0;if(A.buff)A.buff--;if(A.crip)A.crip--;
   if(A.poison){const d=Math.max(1,Math.round(A.st.hp*.06));A.hp-=d;A.poison--;float(side,'-'+d,'#9be36b');sfx('poison');say(`${A.name} zehirden ${d} hasar aldı.`);hud();await wait(650);if(check())return}
   if(A.stun){A.stun=0;say(`${A.name} sersemlemiş, turunu kaçırdı!`);hud();await wait(900);return turn(other)}
-  hud();if(side==='p'){B.busy=false;acts();coachP();return}
-  B.busy=true;acts();coachE();await wait(450);const ea=ai();if(SKDEF()&&isOff(ea))await skillDefend(ea);if(!B||B.over)return;await doAct(ea,'e');B.dk=null;if(check())return;turn('p')}
+  hud();if(side==='p'){B.busy=false;telPlan();acts();coachP();return}
+  B.busy=true;acts();coachE();await wait(450);const ea=B.eNext||ai();B.eNext=null;if(SKDEF()&&isOff(ea))await skillDefend(ea);if(!B||B.over)return;await doAct(ea,'e');B.dk=null;if(B&&!B.over)telCheck(ea);if(check())return;turn('p')}
+/* ---------- rakibini oku: rakip bir sonraki hamlesini belli eder ---------- */
+const EN_=()=>window.LANG==='en';const TELT_EN={heavy:['🔺','is preparing a <b>heavy strike</b> from above','DUCK'],cripple:['🦵','is aiming at your <b>legs</b>','JUMP'],quick:['⚔️','is preparing a <b>quick attack</b> to the body','BLOCK'],combo:['🌀','is preparing a <b>triple combo</b>','BLOCK'],bash:['🛡️','is about to <b>shield bash</b>','DODGE'],special:['✨','is charging a <b>special skill</b>','BLOCK'],def:['🧱','is going <b>defensive</b>','HIT HARD']};
+const TELT={heavy:['🔺','yukarıdan <b>ağır vuruş</b> hazırlıyor','EĞİL'],cripple:['🦵','<b>bacaklarına</b> nişan alıyor','ZIPLA'],quick:['⚔️','gövdene <b>hızlı saldırı</b> hazırlıyor','BLOK'],combo:['🌀','<b>üçlü kombo</b> hazırlıyor','BLOK'],bash:['🛡️','<b>kalkanla vurmaya</b> hazırlanıyor','KAÇIN'],special:['✨','<b>özel yeteneğini</b> hazırlıyor','BLOK'],def:['🧱','<b>savunmaya</b> geçiyor','GÜÇLÜ SALDIR']};
+const TELOK={heavy:['duck','block','counter'],cripple:['jump'],quick:['block','counter','dodge'],combo:['block','counter'],bash:['dodge','jump','duck'],special:['block','dodge']};
+const telK=a=>TELT[a]?a:'def';
+function telPlan(){if(!B||B.live||B.over||prog()<2){if(B)B.eTel=B.eNext=null;telShow();return}const nx=ai();let tel=nx;const li=lgIdx(S.lp),bl=B.mode==='i'?0:B.mode==='a'?.08+li*.05:.1;
+  if(Math.random()<bl){const alt={heavy:['cripple','quick'],cripple:['heavy'],quick:['heavy','cripple'],combo:['heavy','cripple'],bash:['heavy','quick'],special:['cripple','heavy']}[nx]||['heavy','cripple','quick'];tel=alt[Math.floor(Math.random()*alt.length)]}
+  B.eNext=nx;B.eTel=tel;telShow()}
+function telShow(){let el=$('#etel');if(!el){const lg=$('#log');if(!lg)return;el=document.createElement('div');el.id='etel';lg.parentNode.insertBefore(el,lg)}
+  if(!B||!B.eTel){el.style.display='none';return}const t=(EN_()?TELT_EN:TELT)[telK(B.eTel)],hint=(S.rkc|0)<12||B.mode==='i';
+  el.style.display='';el.innerHTML=`<span>${t[0]}</span> <b>${esc(B.e.name)}</b> ${t[1]}${hint?` <em>→ ${t[2]}</em>`:''}`}
+function telCheck(ea){const tel=B.eTel;B.eTel=null;telShow();if(!tel||tel!==ea||!TELOK[ea])return;if(!TELOK[ea].includes(B.plast))return;
+  B.p.sure=1;S.rkc=(S.rkc|0)+1;float('p',EN_()?'🎯 READ IT!':'🎯 DOĞRU OKUDUN!','#ffe25a','big');sfx('crowd');B.ev=(B.ev?B.ev+' ':'')+(EN_()?'You read their move: your next hit is a guaranteed critical!':'Hamlesini okudun: sıradaki vuruşun kesin kritik!')}
 /* ---------- becerili dövüş: zamanlama ve savunma tepkisi ---------- */
 const OFFM=['quick','heavy','combo','cripple','bash','special'],isOff=a=>OFFM.includes(a);
-const SKON=()=>!!B&&!FAST&&S.skill!==false,SKDEF=()=>false; // savunma tepkisi kapalı
+const SKON=()=>false,SKDEF=()=>false; // savunma tepkisi kapalı
 const skLi=()=>B.mode==='i'?-1:lgIdx(S.lp);
 function skillAttack(a){return new Promise(res=>{const box=$('#acts'),tb=$('#btabs');if(!box||!B){res();return}
   const li=skLi(),intro=li<0,P=intro?1250:Math.max(440,740-li*55),Z=intro?{p:.16,g:.5}:{p:.11,g:.42},C=intro?.5:Z.g/2+.03+Math.random()*(1-Z.g-.06);
@@ -2248,9 +2263,9 @@ function skillDefend(a){return new Promise(res=>{const box=$('#acts'),tb=$('#bta
 /* ---------- ilk dövüş rehberi ---------- */
 function turnBd(t,c){const a=$('#bw .arena');if(!a)return;a.querySelectorAll('.turnbd').forEach(x=>x.remove());const d=document.createElement('div');d.className='turnbd';d.style.color=c;d.textContent=t;a.appendChild(d);setTimeout(()=>d.remove(),1400)}
 function coachP(){if(!B||B.mode!=='i'||B.over)return;const n=B.ci=(B.ci|0)+1,el=$('#coach');turnBd('SIRA SENDE!','#ffe25a');
-  const T=n===1?'👉 <b>Sıra sende!</b> Parlayan <b>Hızlı Saldırı</b>\'ya dokun. Sonra çıkan çubukta işaret <b style="color:#ffe25a">altın bölgedeyken</b> dokunursan MÜKEMMEL vurursun!'
+  const T=n===1?'👉 <b>Sıra sende!</b> Parlayan <b>Hızlı Saldırı</b>\'ya dokun.'
    :n===2?'Güzel! Rakibin üstteki <b style="color:#ff6a5a">kırmızı can çubuğu</b> azaldı; sıfıra inince kazanırsın. Şimdi <b>Ağır Vuruş</b>\'u dene: daha çok hasar verir ama bazen ıskalar.'
-   :n===3?'Uçan <b style="color:#ff6a5a">kırmızı sayılar</b> verdiğin hasar. Mavi çubuk enerjin: doldukça güçlü hamleler açılır. Rakibin canı bitene kadar saldırmaya devam et!'
+   :n===3?'Uçan <b style="color:#ff6a5a">kırmızı sayılar</b> verdiğin hasar. Mavi çubuk enerjin: doldukça güçlü hamleler açılır. Rakibin canı bitene kadar devam et!'
    :'⚔️ Sıra sende! İstediğin saldırıyı seç.';
   if(el)el.innerHTML=T;const k=n===1?'quick':n===2?'heavy':'';document.querySelectorAll('#acts [data-act]').forEach(b=>b.classList.toggle('hint',b.dataset.act===k))}
 function coachE(){if(!B||B.mode!=='i'||B.over)return;const el=$('#coach');turnBd('RAKİBİN SIRASI','#ff8a7a');document.querySelectorAll('#acts .hint').forEach(b=>b.classList.remove('hint'));
@@ -2608,7 +2623,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797859400';let UPD_SHOWN=false;
+const APPV='1797865946';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
