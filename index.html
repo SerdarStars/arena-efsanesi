@@ -481,8 +481,8 @@ tr.me td{color:var(--gold)}
 <div id="modal"><div id="mbox"></div></div>
 
 <script>if(location.protocol==='http:'&&/arenaefsanesi\.com$/.test(location.hostname))location.replace('https://arenaefsanesi.com'+location.pathname+location.search+location.hash)</script>
-<script src="config.js?v=1797707341"></script>
-<script type="module" src="net.js?v=1797707341"></script>
+<script src="config.js?v=1797859400"></script>
+<script type="module" src="net.js?v=1797859400"></script>
 <script>
 {
 /* ---------- veri ---------- */
@@ -980,6 +980,8 @@ const LG_RW=[0,5,10,15,25,40,60];
 const LG_BOTP=[.85,.92,1,1.08,1.15,1.22,1.3],LG_BOTW=[1,1,.9,.8,.7,.6,.5],LG_LOSS=[1,1,1,1.05,1.1,1.2,1.3];
 // arena botlarının becerisi (oyuncunun duruşunu okuma olasılığı)
 const LG_SKILL=[.15,.3,.45,.6,.7,.8,.9];
+const LG_POW=[200,420,630,870,1280,1760,2300,2900];
+function lgPow(lp){const i=lgIdx(lp),a=LG[i][1],b=LG[i+1]?LG[i+1][1]:a+600,k=clamp((lp-a)/(b-a),0,1);return LG_POW[i]+(LG_POW[i+1]-LG_POW[i])*k}
 function lgIdx(lp){let i=0;LG.forEach((l,j)=>{if(lp>=l[1])i=j});return i}
 function league(lp){const l=LG[lgIdx(lp)];return[l[0],l[2]]}
 
@@ -1351,13 +1353,12 @@ async function loadArena(){arenaState='loading';drawOpps();let real=[];
   ONLINE=real.filter(o=>Date.now()-o.seen<180000).length;const oc=$('#mmon');if(oc)oc.textContent=ONLINE?`Şu an çevrimiçi: ${ONLINE} gladyatör`:'Önce gerçek oyuncu aranır, yoksa dengi bir gladyatör gelir';
   BOARD=(ADMIN?[{name:S.name,lp:S.lp,lvl:S.lvl,me:1,dev:true}]:[]).concat(DEVS.map(v=>({...v,pin:1})),real.concat(ADMIN?[]:[{name:S.name,lp:S.lp,lvl:S.lvl,me:1}]).sort((a,b)=>b.lp-a.lp));devCard();WKL=real;drawWeek();
   const mp=myPow(),pw=o=>power(stats(o.attr,o.eq,o.lvl,o.up,o.pet,o.mnt)),fresh30=o=>!((S.af&&S.af[o.id])||[]).some(x=>Date.now()-x<18e5);
-  real=real.filter(o=>{const q=pw(o)/mp;return q>=.65&&q<=1.6&&farmN(o)<2&&fresh30(o)});
-  real.sort((a,b)=>Math.abs(Math.log(pw(a)/mp))*300+Math.abs(a.lp-S.lp)-(Math.abs(Math.log(pw(b)/mp))*300+Math.abs(b.lp-S.lp)));
+  const lgp=lgPow(S.lp);real=real.filter(o=>{const q=pw(o)/lgp;return q>=.5&&q<=2&&farmN(o)<2&&fresh30(o)});
+  real.sort((a,b)=>Math.abs(a.lp-S.lp)-Math.abs(b.lp-S.lp));
   OPP=real.slice(0,3);const seed=Date.now()&0xffff,r=rng(seed);
-  const tg=mp*LG_BOTP[lgIdx(S.lp)];
-  for(let i=0;OPP.length<4;i++){const want=tg*[.9,.97,1,1.04,1.1][i%5];let L=clamp(S.lvl+[-1,0,0,1,1][i%5],1,200),b=randBot(L,seed+i*31);
-    for(let k=0;k<40&&pw(b)<want&&L<S.lvl+25;k++){L++;b=randBot(L,seed+i*31)}
-    for(let k=0;k<20&&pw(b)>want*1.12&&L>1;k++){L--;b=randBot(L,seed+i*31)}
+  const tg=lgPow(S.lp),mix=[.72,1,1.35,.88,1.15];
+  for(let i=0;OPP.length<4;i++){const want=tg*mix[i%5];let L=1,b=randBot(L,seed+i*31);
+    for(let k=0;k<200&&pw(b)<want&&L<200;k++){L++;b=randBot(L,seed+i*31)}
     b.lp=Math.max(0,S.lp+Math.round((r()-.5)*160));OPP.push(b)}
   OPP.sort((a,b)=>b.lp-a.lp);arenaState='done';drawOpps();drawBoard()}
 
@@ -1399,13 +1400,12 @@ async function mmJoin(id){const m=MM;let u=null;const to=setTimeout(()=>{try{u&&
     mmDone();NET.mmDel(ME).catch(()=>{});closeModal();sfx('crowd');startLive(id,{...d,bSnap:me},'b');mmRank(d.a,clamp(Math.floor(+d.alp)||0,0,99999),!!d.adev)})}
 function mmRank(oid,olp,dev){if(!B)return;B.rk=1;B.enemy.id=oid;B.enemy.lp=olp;B.enemy.bot=false;B.enemy.dev=!!dev}
 function mmBot(){const mp=myPow(),pw=o=>power(stats(o.attr,o.eq,o.lvl,o.up,o.pet,o.mnt)),seed=(Date.now()^Math.floor(Math.random()*1e9))&0xffffff;
-  const want=mp*LG_BOTP[lgIdx(S.lp)]*(.96+Math.random()*.08);let L=S.lvl,b=randBot(L,seed);
-  for(let k=0;k<40&&pw(b)<want*.97&&L<S.lvl+25;k++){L++;b=randBot(L,seed)}
-  for(let k=0;k<25&&pw(b)>want*1.05&&L>1;k++){L--;b=randBot(L,seed)}
+  const want=lgPow(S.lp)*(.9+Math.random()*.25);let L=1,b=randBot(L,seed);
+  for(let k=0;k<200&&pw(b)<want*.97&&L<200;k++){L++;b=randBot(L,seed)}
   b.lp=Math.max(0,S.lp+Math.round((Math.random()-.5)*120));return b}
 function mmPick(){const mp=myPow(),pw=o=>power(stats(o.attr,o.eq,o.lvl,o.up,o.pet,o.mnt));
   // gölge yalnızca gücü gerçekten denkse ve şans tutarsa; yoksa dengi bir bot
-  const g=(OPP||[]).filter(o=>!o.bot&&farmN(o)<2&&Math.abs(Math.log(pw(o)/(mp*LG_BOTP[lgIdx(S.lp)])))<.1);
+  const g=(OPP||[]).filter(o=>!o.bot&&farmN(o)<2&&Math.abs(Math.log(pw(o)/lgPow(S.lp)))<.15);
   return g.length&&Math.random()<.35?g[Math.floor(Math.random()*g.length)]:mmBot()}
 function mmTimeout(){const off=MM&&MM.off;mmDone();if(!off)NET.mmDel(ME).catch(()=>{});
   const o=mmPick(),d=lpDelta(o),pw=power(stats(o.attr,o.eq,o.lvl,o.up,o.pet,o.mnt));
@@ -2141,7 +2141,7 @@ function anim(side,cls){if(FAST)return rec({t:'a',s:side,k:cls==='hurt'?'h':cls=
 function say(t){if(FAST)return rec({t:'y',x:String(t)});$('#log').textContent=t}
 const LUNGE=s=>s==='p'?'lungeR':'lungeL';
 const pwF=F=>F._pw||(F._pw=Math.max(1,power(F.st)));
-function strike(A,D,ds,mult,o={}){let d=D.st.hp*.13*mult*clamp(Math.pow(pwF(A)/pwF(D),.35),.5,1.9)*(.85+Math.random()*.3)*(A.buff?1.4:1)*(o.vuln||1)*(A.dm||1)*(D.tk||1)*(o.as==='p'&&B.sk?B.sk.dm:1)*(o.as==='e'&&ds==='p'&&B.dk?B.dk.dm:1);if(A.air&&!o.ctr){d*=1.5;A.air=0}const crit=!!(o.as==='p'&&B.sk&&B.sk.crit)||Math.random()*100<A.st.crit;if(crit)d*=evOn('blood')?2:1.6;
+function strike(A,D,ds,mult,o={}){let d=D.st.hp*.125*mult*(B.rk?clamp(Math.pow(pwF(A)/pwF(D),.35),.5,1.9):clamp(Math.pow(pwF(A)/pwF(D),1.15),.1,9))*(.85+Math.random()*.3)*(A.buff?1.4:1)*(o.vuln||1)*(A.dm||1)*(D.tk||1)*(o.as==='p'&&B.sk?B.sk.dm:1)*(o.as==='e'&&ds==='p'&&B.dk?B.dk.dm:1);if(A.air&&!o.ctr){d*=1.5;A.air=0}const crit=!!(o.as==='p'&&B.sk&&B.sk.crit)||Math.random()*100<A.st.crit;if(crit)d*=evOn('blood')?2:1.6;
   if(D.block&&!o.pierce)d*=.35;if(D.counter)d*=.5;d=Math.max(1,Math.round(d));D.hp-=d;anim(ds,'hurt');float(ds,(crit?'KRİTİK ':'')+'-'+d,crit?'#ffd24a':D.block&&!o.pierce?'#c9c2b8':'#ff6a4f',crit?'big':D.block&&!o.pierce?'sm':'');if(crit){shake(2);burst(ds)}else if(mult>=1.4&&!(D.block&&!o.pierce))shake(1);
   if(!o.silent)sfx(crit?'crit':mult>=1.4?'heavy':'hit');
   if(crit&&o.as==='p'){S.q.c++;S.st.crit++}if(botEmo()&&B.p&&B.e){if(crit&&ds==='p'&&Math.random()<.35)setTimeout(()=>botReact('😂'),500);else if(crit&&ds==='e'&&Math.random()<.3)setTimeout(()=>botReact(pick1(['😱','😡'])),500);else if(ds==='e'&&!B.elow&&D.hp>0&&D.hp<D.st.hp*.25){B.elow=1;if(Math.random()<.45)setTimeout(()=>botReact('😱'),500)}}
@@ -2165,7 +2165,7 @@ async function doAct(a,side){const A=B[side],os=side==='p'?'e':'p',D=B[os],n=A.n
   if(side==='p'&&a!=='special')B.hist.push(a);
   if(a==='dodge'){A.dodge=1;en(18);float(side,'SIYRILMA','#8fe9df');sfx('miss');return quiet(`${n} geri çekildi, bir sonraki saldırıyı kolluyor.`)}
   if(a==='counter'){A.counter=1;float(side,'KARŞI DURUŞ','#8fe9df');sfx('block');return quiet(`${n} karşı saldırı duruşuna geçti.`)}
-  if(a==='hpot'){S.pot.hp--;A.ph=(A.ph|0)+1;const h=Math.round(A.st.hp*.4);A.hp=Math.min(A.st.hp,A.hp+h);float(side,'+'+h,'#7fcf6a');sfx('potion');return quiet(`${n} can iksirini içti: +${h} can.`)}
+  if(a==='hpot'){if(side==='p')S.pot.hp--;A.ph=(A.ph|0)+1;const h=Math.round(A.st.hp*.4);A.hp=Math.min(A.st.hp,A.hp+h);float(side,'+'+h,'#7fcf6a');sfx('potion');return quiet(`${n} can iksirini içti: +${h} can.`)}
   if(a==='rpot'){S.pot.rage--;A.pr=(A.pr|0)+1;en(50);float(side,'+50 ENERJİ','#6fe7da');sfx('potion');return quiet(`${n} öfke iksirini içti, damarları kaynıyor!`)}
   if(a==='crowd'){A.crowd++;en(15);float(side,'SEYİRCİ!','#f2b33d');sfx('crowd');return quiet(`${n} kollarını açtı, tribünler ayağa kalktı!`,800)}
   if(a==='quick'||a==='heavy'){const[b,m,g]=a==='quick'?[.92,.8,12]:[.6,1.8,5];en(g);anim(side,LUNGE(side));await wait(230);const r=await swing(side,b,m,{h:a==='heavy'?'high':'mid'});
@@ -2202,7 +2202,7 @@ function aiSmart(){const e=B.e,p=B.p,R=Math.random,hpP=p.hp/p.st.hp,hpE=e.hp/e.s
   const o=[['quick',34],['heavy',26],['block',8]];if(e.en>=20)o.push(['combo',18]);if(e.en>=15)o.push(['cripple',12]);if(e.shield&&e.en>=25)o.push(['bash',8]);
   let x=R()*o.reduce((s,a)=>s+a[1],0);for(const[a,w]of o){if((x-=w)<0)return a}return'quick'}
 function aiSkill(){if(B.mode!=='a'||B.live)return 0;return LG_SKILL[lgIdx(S.lp)]}
-function ai(){if(B.mode==='i'||B.enemy.mod)return Math.random()<.8?'quick':'heavy';if(Math.random()<aiSkill())return aiSmart();const e=B.e,p=B.p,r=Math.random(),low=e.hp<e.st.hp*.35;
+function ai(){if(B.mode==='i'||B.enemy.mod)return Math.random()<.8?'quick':'heavy';if(B.mode==='a'&&!B.live&&lgIdx(S.lp)>=2&&!(B.e.ph|0)&&B.e.hp<B.e.st.hp*.3&&B.e.hp>0)return'hpot';if(Math.random()<aiSkill())return aiSmart();const e=B.e,p=B.p,r=Math.random(),low=e.hp<e.st.hp*.35;
   if(e.en>=50&&(r<.6||low))return'special';
   if(low&&r<.3)return Math.random()<.5?'block':'dodge';
   if(p.buff&&e.en>=10&&r<.35)return'counter';
@@ -2608,7 +2608,7 @@ function instGo(){
      <div class="ios-arrow">⬇</div><button class="btn full" data-go="close">Anladım</button>`);
   modal(`<div class="big" style="font-size:22px">Ana ekrana ekle</div><div class="ios-step"><i>1</i><span>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</span></div><div class="ios-step" style="border:0"><i>2</i><span><b>“Ana ekrana ekle”</b> ya da <b>“Uygulamayı yükle”</b>yi seç</span></div><button class="btn full" data-go="close">Anladım</button>`)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
-const APPV='1797707341';let UPD_SHOWN=false;
+const APPV='1797859400';let UPD_SHOWN=false;
 async function updCheck(){if(UPD_SHOWN||location.protocol==='file:')return;try{const t=await (await fetch('./?u='+Date.now(),{cache:'no-store'})).text();const m=/const APPV='(\d+)'/.exec(t);
   if(m&&m[1]!==APPV&&APPV!=='0'){UPD_SHOWN=true;const b=document.createElement('div');b.className='inst low';b.style.zIndex=60;b.innerHTML=`<img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Yeni güncelleme geldi!</b><small>Yenilikleri görmek için oyunu yenile.</small></div><button class="btn" data-go="reload" style="min-height:42px;padding:0 14px">Yenile</button>`;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});setInterval(updCheck,5*60*1000);
