@@ -1,0 +1,98 @@
+# app/mod.txt içindeki kelimeye göre çalışır: test, kimlik, yukle, metin, durum, gonder
+name: Araç Defteri iOS
+on:
+  push:
+    branches: [arac-defteri]
+permissions:
+  contents: write
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    outputs:
+      mod: ${{ steps.m.outputs.mod }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "mod=$(tr -d '[:space:]' < app/mod.txt)" >> "$GITHUB_OUTPUT"
+      - name: App Store Connect
+        if: contains(fromJSON('["kimlik","metin","durum","gonder"]'), steps.m.outputs.mod)
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          pip install -q pyjwt cryptography requests
+          python3 app/asc.py ${{ steps.m.outputs.mod }}
+  ios:
+    needs: asc
+    if: needs.asc.outputs.mod == 'test' || needs.asc.outputs.mod == 'yukle'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: m
+        run: echo "mod=$(tr -d '[:space:]' < app/mod.txt)" >> "$GITHUB_OUTPUT"
+      - name: Paketleri kur
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          node copy-web.js
+          npx cap sync ios
+          xcodebuild -version
+      - name: Simülatör için derle
+        if: steps.m.outputs.mod == 'test'
+        working-directory: app/ios/App
+        run: |
+          set -o pipefail; mkdir -p ../../../sonuc
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -60 | tee ../../../sonuc/derleme.txt
+      - name: Simülatörde aç
+        if: steps.m.outputs.mod == 'test'
+        working-directory: app/ios/App
+        run: |
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')];print(c[-1]['udid'])")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$DEV" com.serdarstars.aracdefteri
+          sleep 45; xcrun simctl io "$DEV" screenshot ../../../sonuc/simulator.png
+      - name: Sonucu ayrı dala yaz
+        if: always() && steps.m.outputs.mod == 'test'
+        run: |
+          cd sonuc && git init -q -b arac-defteri-sonuc && git add -A
+          git -c user.name=derleme -c user.email=derleme@users.noreply.github.com commit -qm "Deneme sonucu ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" arac-defteri-sonuc
+      - name: App Store Connect anahtarını hazırla
+        if: steps.m.outputs.mod == 'yukle'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          mkdir -p ~/asc && printf '%s\n' "$ASC_KEY_P8" > ~/asc/AuthKey_$ASC_KEY_ID.p8
+      - name: Arşivle ve yükle
+        if: steps.m.outputs.mod == 'yukle'
+        working-directory: app/ios/App
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $HOME/asc/AuthKey_$ASC_KEY_ID.p8 -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
+            DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Automatic CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} MARKETING_VERSION=1.0.0 \
+            archive | tail -30
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' \
+            '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' \
+            '<plist version="1.0"><dict>' \
+            '<key>method</key><string>app-store-connect</string>' \
+            '<key>destination</key><string>upload</string>' \
+            "<key>teamID</key><string>$TEAM_ID</string>" \
+            '<key>signingStyle</key><string>automatic</string>' \
+            '<key>manageAppVersionAndBuildNumber</key><false/>' \
+            '</dict></plist>' > build/ExportOptions.plist
+          xcodebuild -exportArchive -archivePath build/App.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/export $AUTH | tail -30

@@ -1,0 +1,10 @@
+{
+  "surum": "1.0.0",
+  "altBaslik": "Bakım, yakıt ve masraf takibi",
+  "anahtar": "araba,muayene,sigorta,kasko,mtv,bakım,yakıt,masraf,tüketim,garaj,oto,servis,lastik,kilometre",
+  "tanitim": "Aracını 3D garajına koy, içini röntgen gibi gör, muayene ve sigorta tarihlerini kaçırma.",
+  "aciklama": "Araç Defteri, aracının bütün işlerini tek yerde toplar.\n\nTARİHLERİ KAÇIRMA\nMuayene, trafik sigortası, kasko, bakım ve MTV için kalan süreyi görürsün. İstersen 7 gün ve 1 gün önce bildirim alırsın.\n\n3D GARAJ\nSedan, hatchback, SUV veya pikap seç, rengini ver, plakanı tak ve aracını parmağınla çevir. Atölyede jant, neon, şerit, spoyler ve tavan aksesuarı ekle.\n\nİÇİNİ GÖR\nGövde saydamlaşır. Akü, yağ, fren, lastik, filtre ve sileceklerin kalan ömrünü araç üzerinde görürsün.\n\nMASRAFLARINI BİL\nYakıt, bakım, sigorta, ceza ve diğer giderleri kaydet. Tek cümle yaz, form kendisi dolsun. Aylık gider, 100 km tüketimi ve kilometre başına maliyet otomatik hesaplanır.\n\nEĞLENCELİ TARAFI\nAracın seninle seçtiğin karakterin ağzıyla konuşur. Rozet kazanır, yıl sonunda hikâye gibi bir özet izlersin.\n\nGİZLİLİK\nHesap açmak gerekmez. Kayıtların yalnızca cihazında durur, hiçbir sunucuya gönderilmez.\n\nParça ömürleri genel değerlerle başlar, aracının kullanım kılavuzundaki değerlerle değiştirebilirsin. Uygulama servis kontrolünün yerini tutmaz.",
+  "destek": "https://arenaefsanesi.com/arac-defteri/",
+  "gizlilik": "https://arenaefsanesi.com/arac-defteri/gizlilik.html",
+  "incelemeNotu": "The app needs no account and works fully offline. On first launch tap 'Örnek verilerle gez' to load sample data. All records are stored only on the device. Local notifications are optional ('Bana hatırlat')."
+}

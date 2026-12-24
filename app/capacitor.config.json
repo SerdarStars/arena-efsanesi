@@ -1,0 +1,11 @@
+{
+  "appId": "com.serdarstars.aracdefteri",
+  "appName": "Araç Defteri",
+  "webDir": "www",
+  "backgroundColor": "#a30f5c",
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 700, "backgroundColor": "#a30f5c", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "overlaysWebView": true }
+  }
+}
