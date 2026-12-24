@@ -20,7 +20,15 @@ builds = req('GET', 'builds', params={'filter[app]': aid, 'sort': '-uploadedDate
 for b in builds: print(' derleme', b['attributes']['version'], b['attributes']['processingState'])
 vers = req('GET', f'apps/{aid}/appStoreVersions', params={'filter[platform]': 'IOS', 'limit': 5})['data']
 for v in vers: print(' surum', v['attributes']['versionString'], v['attributes'].get('appStoreState'))
-if MODE == 'durum': sys.exit()
+if MODE == 'durum':
+    gs = req('GET', 'betaGroups', params={'filter[app]': aid})['data']
+    for g in gs: print(' test grubu', 'ic' if g['attributes'].get('isInternalGroup') else 'dis', 'tum derlemeler' if g['attributes'].get('hasAccessToAllBuilds') else '')
+    if not gs: print(' test grubu yok')
+    for v in vers[:1]:
+        for l in req('GET', f"appStoreVersions/{v['id']}/appStoreVersionLocalizations")['data']:
+            for x in req('GET', f"appStoreVersionLocalizations/{l['id']}/appScreenshotSets")['data']:
+                print(' gorseller', l['attributes']['locale'], [o['attributes']['assetDeliveryState']['state'] for o in req('GET', f"appScreenshotSets/{x['id']}/appScreenshots")['data']])
+    sys.exit()
 v = next((v for v in vers if v['attributes'].get('appStoreState') in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')), None)
 if not v: sys.exit('Duzenlenebilir surum yok')
 vid = v['id']
