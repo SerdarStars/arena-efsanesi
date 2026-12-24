@@ -39,6 +39,12 @@ if MODE == 'ulke':
                 if tid in ('TUR', 'USA', 'DEU'): print('  ', tid, x['attributes'])
     except Exception as e: print('hata', e)
     sys.exit(0)
+if MODE == 'geri':
+    for s_ in req('GET', 'reviewSubmissions', params={'filter[app]': aid, 'filter[platform]': 'IOS', 'limit': 10})['data']:
+        if s_['attributes'].get('state') in ('WAITING_FOR_REVIEW', 'IN_REVIEW'):
+            req('PATCH', f"reviewSubmissions/{s_['id']}", json={'data': {'type': 'reviewSubmissions', 'id': s_['id'], 'attributes': {'canceled': True}}})
+            print('Inceleme geri cekildi:', s_['id'])
+    sys.exit(0)
 if MODE == 'yasoku':
     for inf in req('GET', f'apps/{aid}/appInfos')['data']:
         print('appInfo', inf['id'], inf['attributes'].get('appStoreState') or inf['attributes'].get('state'))
