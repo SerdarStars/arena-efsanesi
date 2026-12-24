@@ -88,6 +88,8 @@ if MODE == 'gonder':
     b = next((b for b in builds if b['attributes']['processingState'] == 'VALID'), None)
     if not b: sys.exit('Islenmis derleme yok')
     req('PATCH', f'appStoreVersions/{vid}/relationships/build', json={'data': {'type': 'builds', 'id': b['id']}})
+    rd = req('GET', f'appStoreVersions/{vid}/appStoreReviewDetail').get('data')
+    if rd and not rd['attributes'].get('notes'): patch('appStoreReviewDetails', rd['id'], {'notes': T['incelemeNotu']}); print(' inceleme notu eklendi')
     subs = req('GET', 'reviewSubmissions', params={'filter[app]': aid, 'filter[platform]': 'IOS'})['data']
     s = next((x for x in subs if x['attributes'].get('state') in ('READY_FOR_REVIEW', 'UNRESOLVED_ISSUES')), None) or req('POST', 'reviewSubmissions', json={'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'}, 'relationships': {'app': {'data': {'type': 'apps', 'id': aid}}}}})['data']
     if not req('GET', f"reviewSubmissions/{s['id']}/items")['data']: req('POST', 'reviewSubmissionItems', json={'data': {'type': 'reviewSubmissionItems', 'relationships': {'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': s['id']}}, 'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': vid}}}}})
