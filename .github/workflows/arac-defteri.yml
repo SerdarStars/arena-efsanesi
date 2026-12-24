@@ -1,4 +1,4 @@
-# app/mod.txt içindeki kelimeye göre çalışır: test, kimlik, yukle, metin, durum, gonder
+# app/mod.txt içindeki kelimeye göre çalışır: test, kimlik, yukle, metin, beyan, durum, gonder
 name: Araç Defteri iOS
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
       - id: m
         run: echo "mod=$(tr -d '[:space:]' < app/mod.txt)" >> "$GITHUB_OUTPUT"
       - name: App Store Connect
-        if: contains(fromJSON('["kimlik","metin","durum","gonder"]'), steps.m.outputs.mod)
+        if: contains(fromJSON('["kimlik","metin","durum","gonder","beyan"]'), steps.m.outputs.mod)
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
