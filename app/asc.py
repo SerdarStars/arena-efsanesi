@@ -25,7 +25,7 @@ v = next((v for v in vers if v['attributes'].get('appStoreState') in ('PREPARE_F
 if not v: sys.exit('Duzenlenebilir surum yok')
 vid = v['id']
 if MODE == 'metin':
-    patch('appStoreVersions', vid, {'versionString': T['surum'], 'copyright': '2026 Serdar'})
+    patch('appStoreVersions', vid, {'versionString': T['surum'], 'copyright': '2026 SerdarStars'})
     for info in req('GET', f'apps/{aid}/appInfos')['data']:
         if (info['attributes'].get('appStoreState') or '') in ('READY_FOR_SALE',): continue
         for l in req('GET', f"appInfos/{info['id']}/appInfoLocalizations")['data']: patch('appInfoLocalizations', l['id'], {'subtitle': T['altBaslik'], 'privacyPolicyUrl': T['gizlilik']})

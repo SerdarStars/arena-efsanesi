@@ -22,7 +22,8 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           pip install -q pyjwt cryptography requests
-          python3 app/asc.py ${{ steps.m.outputs.mod }}
+          set +e; python3 app/asc.py ${{ steps.m.outputs.mod }} > cikti.txt 2>&1; K=$?; cat cikti.txt
+          echo "::notice title=Sonuc::$(tail -c 3000 cikti.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')"; exit $K
   ios:
     needs: asc
     if: needs.asc.outputs.mod == 'test' || needs.asc.outputs.mod == 'yukle'
@@ -84,7 +85,7 @@ jobs:
             -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
             DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Automatic CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} MARKETING_VERSION=1.0.0 \
-            archive | tail -30
+            archive 2>&1 | tee ~/log.txt | tail -30
           printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' \
             '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' \
             '<plist version="1.0"><dict>' \
@@ -95,4 +96,8 @@ jobs:
             '<key>manageAppVersionAndBuildNumber</key><false/>' \
             '</dict></plist>' > build/ExportOptions.plist
           xcodebuild -exportArchive -archivePath build/App.xcarchive \
-            -exportOptionsPlist build/ExportOptions.plist -exportPath build/export $AUTH | tail -30
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/export $AUTH 2>&1 | tee -a ~/log.txt | tail -30
+      - name: Yükleme sonucu
+        if: always() && steps.m.outputs.mod == 'yukle'
+        run: |
+          echo "::notice title=Sonuc::$(grep -E 'error|ERROR|SUCCEEDED|FAILED|Upload' ~/log.txt | tail -15 | cut -c1-400 | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')"
