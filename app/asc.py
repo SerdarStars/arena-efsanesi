@@ -22,8 +22,27 @@ vers = req('GET', f'apps/{aid}/appStoreVersions', params={'filter[platform]': 'I
 for v in vers: print(' surum', v['attributes']['versionString'], v['attributes'].get('appStoreState'))
 if MODE == 'durum':
     gs = req('GET', 'betaGroups', params={'filter[app]': aid})['data']
-    for g in gs: print(' test grubu', 'ic' if g['attributes'].get('isInternalGroup') else 'dis', 'tum derlemeler' if g['attributes'].get('hasAccessToAllBuilds') else '')
+    for x in gs: print(' test grubu', 'ic' if x['attributes'].get('isInternalGroup') else 'dis', 'tum derlemeler' if x['attributes'].get('hasAccessToAllBuilds') else '')
     if not gs: print(' test grubu yok')
+    def g(p, **k):
+        r = requests.get(API + p, headers=H, **k); return r.json() if r.ok else {'_': r.status_code}
+    # Kişisel bilgiler yazdırılmaz, yalnızca dolu olup olmadıkları
+    A = req('GET', f'apps/{aid}')['data']['attributes']; print(' icerik haklari:', A.get('contentRightsDeclaration'))
+    pr = g(f'apps/{aid}/appPriceSchedule'); print(' fiyat:', 'girilmis' if pr.get('data') else f'YOK {pr}')
+    if pr.get('data'):
+        mp = g(f"appPriceSchedules/{pr['data']['id']}/manualPrices", params={'include': 'appPricePoint'}); print('  tutar:', [x['attributes'].get('customerPrice') for x in mp.get('included', []) if x['type'] == 'appPricePoints'])
+    av = g(f'apps/{aid}/appAvailabilityV2'); print(' ulkeler:', 'girilmis' if av.get('data') else f'YOK {av}')
+    for i in req('GET', f'apps/{aid}/appInfos')['data']:
+        at = g(f"appInfos/{i['id']}/ageRatingDeclaration").get('data', {}).get('attributes', {})
+        print(' yas derecesi:', i['attributes'].get('appStoreAgeRating'), 'bos alanlar:', [k for k, x in at.items() if x is None], 'dolu:', {k: x for k, x in at.items() if x not in (None, False, 'NONE')})
+        c = g(f"appInfos/{i['id']}/primaryCategory"); print(' kategori:', (c.get('data') or {}).get('id'))
+        for l in req('GET', f"appInfos/{i['id']}/appInfoLocalizations")['data']: print(' ad:', l['attributes']['locale'], l['attributes']['name'], '|', l['attributes'].get('subtitle'), '|', l['attributes'].get('privacyPolicyUrl'))
+    for v in vers[:1]:
+        print(' yayin:', v['attributes'].get('releaseType')); d = (g(f"appStoreVersions/{v['id']}/appStoreReviewDetail").get('data') or {}).get('attributes', {})
+        print(' inceleme bilgisi:', {k: bool(d.get(k)) for k in ('contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail', 'demoAccountRequired', 'notes')})
+        b = g(f"appStoreVersions/{v['id']}/build"); print(' bagli derleme:', ((b.get('data') or {}).get('attributes') or {}).get('version'))
+    for x in gs: print(' testci sayisi:', len(g(f"betaGroups/{x['id']}/betaTesters").get('data', [])))
+    for x in req('GET', 'reviewSubmissions', params={'filter[app]': aid, 'filter[platform]': 'IOS'})['data']: print(' inceleme kaydi:', x['attributes'].get('state'))
     for v in vers[:1]:
         for l in req('GET', f"appStoreVersions/{v['id']}/appStoreVersionLocalizations")['data']:
             for x in req('GET', f"appStoreVersionLocalizations/{l['id']}/appScreenshotSets")['data']:
