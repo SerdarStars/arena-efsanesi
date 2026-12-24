@@ -52,15 +52,16 @@ if MODE == 'beyan':
     # Uygulamada şiddet, kumar, cinsellik, sohbet, reklam, sağlık içeriği yok: bütün sorular Yok / Hayır
     req('PATCH', f'apps/{aid}', json={'data': {'type': 'apps', 'id': aid, 'attributes': {'contentRightsDeclaration': 'DOES_NOT_USE_THIRD_PARTY_CONTENT'}}}); print(' icerik haklari kaydedildi')
     for i in req('GET', f'apps/{aid}/appInfos')['data']:
-        d = req('GET', f"appInfos/{i['id']}/ageRatingDeclaration")['data']; kalan = {}
-        for k, x in d['attributes'].items():
-            if x is not None or k in ('kidsAgeBand', 'gracRatingClassificationNumber', 'developerAgeRatingInfoUrl') or 'verride' in k: continue
-            for val in ('NONE', False):
-                r = requests.patch(API + f"ageRatingDeclarations/{d['id']}", headers=H, json={'data': {'type': 'ageRatingDeclarations', 'id': d['id'], 'attributes': {k: val}}})
-                if r.ok: break
-            else: kalan[k] = r.text[:160]
+        d = req('GET', f"appInfos/{i['id']}/ageRatingDeclaration")['data']; path = f"ageRatingDeclarations/{d['id']}"
+        body = lambda x: {'data': {'type': 'ageRatingDeclarations', 'id': d['id'], 'attributes': x}}; cevap = {}
+        for k in d['attributes']:
+            if k in ('kidsAgeBand', 'gracRatingClassificationNumber', 'developerAgeRatingInfoUrl') or 'verride' in k: continue
+            r = requests.patch(API + path, headers=H, json=body({k: False}))
+            cevap[k] = 'NONE' if 'ATTRIBUTE.TYPE' in r.text else False
+        r = requests.patch(API + path, headers=H, json=body(cevap))
+        if not r.ok: sys.exit('HATA yas: ' + ' | '.join(e.get('code', '') + ' ' + e.get('detail', '') for e in r.json()['errors'])[:2500])
         n = req('GET', f"appInfos/{i['id']}/ageRatingDeclaration")['data']['attributes']
-        print(' yas cevaplari:', n); print(' kabul edilmeyen:', kalan)
+        print(' yas cevaplari:', n)
         print(' yas derecesi:', req('GET', f"appInfos/{i['id']}")['data']['attributes'].get('appStoreAgeRating'))
     sys.exit()
 v = next((v for v in vers if v['attributes'].get('appStoreState') in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')), None)
